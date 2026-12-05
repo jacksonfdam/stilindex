@@ -1,6 +1,6 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beat, failStaleJobs, openDb } from '@stilindex/db';
+import { beat, failStaleJobs, openDb, renewLease } from '@stilindex/db';
 import { PARSERS, createRunners, detectRunners, realLoadRobots, type CrawlDeps } from '@stilindex/parsers';
 import type { RunnerStatus } from '@stilindex/core';
 import { readEnv } from './env';
@@ -38,17 +38,25 @@ async function main(): Promise<void> {
     });
   }
 
+  let currentJob: string | null = null;
   const reapStale = (): void => {
     // A worker that died mid-crawl leaves its job running; once the job's lease runs out it is failed here.
-    const stale = failStaleJobs(db);
+    // This worker's own job is renewed first and spared, so waking from sleep cannot reap it.
+    if (currentJob) renewLease(db, currentJob);
+    const stale = failStaleJobs(db, new Date(), { except: currentJob });
     if (stale > 0) log('warn', 'failed jobs left running by a worker that stopped', { jobs: stale });
   };
   reapStale();
   beat(db, statuses);
 
   const heartbeat = setInterval(() => {
-    beat(db, statuses);
-    reapStale();
+    try {
+      beat(db, statuses);
+      reapStale();
+    } catch (error) {
+      // A busy database must not take the worker down; the next beat tries again.
+      log('warn', 'heartbeat failed', { reason: error instanceof Error ? error.message : String(error) });
+    }
   }, HEARTBEAT_MS);
   const redetect = setInterval(() => {
     void detectRunners(runners).then((next) => {
@@ -80,6 +88,9 @@ async function main(): Promise<void> {
       env: env.values,
       log,
       signal: stop.signal,
+      onJob: (jobId) => {
+        currentJob = jobId;
+      },
     });
     if (result === 'idle') await sleep(IDLE_WAIT_MS);
   }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { makeProduct } from '@stilindex/core/testing';
 import type { RunnerStatus } from '@stilindex/core';
-import { activeCatalog, catalogMode, enqueueJob, getProducts, latestJobs, openDb, upsertProducts, type Db } from '@stilindex/db';
+import { activeCatalog, catalogMode, enqueueJob, failStaleJobs, getProducts, latestJobs, openDb, upsertProducts, type Db } from '@stilindex/db';
 import { PARSERS, RunnerError, makeGenericParser, type BrowserRunner, type CrawlDeps, type PageResult, type RetailerParser } from '@stilindex/parsers';
 import { beforeEach, expect, it } from 'vitest';
 import { processNextJob, type LoopDeps } from './loop';
@@ -133,4 +133,20 @@ it('does not pick a structured-only backend for a store whose pages must be disc
     parsers: { ...PARSERS, boozt: generic },
   }));
   expect(latestJobs(db)[0]?.runner).toBe('agent-browser');
+});
+
+it('writes nothing when its job is taken away mid-crawl', async () => {
+  upsertProducts(db, [makeProduct({ id: 'boozt:earlier', storeId: 'boozt', source: 'crawl' })]);
+  enqueueJob(db, listing);
+  const lines: string[] = [];
+  // While the page is being read, the job's lease is declared expired (as after a long sleep).
+  const reaping = runner(() => {
+    failStaleJobs(db, new Date('2030-01-01T00:00:00Z'));
+    return fixture('generic-listing-jsonld.html');
+  });
+  await processNextJob(deps({ runners: [reaping], log: (_level, message) => void lines.push(message) }));
+
+  expect(activeCatalog(db).map((product) => product.id)).toEqual(['boozt:earlier']);
+  expect(latestJobs(db)[0]).toMatchObject({ status: 'failed', message: 'The crawl worker stopped before this finished.' });
+  expect(lines).toContain('job lost');
 });
