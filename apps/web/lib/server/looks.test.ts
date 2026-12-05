@@ -7,7 +7,8 @@ const sameTopElsewhere = makeProduct({ id: 'hm:top', storeId: 'hm', category: 't
 const bottom = makeProduct({ id: 'boozt:bottom', storeId: 'boozt', category: 'bottom', priceSEK: 900 });
 const boots = makeProduct({ id: 'carlings:boots', storeId: 'carlings', category: 'footwear', priceSEK: 1500 });
 const ownedBoots = makeOwned({ id: 'owned:boots', category: 'footwear' });
-const ctx = { catalog: [top, sameTopElsewhere, bottom, boots], owned: [ownedBoots], profile };
+const catalog = [top, sameTopElsewhere, bottom, boots];
+const ctx = { catalog, candidates: catalog, owned: [ownedBoots], profile };
 
 it('builds a look from known ids and reports the rest as missing', () => {
   const result = resolveLook([top.id, 'zalando:gone', bottom.id], ctx);
@@ -37,4 +38,16 @@ it('attaches offers from other stores', () => {
 it('returns a null look when nothing resolves', () => {
   expect(resolveLook(['hm:x'], ctx)).toEqual({ look: null, missing: ['hm:x'] });
   expect(resolveLook([], ctx)).toEqual({ look: null, missing: [] });
+});
+
+it('never suggests a similar item the profile excludes', () => {
+  const jeans = makeProduct({ id: 'zalando:jeans', category: 'bottom', priceSEK: 900, brand: 'Nordvakt', title: 'Wide Jeans', colorTags: ['black'] });
+  const skinny = makeProduct({ id: 'hm:skinny', storeId: 'hm', category: 'bottom', priceSEK: 300, brand: 'Asfalt', title: 'Skinny Jeans', colorTags: ['black'] });
+  const all = [jeans, skinny];
+
+  const unfiltered = resolveLook([jeans.id], { catalog: all, candidates: all, owned: [], profile });
+  expect(unfiltered.look!.alternatives[jeans.id]).toHaveLength(1);
+
+  const filtered = resolveLook([jeans.id], { catalog: all, candidates: [jeans], owned: [], profile });
+  expect(filtered.look!.alternatives[jeans.id]).toEqual([]);
 });

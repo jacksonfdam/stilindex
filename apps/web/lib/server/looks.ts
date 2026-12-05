@@ -13,7 +13,10 @@ export interface ResolvedLook {
  * the ids are the look. An id that has disappeared since (after a new crawl,
  * or because an owned item was removed) is reported instead of failing the page.
  */
-export function resolveLook(ids: string[], ctx: Pick<Context, 'catalog' | 'owned' | 'profile'>): ResolvedLook {
+export function resolveLook(
+  ids: string[],
+  ctx: Pick<Context, 'catalog' | 'candidates' | 'owned' | 'profile'>,
+): ResolvedLook {
   const products = new Map(ctx.catalog.map((item) => [item.id, item]));
   const owned = new Map(ctx.owned.map((item) => [item.id, item]));
 
@@ -34,5 +37,6 @@ export function resolveLook(ids: string[], ctx: Pick<Context, 'catalog' | 'owned
   }
 
   if (Object.keys(pieces).length === 0) return { look: null, missing };
-  return { look: attachOffers(buildLook(pieces, ctx.profile, 'built'), ctx.catalog), missing };
+  // The same item may be anywhere in the catalog; similar items are suggestions and respect the profile.
+  return { look: attachOffers(buildLook(pieces, ctx.profile, 'built'), ctx.catalog, ctx.candidates), missing };
 }
