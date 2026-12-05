@@ -128,7 +128,7 @@ apps/
   worker/              crawl worker process
 packages/
   core/                schemas, types, price/tag normalisation, outfit engine
-  parsers/             RetailerParser interface, runners, six retailer modules
+  parsers/             RetailerParser interface, runners, seven retailer modules
   db/                  SQLite access: products, crawl jobs, profiles
 workers/
   browser-use/         thin Python script, called by the worker
