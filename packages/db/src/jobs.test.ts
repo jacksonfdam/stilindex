@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, expect, it } from 'vitest';
 import { openDb, type Db } from './connection';
-import { claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, latestJobs, renewLease, updateJobProgress } from './jobs';
+import { claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, isJobRunning, latestJobs, renewLease, updateJobProgress } from './jobs';
 import { beat } from './worker-state';
 
 const listing = { kind: 'listing', storeId: 'hm', department: 'men', depth: 'shallow' } as const;
@@ -128,4 +128,23 @@ it('rejects a detail job with more than five products or with ids that are not p
 it('allows several detail jobs for one store', () => {
   expect(enqueueJob(db, { ...listing, kind: 'detail', productIds: ['hm:1'] }).created).toBe(true);
   expect(enqueueJob(db, { ...listing, kind: 'detail', productIds: ['hm:2'] }).created).toBe(true);
+});
+
+it('tells a worker when it no longer owns its job', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db, new Date('2026-12-05T10:00:00Z'));
+  expect(renewLease(db, job.id, new Date('2026-12-05T10:00:05Z'))).toBe(true);
+  expect(isJobRunning(db, job.id)).toBe(true);
+  failStaleJobs(db, new Date('2026-12-05T10:05:00Z'));
+  expect(renewLease(db, job.id, new Date('2026-12-05T10:05:01Z'))).toBe(false);
+  expect(isJobRunning(db, job.id)).toBe(false);
+  expect(finishJob(db, job.id, { status: 'done', message: 'late' })).toBe(false);
+  expect(latestJobs(db)[0]?.message).toBe('The crawl worker stopped before this finished.');
+});
+
+it('does not reap the job a worker says it is still running', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db, new Date('2026-12-05T10:00:00Z'));
+  expect(failStaleJobs(db, new Date('2026-12-05T10:05:00Z'), { except: job.id })).toBe(0);
+  expect(isJobRunning(db, job.id)).toBe(true);
 });

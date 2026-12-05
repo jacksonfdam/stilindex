@@ -123,18 +123,21 @@ export function updateJobProgress(
   );
 }
 
-/** Ends a running job with its outcome. A job that has already ended keeps its first outcome. */
+/**
+ * Ends a running job with its outcome. A job that has already ended keeps its
+ * first outcome; the return value says whether this call recorded one.
+ */
 export function finishJob(
   db: Db,
   id: string,
   result: { status: 'done' | 'blocked' | 'failed'; message: string },
   now: Date = new Date(),
-): void {
-  transaction(
+): boolean {
+  return transaction(
     db,
     () => {
       const job = getJob(db, id);
-      if (job?.status !== 'running') return;
+      if (job?.status !== 'running') return false;
       writeJob(db, {
         ...job,
         status: result.status,
@@ -142,21 +145,32 @@ export function finishJob(
         finishedAt: now.toISOString(),
         leaseUntil: null,
       });
+      return true;
     },
     { immediate: true },
   );
 }
 
-/** Extends the claim on a running job. Ignored once the job has ended. */
-export function renewLease(db: Db, id: string, now: Date = new Date()): void {
-  transaction(
+/**
+ * Extends the claim on a running job. Returns false when the job is no longer
+ * running: its worker has lost it and must stop and write nothing.
+ */
+export function renewLease(db: Db, id: string, now: Date = new Date()): boolean {
+  return transaction(
     db,
     () => {
       const job = getJob(db, id);
-      if (job?.status === 'running') writeJob(db, { ...job, leaseUntil: leaseFrom(now) });
+      if (job?.status !== 'running') return false;
+      writeJob(db, { ...job, leaseUntil: leaseFrom(now) });
+      return true;
     },
     { immediate: true },
   );
+}
+
+/** True while the job is still running, so its worker may still write its results. */
+export function isJobRunning(db: Db, id: string): boolean {
+  return getJob(db, id)?.status === 'running';
 }
 
 /**
@@ -164,12 +178,14 @@ export function renewLease(db: Db, id: string, now: Date = new Date()): void {
  * mid-crawl does not leave its job running forever, even when a new worker
  * started straight away. Returns how many jobs were failed.
  */
-export function failStaleJobs(db: Db, now: Date = new Date()): number {
+export function failStaleJobs(db: Db, now: Date = new Date(), options: { except?: string | null } = {}): number {
   return transaction(
     db,
     () => {
       const running = readJobs(db.prepare("SELECT id, data FROM crawl_jobs WHERE status = 'running'").all());
-      const stale = running.filter((job) => job.leaseUntil === null || Date.parse(job.leaseUntil) < now.getTime());
+      const stale = running.filter(
+        (job) => job.id !== options.except && (job.leaseUntil === null || Date.parse(job.leaseUntil) < now.getTime()),
+      );
       for (const job of stale) {
         writeJob(db, { ...job, status: 'failed', message: WORKER_STOPPED_MESSAGE, finishedAt: now.toISOString(), leaseUntil: null });
       }
