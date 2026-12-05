@@ -90,12 +90,27 @@ const plural = (count: number, one: string, many: string): string => (count === 
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : 'Unexpected error.').slice(0, 300);
 
-/** Turns a structured backend's answer into raw products, or null when it is not a list of objects. */
-function rawsFromStructured(answer: unknown): RawProduct[] | null {
-  if (!Array.isArray(answer)) return null;
+type StructuredReading = { refused: true; reason: string } | { refused: false; raws: RawProduct[] };
+
+/**
+ * Reads a structured backend's answer: `{ refused, reason, products }`, or a
+ * bare list of products. Null when it is neither.
+ */
+function readStructured(answer: unknown): StructuredReading | null {
   const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value : null);
   const amount = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
-  return answer
+
+  let list: unknown = answer;
+  if (typeof answer === 'object' && answer !== null && !Array.isArray(answer)) {
+    const object = answer as Record<string, unknown>;
+    if (object.refused === true) {
+      return { refused: true, reason: text(object.reason)?.slice(0, 300) ?? 'The store refused the page.' };
+    }
+    list = object.products;
+  }
+  if (!Array.isArray(list)) return null;
+
+  const raws = list
     .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
     .map((entry) => ({
       ...EMPTY_RAW_PRODUCT,
@@ -108,12 +123,13 @@ function rawsFromStructured(answer: unknown): RawProduct[] | null {
       imageUrl: text(entry.imageUrl),
       colour: text(entry.colour),
     }));
+  return { refused: false, raws };
 }
 
 /** What one attempt to read a page ended in. */
 type Step =
   | { kind: 'page'; page: PageResult; raws: RawProduct[] | null }
-  | { kind: 'skipped' }
+  | { kind: 'skipped'; why: 'robots' | 'host' }
   | { kind: 'limit' }
   | { kind: 'stop'; status: 'blocked' | 'failed'; message: string };
 
@@ -137,13 +153,17 @@ class Visitor {
     this.delayMs = Math.max(limits.delayMs, crawlDelayMs(rules) ?? 0);
   }
 
+  private robotsAllow(url: string): boolean {
+    const { pathname, search } = new URL(url);
+    return isAllowedByRobots(this.rules, `${pathname}${search}`);
+  }
+
   /** Reads one page. `structured` asks a structured backend for products instead of HTML. */
   async visit(url: string, structured: boolean): Promise<Step> {
-    if (!isAllowedUrl(this.parser.storeId, url)) return { kind: 'skipped' };
-    const { pathname, search } = new URL(url);
-    if (!isAllowedByRobots(this.rules, `${pathname}${search}`)) {
+    if (!isAllowedUrl(this.parser.storeId, url)) return { kind: 'skipped', why: 'host' };
+    if (!this.robotsAllow(url)) {
       this.skippedByRobots += 1;
-      return { kind: 'skipped' };
+      return { kind: 'skipped', why: 'robots' };
     }
     if (this.requests >= this.limits.maxPages) return { kind: 'limit' };
     if (this.signal?.aborted) return { kind: 'stop', status: 'failed', message: 'Stopped.' };
@@ -156,13 +176,30 @@ class Visitor {
         const answer = await this.runner.extractStructured!(url, STRUCTURED_SCHEMA, this.parser.structuredPrompt, {
           timeoutMs: this.limits.timeoutMs,
         });
-        const raws = rawsFromStructured(answer);
-        if (raws === null) return { kind: 'stop', status: 'failed', message: `The ${this.runner.id} backend did not return a list of products.` };
+        const reading = readStructured(answer);
+        if (reading === null) return { kind: 'stop', status: 'failed', message: `The ${this.runner.id} backend did not return a list of products.` };
+        if (reading.refused) return { kind: 'stop', status: 'blocked', message: reading.reason };
         const page: PageResult = { url, finalUrl: url, status: null, html: '', runner: this.runner.id, fetchedAt: this.deps.now().toISOString() };
-        return { kind: 'page', page, raws };
+        return { kind: 'page', page, raws: reading.raws };
       }
 
       const page = await this.runner.fetchHtml!(url, { timeoutMs: this.limits.timeoutMs });
+      // Where the browser ended up matters as much as where it was sent.
+      if (page.finalUrl !== url) {
+        if (!isAllowedUrl(this.parser.storeId, page.finalUrl)) {
+          let host = 'another site';
+          try {
+            host = new URL(page.finalUrl).host;
+          } catch {
+            // Keep the generic wording.
+          }
+          return { kind: 'stop', status: 'blocked', message: `The store sent the browser to ${host} instead of the page asked for.` };
+        }
+        if (!this.robotsAllow(page.finalUrl)) {
+          this.skippedByRobots += 1;
+          return { kind: 'skipped', why: 'robots' };
+        }
+      }
       const verdict = detectBlock(page);
       if (verdict.blocked) return { kind: 'stop', status: 'blocked', message: verdict.reason };
       return { kind: 'page', page, raws: null };
@@ -212,6 +249,8 @@ export async function crawlStore(input: CrawlInput): Promise<CrawlOutcome> {
   const visitor = new Visitor(parser, runner, rules, limits, deps, input.signal);
   const structured = !runner.capabilities.html;
   let entryPage: PageResult | null | undefined;
+  let entryRefusedByRobots = false;
+  let discoveryTried = false;
   let listingsKnown = 0;
   let reachedLimit = false;
 
@@ -220,10 +259,12 @@ export async function crawlStore(input: CrawlInput): Promise<CrawlOutcome> {
     const known = parser.listingUrls(department, category);
     if (known !== 'discover') return known;
     if (structured) return [];
+    discoveryTried = true;
     if (entryPage === undefined) {
       const step = await visitor.visit(store.homeUrl, false);
       if (step.kind === 'stop' || step.kind === 'limit') return step;
       entryPage = step.kind === 'page' ? step.page : null;
+      entryRefusedByRobots = step.kind === 'skipped' && step.why === 'robots';
     }
     return entryPage ? discoverListingUrls(entryPage.html, entryPage.finalUrl, parser.storeId, department, category) : [];
   };
@@ -270,6 +311,11 @@ export async function crawlStore(input: CrawlInput): Promise<CrawlOutcome> {
     if (structured && CATEGORIES.some((category) => parser.listingUrls(department, category) === 'discover')) {
       return end('failed', `The ${runner.id} backend cannot find this store's category pages. Use another backend.`);
     }
+    // Finding nothing to crawl is only "nothing in that department" when the parser said so itself.
+    if (entryRefusedByRobots) {
+      return end('failed', "robots.txt disallows the store's home page, which is needed to find its category pages.");
+    }
+    if (discoveryTried) return end('failed', "Could not find this store's category pages on its home page.");
     return end('done', 'This store has nothing in that department.');
   }
   if (pagesDone > 0 && products.size === 0) {

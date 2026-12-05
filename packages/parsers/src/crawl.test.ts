@@ -198,6 +198,68 @@ describe('crawlStore', () => {
   });
 });
 
+describe('crawlStore edge cases from review', () => {
+  const generic = () => makeGenericParser({ storeId: 'boozt', preferredRunners: ['agent-browser'] });
+
+  it('fails, rather than reporting an empty department, when no category page can be found', async () => {
+    const outcome = await crawl({ parser: generic(), runner: htmlRunner({ [HOME]: '<html><body><a href="/se/en/help">Help</a><p>99 kr 199 kr 299 kr</p></body></html>' }) });
+    expect(outcome).toMatchObject({ status: 'failed', message: "Could not find this store's category pages on its home page.", products: [] });
+  });
+
+  it('says so when robots.txt disallows the home page needed to find category pages', async () => {
+    const outcome = await crawl({ parser: generic(), runner: htmlRunner({}), deps: deps({ kind: 'rules', text: 'User-agent: *\nDisallow: /se/en$' }) });
+    expect(outcome).toMatchObject({ status: 'failed', message: "robots.txt disallows the store's home page, which is needed to find its category pages." });
+    expect(fetched).toEqual([]);
+  });
+
+  it('reports a refusal seen by a structured backend as blocked', async () => {
+    const structured: BrowserRunner = {
+      id: 'cloudflare',
+      capabilities: { html: false, structured: true },
+      detect: async () => ({ id: 'cloudflare', available: true, reason: '', version: null }),
+      extractStructured: async () => ({ refused: true, reason: 'The page said access was denied.', products: [] }),
+    };
+    expect(await crawl({ runner: structured })).toMatchObject({ status: 'blocked', message: 'The page said access was denied.' });
+  });
+
+  it('accepts a structured answer as an object with products', async () => {
+    const structured: BrowserRunner = {
+      id: 'cloudflare',
+      capabilities: { html: false, structured: true },
+      detect: async () => ({ id: 'cloudflare', available: true, reason: '', version: null }),
+      extractStructured: async () => ({ refused: false, reason: null, products: [{ title: 'Sample Tee', url: 'https://www.boozt.com/se/en/sample/tee-9', priceSEK: 199, imageUrl: 'https://www.boozt.com/img/9.jpg' }] }),
+    };
+    expect((await crawl({ runner: structured })).products.map((product) => product.title)).toEqual(['Sample Tee']);
+  });
+
+  it('stops when the store redirects the browser to another host', async () => {
+    const redirecting: BrowserRunner = {
+      ...htmlRunner(PAGES),
+      async fetchHtml(url) {
+        fetched.push(url);
+        return { url, finalUrl: 'https://login.example/consent', status: 200, html: PAGES[TEES]!, runner: 'agent-browser', fetchedAt: '2026-12-05T10:00:00.000Z' };
+      },
+    };
+    const outcome = await crawl({ runner: redirecting });
+    expect(outcome).toMatchObject({ status: 'blocked', products: [] });
+    expect(outcome.message).toContain('login.example');
+  });
+
+  it('does not read a page the store redirected to when robots.txt disallows it', async () => {
+    const redirecting: BrowserRunner = {
+      ...htmlRunner(PAGES),
+      async fetchHtml(url) {
+        fetched.push(url);
+        const finalUrl = url === TEES ? 'https://www.boozt.com/se/en/private/landing' : url;
+        return { url, finalUrl, status: 200, html: PAGES[url] ?? PAGES[TEES]!, runner: 'agent-browser', fetchedAt: '2026-12-05T10:00:00.000Z' };
+      },
+    };
+    const outcome = await crawl({ runner: redirecting, deps: deps({ kind: 'rules', text: 'User-agent: *\nDisallow: /se/en/private' }) });
+    expect(outcome.products.every((product) => product.category === 'bottom')).toBe(true);
+    expect(outcome.message).toContain('robots.txt');
+  });
+});
+
 describe('readProductDetails', () => {
   const product = (n: number) => makeProduct({ id: `boozt:p${n}`, storeId: 'boozt', source: 'crawl', productUrl: `https://www.boozt.com/se/en/sample/p${n}` });
   const detailPage = (availability: string) =>
