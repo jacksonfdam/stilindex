@@ -1,0 +1,17 @@
+{
+  "name": "@stilindex/parsers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stilindex/core": "workspace:*",
+    "cheerio": "^1.2.0",
+    "zod": "^4.6.7"
+  }
+}
