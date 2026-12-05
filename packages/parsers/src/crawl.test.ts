@@ -50,7 +50,7 @@ const deps = (robots: Awaited<ReturnType<CrawlDeps['loadRobots']>> = { kind: 'no
 
 const limits = (over: Partial<CrawlLimits> = {}): CrawlLimits => ({ delayMs: 3000, pagesPerListing: 2, maxPages: 30, timeoutMs: 1000, ...over });
 
-const PAGES = {
+const PAGES: Record<string, string> = {
   [TEES]: fixture('generic-listing-jsonld.html'),
   [`${TEES}?page=2`]: fixture('generic-listing-embedded.html'),
   [JEANS]: fixture('generic-listing-embedded.html'),
