@@ -71,9 +71,13 @@ function migrate(db: Db): void {
   }
 }
 
-/** Runs `work` atomically: everything it wrote is rolled back if it throws. */
-export function transaction<T>(db: Db, work: () => T): T {
-  db.exec('BEGIN');
+/**
+ * Runs `work` atomically: everything it wrote is rolled back if it throws.
+ * With `immediate`, the write lock is taken before `work` reads anything, so
+ * a decision based on a read cannot be overtaken by another process.
+ */
+export function transaction<T>(db: Db, work: () => T, options: { immediate?: boolean } = {}): T {
+  db.exec(options.immediate ? 'BEGIN IMMEDIATE' : 'BEGIN');
   try {
     const result = work();
     db.exec('COMMIT');

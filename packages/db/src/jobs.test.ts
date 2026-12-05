@@ -1,0 +1,108 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeEach, expect, it } from 'vitest';
+import { openDb, type Db } from './connection';
+import { claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, latestJobs, updateJobProgress } from './jobs';
+import { beat } from './worker-state';
+
+const listing = { kind: 'listing', storeId: 'hm', department: 'men', depth: 'shallow' } as const;
+
+let file: string;
+let db: Db;
+beforeEach(() => {
+  file = join(mkdtempSync(join(tmpdir(), 'stilindex-jobs-')), 'a.db');
+  db = openDb(file);
+});
+
+it('keeps one active listing job per store', () => {
+  const first = enqueueJob(db, listing);
+  const again = enqueueJob(db, { ...listing, depth: 'deep' });
+  expect(first.created).toBe(true);
+  expect(first.job).toMatchObject({ status: 'queued', storeId: 'hm', pagesDone: 0, itemsFound: 0, runner: null });
+  expect(again).toEqual({ job: first.job, created: false });
+  expect(enqueueJob(db, { ...listing, storeId: 'kappahl' }).created).toBe(true);
+});
+
+it('lets a store be crawled again once its job has finished', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db);
+  finishJob(db, job.id, { status: 'done', message: 'ok' });
+  expect(enqueueJob(db, listing).created).toBe(true);
+});
+
+it('hands each job to one claimer only, oldest first', () => {
+  const a = enqueueJob(db, listing, new Date('2026-12-05T10:00:00Z')).job;
+  const b = enqueueJob(db, { ...listing, storeId: 'kappahl' }, new Date('2026-12-05T10:00:01Z')).job;
+  const second = openDb(file);
+  const claimed = claimNextJob(db);
+  expect(claimed).toMatchObject({ id: a.id, status: 'running' });
+  expect(claimed?.startedAt).not.toBeNull();
+  expect(claimNextJob(second)?.id).toBe(b.id);
+  expect(claimNextJob(db)).toBeNull();
+  second.close();
+});
+
+it('records progress and the outcome', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db);
+  updateJobProgress(db, job.id, { pagesDone: 2, itemsFound: 72, runner: 'agent-browser' });
+  finishJob(db, job.id, { status: 'blocked', message: 'The store answered with a challenge page.' });
+  expect(latestJobs(db)[0]).toMatchObject({
+    status: 'blocked', pagesDone: 2, itemsFound: 72, runner: 'agent-browser', message: 'The store answered with a challenge page.',
+  });
+  expect(latestJobs(db)[0]?.finishedAt).not.toBeNull();
+});
+
+it('does not let a finished job be finished again', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db);
+  finishJob(db, job.id, { status: 'done', message: 'first' });
+  finishJob(db, job.id, { status: 'failed', message: 'second' });
+  expect(latestJobs(db)[0]).toMatchObject({ status: 'done', message: 'first' });
+});
+
+it('cuts an over-long message instead of failing', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db);
+  finishJob(db, job.id, { status: 'failed', message: 'x'.repeat(2000) });
+  expect(latestJobs(db)[0]?.message.length).toBeLessThanOrEqual(500);
+});
+
+it('fails running jobs when the worker has gone quiet, and only then', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db);
+  beat(db, [], new Date('2026-12-05T10:00:00Z'));
+  expect(failStaleJobs(db, 15_000, new Date('2026-12-05T10:00:10Z'))).toBe(0);
+  expect(hasActiveJob(db)).toBe(true);
+  expect(failStaleJobs(db, 15_000, new Date('2026-12-05T10:01:00Z'))).toBe(1);
+  expect(latestJobs(db)[0]).toMatchObject({ id: job.id, status: 'failed', message: 'The crawl worker stopped before this finished.' });
+  expect(hasActiveJob(db)).toBe(false);
+});
+
+it('fails running jobs when there has never been a heartbeat, and leaves queued ones waiting', () => {
+  enqueueJob(db, listing);
+  claimNextJob(db);
+  enqueueJob(db, { ...listing, storeId: 'kappahl' });
+  expect(failStaleJobs(db, 15_000)).toBe(1);
+  expect(latestJobs(db).map((job) => job.status).sort()).toEqual(['failed', 'queued']);
+});
+
+it('shows each store its active job, or else its most recent one', () => {
+  const old = enqueueJob(db, listing, new Date('2026-12-05T09:00:00Z')).job;
+  claimNextJob(db);
+  finishJob(db, old.id, { status: 'done', message: 'ok' });
+  const current = enqueueJob(db, listing, new Date('2026-12-05T10:00:00Z')).job;
+  expect(latestJobs(db).filter((job) => job.storeId === 'hm').map((job) => job.id)).toEqual([current.id]);
+});
+
+it('rejects a detail job with more than five products or with ids that are not product ids', () => {
+  expect(() => enqueueJob(db, { ...listing, kind: 'detail', productIds: Array(6).fill('hm:1') })).toThrow();
+  expect(() => enqueueJob(db, { ...listing, kind: 'detail', productIds: ['owned:1'] })).toThrow();
+  expect(enqueueJob(db, { ...listing, kind: 'detail', productIds: ['hm:1', 'hm:2'] }).job.productIds).toEqual(['hm:1', 'hm:2']);
+});
+
+it('allows several detail jobs for one store', () => {
+  expect(enqueueJob(db, { ...listing, kind: 'detail', productIds: ['hm:1'] }).created).toBe(true);
+  expect(enqueueJob(db, { ...listing, kind: 'detail', productIds: ['hm:2'] }).created).toBe(true);
+});
