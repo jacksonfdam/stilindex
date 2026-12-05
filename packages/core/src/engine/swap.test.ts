@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { makeProduct, profile, wardrobe } from '../testing/fixtures';
 import { suggestLooks } from './assemble';
+import { buildLook } from './look';
 import { swapCandidates } from './swap';
 
 const firstLook = () => {
@@ -32,4 +33,22 @@ it('ranks better-matching options first', () => {
   const offProfile = makeProduct({ id: 'hm:off', category: 'top', priceSEK: 100, colorTags: ['pink'], fitTags: ['slim'] });
   const options = swapCandidates({ look, slot: 'top', candidates: [offProfile, onProfile], profile });
   expect(options.map((option) => option.id)).toEqual(['hm:on', 'hm:off']);
+});
+
+it('lists replacements that keep the look inside the range before ones that drop it under the minimum', () => {
+  const piece = (item: ReturnType<typeof makeProduct>) => ({ kind: 'product', item, locked: false }) as const;
+  const range = { ...profile, budgetMinSEK: 2200, budgetMaxSEK: 4500 };
+  const look = buildLook(
+    {
+      top: piece(makeProduct({ id: 'hm:top', category: 'top', priceSEK: 400 })),
+      bottom: piece(makeProduct({ id: 'hm:bottom', category: 'bottom', priceSEK: 900 })),
+      footwear: piece(makeProduct({ id: 'hm:shoes', category: 'footwear', priceSEK: 1000 })),
+    },
+    range,
+    'built',
+  );
+  const bestButTooCheap = makeProduct({ id: 'hm:a', category: 'top', priceSEK: 200, colorTags: ['black'], styleTags: ['rock', 'punk', 'techwear'], fitTags: ['boxy'] });
+  const plainButInRange = makeProduct({ id: 'hm:b', category: 'top', priceSEK: 350, colorTags: ['pink'] });
+  const options = swapCandidates({ look, slot: 'top', candidates: [bestButTooCheap, plainButInRange], profile: range });
+  expect(options.map((option) => option.id)).toEqual(['hm:b', 'hm:a']);
 });

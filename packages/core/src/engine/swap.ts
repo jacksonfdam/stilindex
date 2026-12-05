@@ -6,8 +6,9 @@ const DEFAULT_LIMIT = 8;
 
 /**
  * Replacements for one slot of a look, with every other slot left as it is.
- * Only products that keep the look at or under the maximum budget are offered,
- * best match first and cheaper first among equals.
+ * Only products that keep the look at or under the maximum budget are
+ * offered. Those that keep it inside the budget range come first; within
+ * each group the best match leads, and the cheaper piece among equals.
  */
 export function swapCandidates(input: {
   look: OutfitLook;
@@ -23,8 +24,18 @@ export function swapCandidates(input: {
   return candidates
     .filter((item) => item.category === slot && item.id !== current?.item.id)
     .filter((item) => restSEK + item.priceSEK <= profile.budgetMaxSEK)
-    .map((item) => ({ item, score: scoreItem(item, profile) }))
-    .sort((a, b) => b.score - a.score || a.item.priceSEK - b.item.priceSEK || a.item.id.localeCompare(b.item.id))
+    .map((item) => ({
+      item,
+      score: scoreItem(item, profile),
+      underMinimum: restSEK + item.priceSEK < profile.budgetMinSEK,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.underMinimum) - Number(b.underMinimum) ||
+        b.score - a.score ||
+        a.item.priceSEK - b.item.priceSEK ||
+        a.item.id.localeCompare(b.item.id),
+    )
     .slice(0, limit)
     .map(({ item }) => item);
 }
