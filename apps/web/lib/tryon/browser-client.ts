@@ -1,0 +1,30 @@
+'use client';
+
+import { createFalClient } from '@fal-ai/client';
+import { currentFalKey } from '@/components/tryon/useFalKey';
+import { createFalProvider } from './fal-provider';
+import type { TryOnProvider } from './provider';
+
+let provider: TryOnProvider | null = null;
+
+/**
+ * The try-on provider for the browser. Every call goes to this app's own
+ * /api/fal/proxy route, carrying the user's key, which the client reads at
+ * the moment of each request. The client's warning about credentials in the
+ * browser is silenced on purpose: the key is the user's own, in their own browser.
+ */
+export function browserTryOnProvider(): TryOnProvider {
+  if (!provider) {
+    const client = createFalClient({
+      proxyUrl: '/api/fal/proxy',
+      credentials: () => currentFalKey() ?? undefined,
+      suppressLocalCredentialsWarning: true,
+    });
+    provider = createFalProvider({
+      storage: { upload: (blob) => client.storage.upload(blob) },
+      // The client types each endpoint's input; the provider builds and checks the input itself.
+      subscribe: (endpoint, options) => client.subscribe(endpoint, options as Parameters<typeof client.subscribe>[1]),
+    });
+  }
+  return provider;
+}
