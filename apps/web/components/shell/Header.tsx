@@ -6,6 +6,7 @@ import { CatalogBadge } from './CatalogBadge';
 const NAV = [
   { href: '/', label: 'Looks' },
   { href: '/browse', label: 'Browse' },
+  { href: '/crawl', label: 'Stores' },
 ] as const;
 
 export function Header() {
