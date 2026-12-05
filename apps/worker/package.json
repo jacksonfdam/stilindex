@@ -1,0 +1,16 @@
+{
+  "name": "@stilindex/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stilindex/core": "workspace:*",
+    "@stilindex/db": "workspace:*",
+    "@stilindex/parsers": "workspace:*",
+    "agent-browser": "^0.45.0"
+  }
+}
