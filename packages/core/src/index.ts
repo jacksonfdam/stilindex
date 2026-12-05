@@ -7,3 +7,6 @@ export * from './tags';
 export * from './engine/budget';
 export * from './engine/filter';
 export * from './engine/score';
+export * from './engine/look';
+export * from './engine/assemble';
+export * from './engine/swap';
