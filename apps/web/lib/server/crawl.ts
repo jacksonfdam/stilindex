@@ -1,6 +1,6 @@
 import { STORES, STORE_IDS, type CrawlJob, type RunnerId, type RunnerStatus, type StoreId } from '@stilindex/core';
 import { crawledStores, hasActiveJob, latestJobs, readWorkerState, type CatalogMode } from '@stilindex/db';
-import { PARSERS } from '@stilindex/parsers';
+import { PARSERS, chooseRunnerId, needsDiscovery } from '@stilindex/parsers';
 import type { Context } from './context';
 
 /** The worker beats every five seconds; three missed beats and it counts as offline. */
@@ -30,14 +30,8 @@ export interface CrawlStatus {
   detailJobs: CrawlJob[];
 }
 
-/** The same choice the worker makes: the first preferred backend that is available, else any available one. */
-function runnerFor(preferred: RunnerId[], runners: RunnerStatus[]): RunnerId | null {
-  const available = runners.filter((runner) => runner.available).map((runner) => runner.id);
-  return preferred.find((id) => available.includes(id)) ?? available[0] ?? null;
-}
-
 /** Everything the Stores page shows: the worker, the backends, and each store's crawl. */
-export function crawlStatus(ctx: Pick<Context, 'db' | 'mode'>, now: Date = new Date()): CrawlStatus {
+export function crawlStatus(ctx: Pick<Context, 'db' | 'mode' | 'profile'>, now: Date = new Date()): CrawlStatus {
   const worker = readWorkerState(ctx.db, WORKER_MAX_AGE_MS, now);
   const jobs = latestJobs(ctx.db, now);
   const crawled = new Map(crawledStores(ctx.db).map((entry) => [entry.storeId, entry]));
@@ -54,7 +48,10 @@ export function crawlStatus(ctx: Pick<Context, 'db' | 'mode'>, now: Date = new D
         name: STORES[storeId].name,
         inspection: parser.inspection,
         preferredRunners: parser.preferredRunners,
-        runner: worker.online ? runnerFor(parser.preferredRunners, worker.runners) : null,
+        // The same choice the worker makes for a crawl of the active profile's department.
+        runner: worker.online
+          ? chooseRunnerId(parser.preferredRunners, worker.runners, { needsHtml: needsDiscovery(parser, ctx.profile.department) })
+          : null,
         job: jobs.find((job) => job.kind === 'listing' && job.storeId === storeId) ?? null,
         crawledCount: crawled.get(storeId)?.count ?? 0,
         lastCrawledAt: crawled.get(storeId)?.lastFetchedAt ?? null,

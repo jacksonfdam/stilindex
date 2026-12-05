@@ -9,7 +9,7 @@ import { lindexParser } from './lindex';
 import { zalandoParser } from './zalando';
 
 export { makeGenericParser } from './generic';
-export { STRUCTURED_PROMPT, STRUCTURED_SCHEMA } from './shared';
+export { STRUCTURED_PROMPT, STRUCTURED_SCHEMA, needsDiscovery } from './shared';
 
 /** The parser for each store. */
 export const PARSERS: Record<StoreId, RetailerParser> = {

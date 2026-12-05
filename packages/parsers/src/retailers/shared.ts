@@ -1,4 +1,5 @@
-import type { RawProduct } from '../types';
+import { CATEGORIES, type Department } from '@stilindex/core';
+import type { RawProduct, RetailerParser } from '../types';
 
 type Node = Record<string, unknown>;
 
@@ -54,3 +55,8 @@ export const STRUCTURED_SCHEMA = {
 } as const;
 
 export type { Node, RawProduct };
+
+/** True when crawling this store for a department means reading its entry page to find category pages. */
+export function needsDiscovery(parser: Pick<RetailerParser, 'listingUrls'>, department: Department): boolean {
+  return CATEGORIES.some((category) => parser.listingUrls(department, category) === 'discover');
+}

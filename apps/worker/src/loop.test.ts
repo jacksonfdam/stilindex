@@ -117,3 +117,20 @@ it('reads product details for a detail job', async () => {
   expect(latestJobs(db)[0]).toMatchObject({ kind: 'detail', status: 'done', message: 'Checked 1 product.' });
   expect(getProducts(db, ['boozt:p1'])[0]).toMatchObject({ inStock: false, gtin: '7300000000011', detailFetchedAt: '2026-12-05T10:00:00.000Z' });
 });
+
+it('does not pick a structured-only backend for a store whose pages must be discovered', async () => {
+  enqueueJob(db, listing);
+  const structuredOnly: BrowserRunner = {
+    id: 'browser-use',
+    capabilities: { html: false, structured: true },
+    detect: async () => ({ id: 'browser-use', available: true, reason: '', version: null }),
+    extractStructured: async () => { throw new Error('must not be used'); },
+  };
+  const generic = makeGenericParser({ storeId: 'boozt', preferredRunners: ['browser-use', 'agent-browser'] });
+  await processNextJob(deps({
+    runners: [structuredOnly, runner(() => fixture('generic-entry.html'))],
+    statuses: [{ id: 'browser-use', available: true, reason: '', version: null }, ...available],
+    parsers: { ...PARSERS, boozt: generic },
+  }));
+  expect(latestJobs(db)[0]?.runner).toBe('agent-browser');
+});

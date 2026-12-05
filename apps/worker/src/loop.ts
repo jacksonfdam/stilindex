@@ -12,6 +12,7 @@ import {
 import {
   crawlStore,
   defaultLimits,
+  needsDiscovery,
   pickRunner,
   readProductDetails,
   type BrowserRunner,
@@ -95,7 +96,8 @@ export async function processNextJob(deps: LoopDeps): Promise<'idle' | 'processe
   let outcome: Outcome;
   try {
     const parser = deps.parsers[job.storeId];
-    const runner = pickRunner(parser.preferredRunners, deps.statuses, deps.runners);
+    const needsHtml = job.kind === 'detail' || needsDiscovery(parser, job.department);
+    const runner = pickRunner(parser.preferredRunners, deps.statuses, deps.runners, { needsHtml });
     if (!runner) {
       const why = deps.statuses.find((status) => status.id === parser.preferredRunners[0])?.reason ?? '';
       outcome = { status: 'failed', message: `No browser backend is available. ${why}`.trim() };

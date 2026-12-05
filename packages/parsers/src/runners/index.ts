@@ -1,4 +1,4 @@
-import type { RunnerId, RunnerStatus } from '@stilindex/core';
+import { RUNNER_IDS, type RunnerId, type RunnerStatus } from '@stilindex/core';
 import { realExec, type Exec } from '../exec';
 import type { BrowserRunner } from '../types';
 import { agentBrowserRunner } from './agent-browser';
@@ -49,13 +49,38 @@ export function createRunners(env: Record<string, string | undefined>, deps: Run
 export const detectRunners = (runners: BrowserRunner[]): Promise<RunnerStatus[]> =>
   Promise.all(runners.map((runner) => runner.detect()));
 
+/** What each backend can do, known without starting it. */
+export const RUNNER_CAPABILITIES: Record<RunnerId, { html: boolean; structured: boolean }> = {
+  'agent-browser': { html: true, structured: false },
+  obscura: { html: true, structured: false },
+  cloudflare: { html: true, structured: true },
+  'browser-use': { html: false, structured: true },
+};
+
+export interface RunnerNeeds {
+  /** True when the job must read page HTML: finding category pages, or reading product pages. */
+  needsHtml: boolean;
+}
+
 /**
- * The backend a crawl should use: the store's first preferred backend that
- * is available, otherwise any available one, otherwise none.
+ * The backend a job should use: the store's first preferred backend that is
+ * available and can do what the job needs, otherwise any such backend,
+ * otherwise none.
  */
-export function pickRunner(preferred: RunnerId[], statuses: RunnerStatus[], runners: BrowserRunner[]): BrowserRunner | null {
-  const available = new Set(statuses.filter((status) => status.available).map((status) => status.id));
-  const order = [...preferred, ...runners.map((runner) => runner.id)];
-  const chosen = order.find((id) => available.has(id));
+export function chooseRunnerId(preferred: RunnerId[], statuses: RunnerStatus[], needs: RunnerNeeds): RunnerId | null {
+  const usable = new Set(
+    statuses.filter((status) => status.available && (!needs.needsHtml || RUNNER_CAPABILITIES[status.id].html)).map((status) => status.id),
+  );
+  return [...preferred, ...RUNNER_IDS].find((id) => usable.has(id)) ?? null;
+}
+
+/** The runner object for `chooseRunnerId`'s answer. */
+export function pickRunner(
+  preferred: RunnerId[],
+  statuses: RunnerStatus[],
+  runners: BrowserRunner[],
+  needs: RunnerNeeds = { needsHtml: false },
+): BrowserRunner | null {
+  const chosen = chooseRunnerId(preferred, statuses.filter((status) => runners.some((runner) => runner.id === status.id)), needs);
   return runners.find((runner) => runner.id === chosen) ?? null;
 }

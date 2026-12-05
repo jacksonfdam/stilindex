@@ -5,7 +5,7 @@ import { RunnerError } from '../types';
 import { agentBrowserRunner } from './agent-browser';
 import { browserUseRunner } from './browser-use';
 import { cloudflareRunner } from './cloudflare';
-import { createRunners, pickRunner } from './index';
+import { RUNNER_CAPABILITIES, chooseRunnerId, createRunners, pickRunner } from './index';
 import { obscuraRunner } from './obscura';
 
 interface Call {
@@ -219,5 +219,27 @@ describe('choosing a runner', () => {
     expect(pickRunner(['agent-browser', 'cloudflare'], statuses({ 'agent-browser': true, cloudflare: true }), all)?.id).toBe('agent-browser');
     expect(pickRunner(['obscura'], statuses({ 'browser-use': true }), all)?.id).toBe('browser-use');
     expect(pickRunner(['obscura'], statuses({}), all)).toBeNull();
+  });
+});
+
+describe('choosing a runner for what the job needs', () => {
+  const statuses = (ids: RunnerId[]): RunnerStatus[] =>
+    (['agent-browser', 'obscura', 'cloudflare', 'browser-use'] as const).map((id) => ({ id, available: ids.includes(id), reason: '', version: null }));
+
+  it('skips a structured-only backend when the job needs page HTML', () => {
+    const preferred: RunnerId[] = ['cloudflare', 'browser-use', 'agent-browser'];
+    expect(chooseRunnerId(preferred, statuses(['browser-use', 'agent-browser']), { needsHtml: true })).toBe('agent-browser');
+    expect(chooseRunnerId(preferred, statuses(['browser-use', 'agent-browser']), { needsHtml: false })).toBe('browser-use');
+    expect(chooseRunnerId(preferred, statuses(['browser-use']), { needsHtml: true })).toBeNull();
+  });
+
+  it('knows each backend’s abilities without instantiating it', () => {
+    expect(RUNNER_CAPABILITIES['browser-use']).toEqual({ html: false, structured: true });
+    expect(RUNNER_CAPABILITIES.cloudflare).toEqual({ html: true, structured: true });
+  });
+
+  it('applies the same rule when picking a runner object', () => {
+    const all = createRunners({}, { exec: fakeExec([]), fetch: fakeFetch([]), sleep });
+    expect(pickRunner(['browser-use', 'agent-browser'], statuses(['browser-use', 'agent-browser']), all, { needsHtml: true })?.id).toBe('agent-browser');
   });
 });

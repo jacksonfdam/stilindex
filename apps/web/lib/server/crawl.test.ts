@@ -50,3 +50,10 @@ it('shows a store’s job and what was crawled', () => {
     crawledCount: 2, lastCrawledAt: '2026-12-05T00:00:00.000Z', job: { status: 'done', message: 'Read 2 products from 1 page.' },
   });
 });
+
+it('names an HTML backend for a store whose pages must be discovered', () => {
+  const { db } = getContext();
+  beat(db, [{ id: 'browser-use', available: true, reason: '', version: null }, agentBrowser], new Date('2026-12-05T10:00:00.000Z'));
+  const status = crawlStatus(getContext(), NOW);
+  expect(status.stores.find((store) => store.storeId === 'zalando')?.runner).toBe('agent-browser');
+});
