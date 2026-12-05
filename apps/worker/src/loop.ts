@@ -4,6 +4,7 @@ import {
   claimNextJob,
   finishJob,
   getProducts,
+  renewLease,
   replaceStoreCrawl,
   updateJobProgress,
   type Db,
@@ -33,6 +34,9 @@ export interface LoopDeps {
 }
 
 const STOPPED = 'The crawl worker was stopped.';
+
+/** How often a running job's lease is renewed; well inside the lease length. */
+const LEASE_RENEW_MS = 5_000;
 
 type Outcome = { status: 'done' | 'blocked' | 'failed'; message: string };
 
@@ -85,6 +89,9 @@ export async function processNextJob(deps: LoopDeps): Promise<'idle' | 'processe
   if (!job) return 'idle';
 
   const fields = { jobId: job.id, storeId: job.storeId, kind: job.kind };
+  // Keeps the claim alive while the job runs; if this process dies, the lease runs out.
+  const renewal = setInterval(() => renewLease(deps.db, job.id), LEASE_RENEW_MS);
+  renewal.unref();
   let outcome: Outcome;
   try {
     const parser = deps.parsers[job.storeId];
@@ -99,6 +106,8 @@ export async function processNextJob(deps: LoopDeps): Promise<'idle' | 'processe
     }
   } catch (error) {
     outcome = { status: 'failed', message: `Unexpected error: ${error instanceof Error ? error.message : String(error)}` };
+  } finally {
+    clearInterval(renewal);
   }
 
   if (deps.signal?.aborted && outcome.status !== 'done') outcome = { status: 'failed', message: STOPPED };

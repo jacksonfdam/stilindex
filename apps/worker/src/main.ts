@@ -9,7 +9,6 @@ import { processNextJob } from './loop';
 
 /** How often the worker says it is alive. The web app calls it offline after three missed beats. */
 const HEARTBEAT_MS = 5_000;
-const HEARTBEAT_MAX_AGE_MS = 15_000;
 const IDLE_WAIT_MS = 1_000;
 /** Backends can appear while the worker runs (a key added, a binary installed). */
 const REDETECT_MS = 60_000;
@@ -39,12 +38,18 @@ async function main(): Promise<void> {
     });
   }
 
-  // A previous worker may have died mid-crawl. Its jobs are failed before this one says it is alive.
-  const stale = failStaleJobs(db, HEARTBEAT_MAX_AGE_MS);
-  if (stale > 0) log('warn', 'failed jobs left running by a previous worker', { jobs: stale });
+  const reapStale = (): void => {
+    // A worker that died mid-crawl leaves its job running; once the job's lease runs out it is failed here.
+    const stale = failStaleJobs(db);
+    if (stale > 0) log('warn', 'failed jobs left running by a worker that stopped', { jobs: stale });
+  };
+  reapStale();
   beat(db, statuses);
 
-  const heartbeat = setInterval(() => beat(db, statuses), HEARTBEAT_MS);
+  const heartbeat = setInterval(() => {
+    beat(db, statuses);
+    reapStale();
+  }, HEARTBEAT_MS);
   const redetect = setInterval(() => {
     void detectRunners(runners).then((next) => {
       statuses = next;
