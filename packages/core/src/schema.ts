@@ -8,6 +8,18 @@ export const STORE_IDS = ['zalando', 'boozt', 'lindex', 'ginatricot', 'carlings'
 export const StoreIdSchema = z.enum(STORE_IDS);
 export type StoreId = z.infer<typeof StoreIdSchema>;
 
+/** The part of an id after the `store:` or `owned:` prefix. Kept URL-safe so ids travel in look links. */
+const ID_BODY = '[A-Za-z0-9_-]{1,80}';
+
+/** A product id: `<storeId>:<store sku or hash>`. */
+export const PRODUCT_ID = new RegExp(`^(${STORE_IDS.join('|')}):${ID_BODY}$`);
+
+/** An owned item's id: `owned:<uuid>`. */
+export const OWNED_ID = new RegExp(`^owned:${ID_BODY}$`);
+
+/** Any piece of a look: a product or an owned item. */
+export const PIECE_ID = new RegExp(`^(owned|${STORE_IDS.join('|')}):${ID_BODY}$`);
+
 export const DepartmentSchema = z.enum(['men', 'women', 'all']);
 export type Department = z.infer<typeof DepartmentSchema>;
 
@@ -16,9 +28,9 @@ const tagList = z.array(z.string().trim().min(1).max(40)).max(30);
 
 const isoTimestamp = z.iso.datetime();
 
-export const ProductItemSchema = z.object({
+const productFields = z.object({
   /** `${storeId}:${store sku or url hash}`, stable across crawls. */
-  id: z.string().min(1).max(120),
+  id: z.string().regex(PRODUCT_ID),
   storeId: StoreIdSchema,
   storeName: z.string().min(1),
   /** Path to a monogram drawn for this project, never a retailer logo file. */
@@ -44,6 +56,11 @@ export const ProductItemSchema = z.object({
   source: z.enum(['sample', 'crawl']),
   fetchedAt: isoTimestamp,
   detailFetchedAt: isoTimestamp.nullable(),
+});
+
+export const ProductItemSchema = productFields.refine((product) => product.id.startsWith(`${product.storeId}:`), {
+  message: 'A product id must start with its own store id',
+  path: ['id'],
 });
 export type ProductItem = z.infer<typeof ProductItemSchema>;
 
@@ -79,7 +96,7 @@ export const StyleProfileSchema = z
 export type StyleProfile = z.infer<typeof StyleProfileSchema>;
 
 export const OwnedItemSchema = z.object({
-  id: z.string().regex(/^owned:[A-Za-z0-9_-]{1,80}$/),
+  id: z.string().regex(OWNED_ID),
   title: z.string().trim().min(1).max(60),
   category: CategorySchema,
   colorTags: z.array(z.string()),

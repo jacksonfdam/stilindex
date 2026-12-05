@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PROFILE, ProductItemSchema, STORE_IDS, STORES, StyleProfileInputSchema } from './index';
+import { DEFAULT_PROFILE, PIECE_ID, ProductItemSchema, STORE_IDS, STORES, StyleProfileInputSchema } from './index';
 
 const product = {
   id: 'zalando:abc',
@@ -62,5 +62,24 @@ describe('schemas', () => {
   it('rejects more than 30 tags or a tag longer than 40 characters', () => {
     expect(StyleProfileInputSchema.safeParse({ ...DEFAULT_PROFILE, styleTags: Array(31).fill('x') }).success).toBe(false);
     expect(StyleProfileInputSchema.safeParse({ ...DEFAULT_PROFILE, exclusions: ['x'.repeat(41)] }).success).toBe(false);
+  });
+});
+
+describe('product ids', () => {
+  it('accepts only the id alphabet that look links and the builder can carry', () => {
+    expect(ProductItemSchema.safeParse({ ...product, id: 'zalando:AB.123' }).success).toBe(false);
+    expect(ProductItemSchema.safeParse({ ...product, id: 'zalando:a b' }).success).toBe(false);
+    expect(ProductItemSchema.safeParse({ ...product, id: `zalando:${'x'.repeat(81)}` }).success).toBe(false);
+    expect(ProductItemSchema.safeParse({ ...product, id: 'zalando:AB-123_x' }).success).toBe(true);
+  });
+
+  it('requires the id to start with the product’s own store', () => {
+    expect(ProductItemSchema.safeParse({ ...product, id: 'boozt:abc' }).success).toBe(false);
+  });
+
+  it('shares one pattern for every piece id', () => {
+    expect(PIECE_ID.test('owned:9f-2')).toBe(true);
+    expect(PIECE_ID.test('hm:sample-1')).toBe(true);
+    expect(PIECE_ID.test('amazon:1')).toBe(false);
   });
 });
