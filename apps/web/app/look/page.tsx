@@ -5,6 +5,7 @@ import { CATEGORIES } from '@stilindex/core';
 import { EditInBuilderButton } from '@/components/builder/EditInBuilderButton';
 import { CheckStockButton } from '@/components/look/CheckStockButton';
 import { LookHeader } from '@/components/look/LookHeader';
+import { TryOnLink } from '@/components/look/TryOnLink';
 import { OfferMatrix } from '@/components/look/OfferMatrix';
 import { SwapDialog } from '@/components/look/SwapDialog';
 import { slotsFromLook } from '@/lib/builder';
@@ -54,6 +55,7 @@ async function Look({ searchParams }: Pick<PageProps<'/look'>, 'searchParams'>) 
         missing={missing}
         actions={
           <>
+            <TryOnLink look={look} pieceIds={pieceIds} />
             <EditInBuilderButton slots={slotsFromLook(look, true)} />
             {ctx.mode === 'live' && <CheckStockButton pieceIds={pieceIds} />}
           </>
