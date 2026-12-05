@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { CATEGORY_LABEL } from '@/lib/labels';
 import { browserTryOnProvider } from '@/lib/tryon/browser-client';
@@ -12,6 +13,19 @@ import { StepStatus, type StepState } from './StepStatus';
 import { useFalKey } from './useFalKey';
 
 const CONSENT_KEY = 'stilindex.tryon.consent';
+
+// WebGL exists only in the browser, and the 3D code is large: it loads when the studio does, never on the server.
+const Viewport = dynamic(() => import('./Viewport'), {
+  ssr: false,
+  loading: ({ error }) =>
+    error ? (
+      <p role="status" className="text-sm">
+        The 3D viewer could not be loaded. Reload the page to try again.
+      </p>
+    ) : (
+      <p className="text-sm text-muted-foreground">Loading the 3D viewer…</p>
+    ),
+});
 
 interface PreparedPhoto {
   blob: Blob;
@@ -67,12 +81,10 @@ async function ownedImage(id: string): Promise<ImageRef> {
 interface StudioProps {
   title: string;
   pieces: PlannedPiece[];
-  /** Rendered in step 6 with the GLB link once a model exists. */
-  renderViewport?: (glbUrl: string | null) => React.ReactNode;
 }
 
 /** The try-on studio: key, photo, model, consent, the dressed image, then an optional 3D model. */
-export function Studio({ title, pieces, renderViewport }: StudioProps) {
+export function Studio({ title, pieces }: StudioProps) {
   const uid = useId();
   const { state: keyState } = useFalKey();
   const hasKey = keyState === 'session' || keyState === 'unlocked';
@@ -288,7 +300,7 @@ export function Studio({ title, pieces, renderViewport }: StudioProps) {
             </a>
           )}
         </div>
-        {renderViewport?.(model.value)}
+        <Viewport glbUrl={model.value} />
         <p className="text-xs text-muted-foreground">
           The 3D model is reconstructed from one generated image. The back is inferred and it is not a cloth simulation.
         </p>
