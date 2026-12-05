@@ -10,12 +10,19 @@ import {
 } from '@stilindex/core';
 import { transaction, type Db } from './connection';
 import { readRows } from './report';
-import { readWorkerState } from './worker-state';
 
 /** What a running job is told when its worker disappears. */
 export const WORKER_STOPPED_MESSAGE = 'The crawl worker stopped before this finished.';
 
 const DETAIL_JOBS_SHOWN_FOR_MS = 60 * 60 * 1000;
+
+/**
+ * How long a claim on a running job lasts without renewal. The worker renews
+ * every few seconds; a job whose lease runs out belonged to a worker that died.
+ */
+export const JOB_LEASE_MS = 20_000;
+
+const leaseFrom = (now: Date): string => new Date(now.getTime() + JOB_LEASE_MS).toISOString();
 
 const readJobs = (rows: unknown[]): CrawlJob[] => readRows('crawl_jobs', rows, CrawlJobSchema);
 
@@ -60,6 +67,7 @@ export function enqueueJob(db: Db, input: EnqueueInput, now: Date = new Date()):
     createdAt: now.toISOString(),
     startedAt: null,
     finishedAt: null,
+    leaseUntil: null,
   });
 
   return transaction(
@@ -91,7 +99,7 @@ export function claimNextJob(db: Db, now: Date = new Date()): CrawlJob | null {
         db.prepare("SELECT id, data FROM crawl_jobs WHERE status = 'queued' ORDER BY created_at, rowid LIMIT 1").all(),
       )[0];
       if (!next) return null;
-      const claimed: CrawlJob = { ...next, status: 'running', startedAt: now.toISOString() };
+      const claimed: CrawlJob = { ...next, status: 'running', startedAt: now.toISOString(), leaseUntil: leaseFrom(now) };
       writeJob(db, claimed);
       return claimed;
     },
@@ -132,27 +140,40 @@ export function finishJob(
         status: result.status,
         message: result.message.slice(0, MAX_JOB_MESSAGE),
         finishedAt: now.toISOString(),
+        leaseUntil: null,
       });
     },
     { immediate: true },
   );
 }
 
+/** Extends the claim on a running job. Ignored once the job has ended. */
+export function renewLease(db: Db, id: string, now: Date = new Date()): void {
+  transaction(
+    db,
+    () => {
+      const job = getJob(db, id);
+      if (job?.status === 'running') writeJob(db, { ...job, leaseUntil: leaseFrom(now) });
+    },
+    { immediate: true },
+  );
+}
+
 /**
- * Fails every running job when the worker has stopped sending heartbeats, so
- * a worker that died mid-crawl does not leave its job running forever.
- * Returns how many jobs were failed.
+ * Fails every running job whose lease has run out, so a worker that died
+ * mid-crawl does not leave its job running forever, even when a new worker
+ * started straight away. Returns how many jobs were failed.
  */
-export function failStaleJobs(db: Db, heartbeatMaxAgeMs: number, now: Date = new Date()): number {
+export function failStaleJobs(db: Db, now: Date = new Date()): number {
   return transaction(
     db,
     () => {
-      if (readWorkerState(db, heartbeatMaxAgeMs, now).online) return 0;
       const running = readJobs(db.prepare("SELECT id, data FROM crawl_jobs WHERE status = 'running'").all());
-      for (const job of running) {
-        writeJob(db, { ...job, status: 'failed', message: WORKER_STOPPED_MESSAGE, finishedAt: now.toISOString() });
+      const stale = running.filter((job) => job.leaseUntil === null || Date.parse(job.leaseUntil) < now.getTime());
+      for (const job of stale) {
+        writeJob(db, { ...job, status: 'failed', message: WORKER_STOPPED_MESSAGE, finishedAt: now.toISOString(), leaseUntil: null });
       }
-      return running.length;
+      return stale.length;
     },
     { immediate: true },
   );

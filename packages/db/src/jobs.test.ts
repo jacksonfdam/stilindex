@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, expect, it } from 'vitest';
 import { openDb, type Db } from './connection';
-import { claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, latestJobs, updateJobProgress } from './jobs';
+import { claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, latestJobs, renewLease, updateJobProgress } from './jobs';
 import { beat } from './worker-state';
 
 const listing = { kind: 'listing', storeId: 'hm', department: 'men', depth: 'shallow' } as const;
@@ -69,23 +69,46 @@ it('cuts an over-long message instead of failing', () => {
   expect(latestJobs(db)[0]?.message.length).toBeLessThanOrEqual(500);
 });
 
-it('fails running jobs when the worker has gone quiet, and only then', () => {
+it('fails a running job once its lease has run out, and only then', () => {
   const { job } = enqueueJob(db, listing);
-  claimNextJob(db);
-  beat(db, [], new Date('2026-12-05T10:00:00Z'));
-  expect(failStaleJobs(db, 15_000, new Date('2026-12-05T10:00:10Z'))).toBe(0);
+  claimNextJob(db, new Date('2026-12-05T10:00:00Z'));
+  expect(failStaleJobs(db, new Date('2026-12-05T10:00:10Z'))).toBe(0);
   expect(hasActiveJob(db)).toBe(true);
-  expect(failStaleJobs(db, 15_000, new Date('2026-12-05T10:01:00Z'))).toBe(1);
+  expect(failStaleJobs(db, new Date('2026-12-05T10:01:00Z'))).toBe(1);
   expect(latestJobs(db)[0]).toMatchObject({ id: job.id, status: 'failed', message: 'The crawl worker stopped before this finished.' });
   expect(hasActiveJob(db)).toBe(false);
 });
 
-it('fails running jobs when there has never been a heartbeat, and leaves queued ones waiting', () => {
+it('keeps a job alive while its worker renews the lease, even if another worker starts', () => {
+  const { job } = enqueueJob(db, listing);
+  claimNextJob(db, new Date('2026-12-05T10:00:00Z'));
+  renewLease(db, job.id, new Date('2026-12-05T10:00:15Z'));
+  renewLease(db, job.id, new Date('2026-12-05T10:00:30Z'));
+  expect(failStaleJobs(db, new Date('2026-12-05T10:00:40Z'))).toBe(0);
+  expect(latestJobs(db)[0]?.status).toBe('running');
+});
+
+it('fails the job of a worker that was killed and restarted at once, once its lease runs out', () => {
   enqueueJob(db, listing);
+  claimNextJob(db, new Date('2026-12-05T10:00:00Z'));
+  beat(db, [], new Date('2026-12-05T10:00:05Z'));
+  // The new worker is alive and beating, but nobody renews the old job.
+  beat(db, [], new Date('2026-12-05T10:00:30Z'));
+  expect(failStaleJobs(db, new Date('2026-12-05T10:00:30Z'))).toBe(1);
+});
+
+it('leaves queued jobs waiting', () => {
+  enqueueJob(db, listing);
+  expect(failStaleJobs(db, new Date('2030-01-01T00:00:00Z'))).toBe(0);
+  expect(latestJobs(db)[0]?.status).toBe('queued');
+});
+
+it('ignores a lease renewal for a job that has ended', () => {
+  const { job } = enqueueJob(db, listing);
   claimNextJob(db);
-  enqueueJob(db, { ...listing, storeId: 'kappahl' });
-  expect(failStaleJobs(db, 15_000)).toBe(1);
-  expect(latestJobs(db).map((job) => job.status).sort()).toEqual(['failed', 'queued']);
+  finishJob(db, job.id, { status: 'done', message: 'ok' });
+  renewLease(db, job.id);
+  expect(latestJobs(db)[0]?.status).toBe('done');
 });
 
 it('shows each store its active job, or else its most recent one', () => {

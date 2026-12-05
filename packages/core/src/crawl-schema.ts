@@ -40,6 +40,11 @@ export const CrawlJobSchema = z.object({
   createdAt: isoTimestamp,
   startedAt: isoTimestamp.nullable(),
   finishedAt: isoTimestamp.nullable(),
+  /**
+   * While running, the time by which the worker must renew its claim. A job
+   * whose lease has run out belongs to a worker that is gone. Older rows have none.
+   */
+  leaseUntil: isoTimestamp.nullable().default(null),
 });
 export type CrawlJob = z.infer<typeof CrawlJobSchema>;
 
