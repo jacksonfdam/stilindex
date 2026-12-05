@@ -13,7 +13,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "lint": "eslint .",
-    "samples": "tsx scripts/build-sample-catalog.ts"
+    "samples": "tsx scripts/build-sample-catalog.ts",
+    "worker": "pnpm --filter @stilindex/worker start",
+    "dev:all": "pnpm --parallel --filter @stilindex/web --filter @stilindex/worker run dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "tsx --env-file-if-exists=../../.env src/main.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx --env-file-if-exists=../../.env src/main.ts"
   },
   "dependencies": {
     "@stilindex/core": "workspace:*",
