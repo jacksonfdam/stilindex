@@ -1,5 +1,5 @@
 import { makeProduct } from '@stilindex/core/testing';
-import { claimNextJob, enqueueJob, finishJob, replaceStoreCrawl } from '@stilindex/db';
+import { claimNextJob, enqueueJob, finishJob, latestJobs, replaceStoreCrawl } from '@stilindex/db';
 import { describe, expect, it } from 'vitest';
 import { getContext } from '@/lib/server/context';
 import { refusalFor } from '@/lib/server/guard';
@@ -38,9 +38,10 @@ describe('/api/crawl', () => {
     expect((await res.json()).error.code).toBe('invalid_input');
   });
 
-  it('refuses to reset while a crawl is waiting or running, and deletes nothing', async () => {
+  it('refuses to reset while a crawl is running, and deletes nothing', async () => {
     const { db } = getContext();
     replaceStoreCrawl(db, 'kappahl', [makeProduct({ id: 'kappahl:a', storeId: 'kappahl', source: 'crawl' })]);
+    claimNextJob(db);
     const res = await RESET(jsonRequest('POST', {}, 'http://127.0.0.1/api/crawl/reset'));
     expect(res.status).toBe(409);
     expect((await res.json()).error).toMatchObject({ code: 'crawl_active', message: 'A crawl is running. Wait for it to finish before resetting.' });
@@ -49,8 +50,8 @@ describe('/api/crawl', () => {
 
   it('resets to samples once nothing is active', async () => {
     const { db } = getContext();
-    const job = claimNextJob(db)!;
-    finishJob(db, job.id, { status: 'done', message: 'ok' });
+    const running = latestJobs(db).find((job) => job.status === 'running')!;
+    finishJob(db, running.id, { status: 'done', message: 'ok' });
     expect((await RESET(jsonRequest('POST', {}, 'http://127.0.0.1/api/crawl/reset'))).status).toBe(204);
     expect(getContext().mode).toBe('sample');
   });
@@ -73,5 +74,20 @@ describe('a crawl whose worker died', () => {
     });
     expect(status.active).toBe(false);
     expect((await RESET(jsonRequest('POST', {}, 'http://127.0.0.1/api/crawl/reset'))).status).toBe(204);
+  });
+});
+
+describe('reset with a crawl that is only waiting', () => {
+  it('cancels the waiting crawl and resets', async () => {
+    const { db } = getContext();
+    replaceStoreCrawl(db, 'carlings', [makeProduct({ id: 'carlings:a', storeId: 'carlings', source: 'crawl' })]);
+    const { job } = enqueueJob(db, { kind: 'listing', storeId: 'carlings', department: 'men', depth: 'shallow' });
+    expect((await RESET(jsonRequest('POST', {}, 'http://127.0.0.1/api/crawl/reset'))).status).toBe(204);
+    expect(getContext().mode).toBe('sample');
+    const status = await (await GET(new Request('http://127.0.0.1/api/crawl'))).json();
+    expect(status.stores.find((store: { storeId: string }) => store.storeId === 'carlings').job).toMatchObject({
+      id: job.id, status: 'failed', message: 'Cancelled: the catalog was reset to samples.',
+    });
+    expect(status.running).toBe(false);
   });
 });

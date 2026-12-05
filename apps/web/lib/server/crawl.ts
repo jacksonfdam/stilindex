@@ -1,5 +1,5 @@
 import { STORES, STORE_IDS, type CrawlJob, type RunnerId, type RunnerStatus, type StoreId } from '@stilindex/core';
-import { crawledStores, hasActiveJob, latestJobs, readWorkerState, type CatalogMode } from '@stilindex/db';
+import { crawledStores, hasActiveJob, hasRunningJob, latestJobs, readWorkerState, type CatalogMode } from '@stilindex/db';
 import { PARSERS, chooseRunnerId, needsDiscovery } from '@stilindex/parsers';
 import type { Context } from './context';
 
@@ -25,6 +25,8 @@ export interface CrawlStatus {
   worker: { online: boolean; runners: RunnerStatus[] };
   /** True while any job is waiting or running. */
   active: boolean;
+  /** True while a job is being worked on; resetting is refused only then. */
+  running: boolean;
   stores: StoreCrawlStatus[];
   /** Recent sizes-and-stock checks. */
   detailJobs: CrawlJob[];
@@ -40,6 +42,7 @@ export function crawlStatus(ctx: Pick<Context, 'db' | 'mode' | 'profile'>, now: 
     mode: ctx.mode,
     worker: { online: worker.online, runners: worker.online ? worker.runners : [] },
     active: hasActiveJob(ctx.db),
+    running: hasRunningJob(ctx.db),
     detailJobs: jobs.filter((job) => job.kind === 'detail'),
     stores: STORE_IDS.map((storeId) => {
       const parser = PARSERS[storeId];

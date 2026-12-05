@@ -238,11 +238,11 @@ export function CrawlPanel({ initial }: { initial: CrawlStatus }) {
               </button>
             </div>
           ) : (
-            <button type="button" className={button} onClick={() => setConfirmingReset(true)} disabled={busy || status.active}>
+            <button type="button" className={button} onClick={() => setConfirmingReset(true)} disabled={busy || status.running}>
               Reset to samples
             </button>
           ))}
-        {status.mode === 'live' && status.active && <p className="text-xs text-muted-foreground">Available once the running crawl has finished.</p>}
+        {status.mode === 'live' && status.running && <p className="text-xs text-muted-foreground">Available once the running crawl has finished. Crawls still waiting are cancelled by a reset.</p>}
       </section>
 
       {failure && (

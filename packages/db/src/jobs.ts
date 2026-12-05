@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   CrawlJobSchema,
   MAX_JOB_MESSAGE,
+  STORE_IDS,
   type CrawlDepth,
   type CrawlJob,
   type Department,
@@ -195,26 +196,42 @@ export function failStaleJobs(db: Db, now: Date = new Date(), options: { except?
   );
 }
 
-const isActive = (job: CrawlJob): boolean => job.status === 'queued' || job.status === 'running';
-
 /**
  * The jobs worth showing: for each store its active listing job, or else its
  * most recent one, plus the detail jobs of the last hour. Newest first.
+ * A few indexed queries, so a long job history costs nothing.
  */
 export function latestJobs(db: Db, now: Date = new Date()): CrawlJob[] {
-  const all = readJobs(db.prepare('SELECT id, data FROM crawl_jobs ORDER BY created_at DESC, rowid DESC').all());
+  const perStore = db.prepare(
+    `SELECT id, data FROM crawl_jobs WHERE kind = 'listing' AND store_id = ?
+     ORDER BY (status IN ('queued', 'running')) DESC, created_at DESC, rowid DESC LIMIT 1`,
+  );
+  const listing = STORE_IDS.flatMap((storeId) => readJobs(perStore.all(storeId)));
+  const since = new Date(now.getTime() - DETAIL_JOBS_SHOWN_FOR_MS).toISOString();
+  const details = readJobs(
+    db.prepare("SELECT id, data FROM crawl_jobs WHERE kind = 'detail' AND created_at >= ? ORDER BY created_at DESC").all(since),
+  );
+  return [...listing, ...details].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
 
-  const listingByStore = new Map<StoreId, CrawlJob>();
-  for (const job of all) {
-    if (job.kind !== 'listing') continue;
-    const shown = listingByStore.get(job.storeId);
-    if (!shown || (isActive(job) && !isActive(shown))) listingByStore.set(job.storeId, job);
-  }
+/** Ends every waiting job without running it. Returns how many. */
+export function cancelQueuedJobs(db: Db, message: string, now: Date = new Date()): number {
+  return transaction(
+    db,
+    () => {
+      const queued = readJobs(db.prepare("SELECT id, data FROM crawl_jobs WHERE status = 'queued'").all());
+      for (const job of queued) {
+        writeJob(db, { ...job, status: 'failed', message: message.slice(0, MAX_JOB_MESSAGE), finishedAt: now.toISOString() });
+      }
+      return queued.length;
+    },
+    { immediate: true },
+  );
+}
 
-  const since = now.getTime() - DETAIL_JOBS_SHOWN_FOR_MS;
-  const details = all.filter((job) => job.kind === 'detail' && Date.parse(job.createdAt) >= since);
-
-  return [...listingByStore.values(), ...details].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+/** True while a job is being worked on (not merely waiting). */
+export function hasRunningJob(db: Db): boolean {
+  return db.prepare("SELECT 1 FROM crawl_jobs WHERE status = 'running' LIMIT 1").get() !== undefined;
 }
 
 /** True while any job is waiting or running. */

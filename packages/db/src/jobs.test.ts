@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, expect, it } from 'vitest';
 import { openDb, type Db } from './connection';
-import { claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, isJobRunning, latestJobs, renewLease, updateJobProgress } from './jobs';
+import { cancelQueuedJobs, claimNextJob, enqueueJob, failStaleJobs, finishJob, hasActiveJob, hasRunningJob, isJobRunning, latestJobs, renewLease, updateJobProgress } from './jobs';
 import { beat } from './worker-state';
 
 const listing = { kind: 'listing', storeId: 'hm', department: 'men', depth: 'shallow' } as const;
@@ -147,4 +147,15 @@ it('does not reap the job a worker says it is still running', () => {
   claimNextJob(db, new Date('2026-12-05T10:00:00Z'));
   expect(failStaleJobs(db, new Date('2026-12-05T10:05:00Z'), { except: job.id })).toBe(0);
   expect(isJobRunning(db, job.id)).toBe(true);
+});
+
+it('cancels waiting jobs and leaves running ones alone', () => {
+  const { job: running } = enqueueJob(db, listing);
+  claimNextJob(db);
+  const { job: waiting } = enqueueJob(db, { ...listing, storeId: 'kappahl' });
+  expect(cancelQueuedJobs(db, 'Cancelled.')).toBe(1);
+  expect(hasRunningJob(db)).toBe(true);
+  const jobs = latestJobs(db);
+  expect(jobs.find((job) => job.id === waiting.id)).toMatchObject({ status: 'failed', message: 'Cancelled.' });
+  expect(jobs.find((job) => job.id === running.id)?.status).toBe('running');
 });
