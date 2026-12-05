@@ -5,12 +5,19 @@ Status: awaiting approval
 
 ## 1. Intent
 
-STILINDEX is a local-first, open-source outfit builder for Swedish fashion
+STILINDEX is a local-first, open-source shopping tool for Swedish fashion
 retail. A person describes their style once (fit, aesthetic, palette, things
-they refuse to wear, budget in SEK). The tool assembles complete looks from
-products indexed across six Swedish stores, shows where each piece is sold and
-for how much, and lets them preview a look on their own photo as a rotatable
-3D figure using their own generation API key.
+they refuse to wear, budget in SEK). The tool shows products and complete
+looks from seven Swedish stores, says what each look costs and whether it fits
+the budget, shows where each piece is sold and what the alternatives cost in
+the other stores, and lets the person mix freely: trousers from Zalando with a
+shirt from H&M. A look can be previewed on the person's own photo using their
+own generation API key.
+
+It is shopping-first. It is not a digital wardrobe app: no closet management,
+no purchase import, no outfit calendar, no style statistics. The one thing it
+borrows from that category is letting a person mark a few clothes they already
+own so a look can be built around them and the budget goes to what is missing.
 
 It is run by the person who uses it: clone the repository, run one script, and
 the app and its crawl worker start on their own machine. A small landing page
@@ -27,14 +34,21 @@ and profile on their own machine.
 - Opens on bundled sample looks with no setup beyond the run script.
 - Crawls a store only when the user asks, per store, with visible progress and
   a clear reason when a store refuses.
-- One `RetailerParser` interface, six retailer modules, four interchangeable
+- One `RetailerParser` interface, seven retailer modules, four interchangeable
   browser backends.
-- Looks respect the saved profile: exclusions are hard filters, budget is a
-  hard bound, fit/style/palette drive ranking.
+- Products can be browsed on their own, as rows of cards per category.
+- Suggested looks respect the saved profile: exclusions are hard filters,
+  fit/style/palette drive ranking, and suggestions stay inside the budget.
+- Any look can mix stores, and the person can build one by hand: put any
+  product in any slot, lock pieces, and let the tool complete the rest.
+- Every look shows its total and a budget verdict: inside the range, or over
+  by how much.
 - A PriceRunner-style matrix per look: piece by store, with price, stock and
-  an outbound link.
+  an outbound link, including cheaper alternatives in the other stores.
 - Swap one piece while the rest of the look stays locked.
-- Bring-your-own-key try-on that ends in an orbitable 3D viewport.
+- A few owned clothes can be added and used in a look at no cost.
+- Bring-your-own-key try-on that shows the whole look, shoes and bag included,
+  on the person's photo, with an optional orbitable 3D version.
 - Two ways to start: a native script, and Docker Compose.
 
 ### Non-goals (first version)
@@ -43,6 +57,8 @@ and profile on their own machine.
 - Affiliate tracking. Outbound links are plain product URLs. Parsers keep an
   optional `toOutboundUrl` hook so tracking can be added later.
 - Saving or sharing looks. Looks are derived from catalog plus profile.
+- Wardrobe management: importing purchases from store accounts or email,
+  organising a closet, statistics, calendars, sharing.
 - Light theme.
 - More than one try-on provider. The provider interface exists; only fal.ai is
   implemented.
@@ -132,7 +148,7 @@ parser output are validated with the same definitions.
 
 ```ts
 type Category = 'top' | 'outerwear' | 'bottom' | 'footwear' | 'accessory';
-type StoreId = 'zalando' | 'boozt' | 'lindex' | 'ginatricot' | 'carlings' | 'kappahl';
+type StoreId = 'zalando' | 'boozt' | 'lindex' | 'ginatricot' | 'carlings' | 'kappahl' | 'hm';
 type Department = 'men' | 'women' | 'all';
 
 interface ProductItem {
@@ -177,11 +193,27 @@ interface StyleProfile {
   budgetMaxSEK: number;
 }
 
+interface OwnedItem {
+  id: string;                          // `owned:${uuid}`
+  title: string;
+  category: Category;
+  colorTags: string[];
+  fitTags: string[];
+  styleTags: string[];
+  imagePath: string;                   // the user's own photo of the garment, kept in data/owned/
+}
+
+type LookPiece =
+  | { kind: 'product'; item: ProductItem; locked: boolean }
+  | { kind: 'owned'; item: OwnedItem; locked: true };      // counts as 0 kr
+
 interface OutfitLook {
   id: string;                          // deterministic hash of the piece ids
   title: string;
-  pieces: Partial<Record<Category, ProductItem>>;   // top, bottom, footwear required
-  totalSEK: number;
+  origin: 'suggested' | 'built';       // made by the engine, or assembled by the user
+  pieces: Partial<Record<Category, LookPiece>>;   // a suggested look has top, bottom, footwear
+  totalSEK: number;                    // sum of product pieces only
+  budget: { status: 'under' | 'within' | 'over'; deltaSEK: number };
   score: number;
   matchReasons: string[];              // short, human-readable
   alternatives: Record<string, StoreOffer[]>;       // keyed by piece id
@@ -211,7 +243,7 @@ parser.
   skipped and reported.
 - One page at a time per store, with a fixed delay between pages and a page cap
   per category. Defaults are conservative and configurable.
-- Only hosts on the six-retailer allowlist can be requested. This also keeps
+- Only hosts on the retailer allowlist can be requested. This also keeps
   the crawl API from being used to fetch arbitrary URLs.
 - A challenge page, 403 or 429 ends that store's job with status `blocked` and
   the reason. Nothing retries around it.
@@ -278,7 +310,8 @@ Child processes are spawned with argument arrays, never through a shell.
 
 ### Retailer modules
 
-All six modules exist and are registered. Preferred runners follow the brief:
+All seven modules exist and are registered. Preferred runners follow the
+brief; H&M was added later by the user as an example of mixing stores:
 
 | Store | Preferred runners | Level in first version |
 |---|---|---|
@@ -288,6 +321,7 @@ All six modules exist and are registered. Preferred runners follow the brief:
 | Lindex | obscura, agent-browser | generic extractor only, marked experimental |
 | Gina Tricot | obscura, agent-browser | generic extractor only, marked experimental |
 | Kappahl | obscura, agent-browser | generic extractor only, marked experimental |
+| H&M | cloudflare, agent-browser | generic extractor only, marked experimental |
 
 The generic extractor reads schema.org `Product` and `ItemList` JSON-LD. A
 store's job falls back along `preferredRunners` to the first runner that
@@ -301,6 +335,8 @@ Entry points from the brief, used as each module's `baseUrl`:
 - Gina Tricot: `https://www.ginatricot.com/se`
 - Carlings: `https://carlings.com/se`
 - Kappahl: `https://www.kappahl.com/sv-se`
+- H&M: the Swedish storefront; the exact entry URL was not given and is
+  confirmed during the live structure check
 
 ### Crawl scope
 
@@ -348,7 +384,7 @@ Sample and crawled products never appear together.
 
 - **Sample**: no store has a completed crawl. Only sample rows are used.
 - **Live**: at least one store has a completed crawl. Only crawled rows are
-  used and every sample row is hidden. The header reads "Live · n of 6 stores".
+  used and every sample row is hidden. The header reads "Live · n of 7 stores".
   With one store crawled, looks are single-store and the matrix is sparse;
   that is shown as it is.
 
@@ -375,6 +411,16 @@ explainable and testable.
    alternatives (same category, overlapping fit and colour tags).
 5. **Swap.** For one slot, return ranked replacements that keep the look inside
    the budget with every other slot fixed.
+6. **Complete.** Given any set of locked pieces (products the user picked, or
+   owned items), fill the empty slots with the best candidates that keep the
+   total inside the budget. Suggesting, swapping and completing are the same
+   search with different slots locked.
+7. **Budget verdict.** Every look carries `under`, `within` or `over` and the
+   difference in SEK. The engine never suggests an `over` look. A look the
+   user builds by hand may go over; it is shown as over, never blocked.
+
+Owned items take a slot at 0 kr and are scored like products, so the engine
+picks pieces that go with them.
 
 Known limit, shown in the profile form: exclusions match text. "No large
 logos" removes items whose text mentions a logo; it cannot see the garment.
@@ -400,8 +446,42 @@ prices, emerald for positive state and action, silver for secondary.
 └──────────────────┴────────────────────────────────────────────────────┘
 ```
 
-- **Feed** (`/`). Looks for the active profile. The profile panel is a sidebar
-  on wide screens and a drawer on narrow ones.
+- **Feed** (`/`). Suggested looks for the active profile, each with its total
+  and a budget chip ("Within budget", "320 kr over"). The profile panel is a
+  sidebar on wide screens and a drawer on narrow ones.
+- **Browse** (`/browse`). Products on their own: one horizontal row per
+  category with previous and next arrows, filterable by store, price and the
+  profile's tags. Each card is a light image tile (retailer photos are shot on
+  white) on the dark page, then brand in bold capitals, title, colour, and the
+  price in monospace; a reduced price shows the old price struck through and
+  the new one highlighted. Each card has "Add to look" and "Go to Store ↗".
+
+  ```
+  ‹  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐  ›
+     │  img   │ │  img   │ │  img   │ │  img   │
+     └────────┘ └────────┘ └────────┘ └────────┘
+     BRAND      BRAND      BRAND      BRAND
+     Title      Title      Title      Title
+     Black      Charcoal   Clear      Black
+     598 kr     398 kr     249 149 kr 1 098 kr
+     Zalando    H&M        Boozt      Carlings
+  ```
+
+- **Look builder.** A tray that stays in view on Feed, Browse and Look detail.
+  It has one slot per category, a running total and a budget meter. "Add to
+  look" puts a product in its slot; pieces can come from any mix of stores.
+  Filled slots can be locked; "Complete the look" fills the empty ones. The
+  tray opens as a full look with the matrix and the try-on button.
+
+  ```
+  YOUR LOOK   top: H&M 299 · bottom: Zalando 899 · shoes: — · outer: —
+  1 198 kr of 2 500–4 000 kr  ▓▓▓▓░░░░░░  [Complete the look]  [Open]
+  ```
+
+- **Owned items.** A small panel in the builder: add a garment you own with a
+  photo, a category and a colour. It can be dropped into its slot like a
+  product and shows "owned · 0 kr". This is deliberately the only wardrobe
+  feature.
 - **Look detail** (`/look?pieces=<id>,<id>,…`). The full matrix: one row per
   piece, one column per store, each cell a price, stock dot and link, or a
   dash. Swap opens a list of replacements for that slot. The piece ids live in
@@ -444,20 +524,33 @@ API routes validate input with the shared Zod schemas and return typed errors.
 
 ### Pipeline (fal.ai)
 
-1. The user uploads a full-body photo. Before the first run the studio states
-   plainly that the photo and garment images are sent to fal.ai under the
-   user's own account, with the estimated cost of the run.
-2. Try-on, one call per garment, chained: bottom, then top, then outerwear,
-   using `fal-ai/fashn/tryon/v1.6` (`model_image`, `garment_image`, `category`).
-   Footwear and accessories are not supported by the model and are listed as
-   "not shown" in the result. The garment image is the crawled product's
-   `imageUrl`, passed to the provider as a URL; the app does not download or
-   store it. If the provider cannot fetch it, that garment's step fails with
-   that reason. Try-on is disabled for sample looks, whose drawn art is not a
-   garment photo: the button explains that a crawled look is needed.
-3. Image to 3D with `fal-ai/trellis-2` (`image_url` in, GLB at `model_glb.url`).
-4. The GLB loads in the viewport. The intermediate try-on image is shown
-   beside it and can be downloaded, as can the GLB.
+1. The user uploads a full-body photo of themselves. Before the first run the
+   studio states plainly that the photo and garment images are sent to fal.ai
+   under the user's own account, that the photo must be their own or used with
+   that person's consent, and the estimated cost of the run.
+2. **Full look, one call.** The photo and the image of every piece in the look
+   (top, outerwear, bottom, shoes, bag or other accessory) go to a
+   multi-reference image-editing endpoint with a fixed prompt built from the
+   pieces' categories. One image comes back: the person wearing the whole look.
+   Dedicated try-on models were ruled out because the ones checked take one
+   garment per call and do not handle shoes or bags.
+   - Endpoints allowed by the proxy, selectable in the studio, all taking
+     `prompt` plus `image_urls` and returning `images[].url`:
+     `fal-ai/bytedance/seedream/v4/edit` (default; up to 10 input images),
+     `fal-ai/nano-banana-2/edit`, `fal-ai/nano-banana-pro/edit`.
+   - None of these has been run for this design. How faithfully each keeps the
+     person's face and renders shoes and bags is unknown. The builder compares
+     them during live verification and sets the default from the result.
+   - A product piece is sent as its crawled `imageUrl`; the app does not
+     download or store it. An owned piece is sent as the user's own photo of
+     it. If the provider cannot fetch an image, the run fails naming that piece.
+   - Try-on is disabled for sample looks, whose drawn art is not a garment
+     photo: the button explains that a crawled look is needed.
+3. **Result.** The studio shows the original photo and the dressed image side
+   by side, with the pieces listed between them. The image can be downloaded.
+4. **Optional 3D.** "View in 3D" sends the dressed image to `fal-ai/trellis-2`
+   (`image_url` in, GLB at `model_glb.url`) and loads the GLB in the viewport.
+   It is a separate, separately priced step the user chooses.
 
 Each step reports its own state; a failure names the step and keeps earlier
 results. The photo is held in memory and uploaded to the provider's storage;
@@ -466,10 +559,10 @@ the app does not write it to disk.
 ```ts
 interface TryOnProvider {
   id: string;
-  tryOnEndpoints: string[];
-  dressPerson(person: ImageRef, garment: ImageRef, category: Category): Promise<ImageRef>;
+  allowedEndpoints: string[];
+  dressFullLook(person: ImageRef, pieces: { image: ImageRef; category: Category }[]): Promise<ImageRef>;
   toModel(image: ImageRef): Promise<{ glbUrl: string }>;
-  estimateCostUSD(garments: number): number;
+  estimateCostUSD(step: 'look' | 'model'): number;
 }
 ```
 
@@ -480,8 +573,9 @@ lighting toggle (studio, soft, dramatic) built from local lights so it works
 offline. With no key or no result, the stage shows a neutral procedural
 mannequin so the controls can be tried.
 
-Honest limit, stated in the studio: the model is reconstructed from a single
-generated image. It shows silhouette and proportion; the back is inferred and
+Honest limits, stated in the studio: the dressed image is generated, so fit,
+length and colour are an impression, not a measurement. The 3D model is
+reconstructed from that single generated image. It shows silhouette and proportion; the back is inferred and
 it is not a cloth simulation.
 
 ## 10. Running it
@@ -530,7 +624,7 @@ the project root. Deployment is a separate step the user triggers.
 
 ### Live verification during the build
 
-- **Stores.** The builder may load a few pages of each of the six stores, with
+- **Stores.** The builder may load a few pages of each of the seven stores, with
   honest runners only, to learn page structure and check each parser. Any
   refusal ends the attempt for that store, which is then marked `unverified`.
   The first version is acceptable with unverified stores as long as each is
@@ -551,9 +645,10 @@ the project root. Deployment is a separate step the user triggers.
 Each phase ends in working software.
 
 1. Workspace, `core` schemas, `db`, sample catalog.
-2. Outfit engine, then the web app on sample data: profile, feed, matrix, swap.
+2. Outfit engine, then the web app on sample data: profile, feed with budget
+   verdicts, browse rows, look builder, matrix, swap, owned items.
 3. Worker, runners, retailer modules, crawl panel.
-4. Try-on studio: key vault, proxy, pipeline, viewport.
+4. Try-on studio: key vault, proxy, full-look image, optional 3D, viewport.
 5. `run.sh`, Docker, README, landing page.
 
 ## 15. Decided by the user
@@ -563,6 +658,14 @@ Each phase ends in working software.
 - Architecture B, with Docker Compose as a second start path.
 - Stack, visual language, the six retailers, the four backends and the
   `ProductItem` fields as given in the brief.
+- Shopping-first, not a wardrobe app: products and looks, what they cost,
+  whether they fit the budget, alternatives in the other stores.
+- A look can mix stores, for example trousers from Zalando and a shirt from
+  H&M.
+- Try-on shows the whole look on the person's photo, as in the reference
+  screenshot: garments, shoes and bag in, one dressed image out.
+- Products are shown as cards in rows: image tile, brand, title, colour,
+  price, reduced price.
 - Microcommits, English only, no assistant attribution.
 - The builder may load a few live store pages to verify parsers.
 - The user supplies provider test keys in a local `.env` for live verification.
@@ -577,8 +680,9 @@ Each phase ends in working software.
   remembered.
 - Try-on calls go through a local proxy route instead of straight from the
   browser.
-- fal.ai as the only provider in the first version, FASHN for try-on and
-  Trellis 2 for 3D.
+- fal.ai as the only provider in the first version: a multi-reference image
+  edit endpoint for the full look (default Seedream v4 edit, to be confirmed by
+  comparison) and Trellis 2 for the optional 3D step.
 - Outfit engine is rule-based, with no language model.
 - Lindex, Gina Tricot and Kappahl ship on the generic extractor, marked
   experimental.
@@ -594,6 +698,16 @@ Each phase ends in working software.
 - A look's pieces live in its URL; nothing is saved.
 - Try-on is disabled for sample looks and passes crawled image URLs straight to
   the provider.
+
+- H&M is a seventh store, on the generic extractor. The user named it only as
+  an example.
+- The wardrobe screenshot is read narrowly: a small "owned items" panel that
+  feeds looks at 0 kr, with no import from store accounts or email.
+- A hand-built look may exceed the budget and is shown as over.
+- The full-look image is the main try-on result; 3D is an optional second
+  step on that image.
+- Instalment pricing from the reference card is left out; it is not how the
+  Swedish stores present prices.
 
 This document is the complete source for the builder. Everything from the
 original brief that still applies has been carried into it.
