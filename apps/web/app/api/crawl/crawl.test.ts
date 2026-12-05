@@ -1,5 +1,5 @@
 import { makeProduct } from '@stilindex/core/testing';
-import { claimNextJob, finishJob, replaceStoreCrawl } from '@stilindex/db';
+import { claimNextJob, enqueueJob, finishJob, replaceStoreCrawl } from '@stilindex/db';
 import { describe, expect, it } from 'vitest';
 import { getContext } from '@/lib/server/context';
 import { refusalFor } from '@/lib/server/guard';
@@ -58,5 +58,20 @@ describe('/api/crawl', () => {
   it('is behind the same guard as every other write', () => {
     const headers = new Headers({ host: '127.0.0.1:3000', origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' });
     expect(refusalFor({ method: 'POST', headers })).toMatchObject({ code: 'cross_site' });
+  });
+});
+
+describe('a crawl whose worker died', () => {
+  it('is reported failed, and no longer blocks a reset', async () => {
+    const { db } = getContext();
+    const { job } = enqueueJob(db, { kind: 'listing', storeId: 'lindex', department: 'men', depth: 'shallow' });
+    claimNextJob(db, new Date('2026-12-05T09:00:00.000Z'));
+
+    const status = await (await GET(new Request('http://127.0.0.1/api/crawl'))).json();
+    expect(status.stores.find((store: { storeId: string }) => store.storeId === 'lindex').job).toMatchObject({
+      id: job.id, status: 'failed', message: 'The crawl worker stopped before this finished.',
+    });
+    expect(status.active).toBe(false);
+    expect((await RESET(jsonRequest('POST', {}, 'http://127.0.0.1/api/crawl/reset'))).status).toBe(204);
   });
 });

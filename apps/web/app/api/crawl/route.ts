@@ -1,5 +1,5 @@
 import { CrawlDepthSchema, StoreIdSchema } from '@stilindex/core';
-import { enqueueJob } from '@stilindex/db';
+import { enqueueJob, failStaleJobs } from '@stilindex/db';
 import { z } from 'zod';
 import { getContext } from '@/lib/server/context';
 import { crawlStatus } from '@/lib/server/crawl';
@@ -11,7 +11,10 @@ const CrawlRequestSchema = z.object({ storeId: StoreIdSchema, depth: CrawlDepthS
 export async function GET(req: Request): Promise<Response> {
   // Reading the request keeps this answer live: without it the framework may compute it once at build time.
   void new URL(req.url);
-  return Response.json(crawlStatus(getContext()));
+  const ctx = getContext();
+  // A job whose worker died would otherwise show as running for ever.
+  failStaleJobs(ctx.db);
+  return Response.json(crawlStatus(ctx));
 }
 
 /**

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { CrawlPanel } from '@/components/crawl/CrawlPanel';
+import { failStaleJobs } from '@stilindex/db';
 import { crawlStatus } from '@/lib/server/crawl';
 import { loadContext } from '@/lib/server/request';
 
@@ -20,5 +21,7 @@ export default function CrawlPage() {
 }
 
 async function Panel() {
-  return <CrawlPanel initial={crawlStatus(await loadContext())} />;
+  const ctx = await loadContext();
+  failStaleJobs(ctx.db);
+  return <CrawlPanel initial={crawlStatus(ctx)} />;
 }
