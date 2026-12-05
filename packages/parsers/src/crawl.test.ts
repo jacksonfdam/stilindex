@@ -219,6 +219,20 @@ describe('readProductDetails', () => {
     expect(slept).toEqual([3000]);
   });
 
+  it('does not count a product as checked when its page states neither sizes nor stock', async () => {
+    const silent = '<html><body><a href="/">home</a><p>299 kr 299 kr 299 kr</p></body></html>';
+    const result = await readProductDetails({
+      parser: parser(),
+      runner: htmlRunner({ 'https://www.boozt.com/se/en/sample/p1': silent, 'https://www.boozt.com/se/en/sample/p2': detailPage('https://schema.org/InStock') }),
+      products: [product(1), product(2)],
+      limits: limits(),
+      deps: deps(),
+    });
+    expect(result.status).toBe('done');
+    expect(result.details.map((detail) => detail.id)).toEqual(['boozt:p2']);
+    expect(result.message).toBe("Checked 2 products. 1 product page did not state sizes or stock, so it is still unconfirmed.");
+  });
+
   it('stops when the store blocks, keeping what it already has', async () => {
     const result = await readProductDetails({
       parser: parser(),

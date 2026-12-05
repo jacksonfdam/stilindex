@@ -311,12 +311,20 @@ export async function readProductDetails(input: {
   if ('refused' in rules) return { status: 'blocked', details, message: rules.refused };
 
   const visitor = new Visitor(parser, runner, rules, limits, deps, input.signal);
+  let read = 0;
+  let silent = 0;
   for (const product of products) {
     const step = await visitor.visit(product.productUrl, false);
     if (step.kind === 'stop') return { status: step.status, details, message: step.message };
     if (step.kind !== 'page') continue;
+    read += 1;
 
     const found = parser.parseProduct(step.page);
+    // A page that says nothing about sizes or stock confirms nothing; the product stays unconfirmed.
+    if (found.sizes === null && found.inStock === null) {
+      silent += 1;
+      continue;
+    }
     details.push({
       id: product.id,
       sizes: found.sizes ?? product.sizes,
@@ -325,6 +333,11 @@ export async function readProductDetails(input: {
     });
   }
 
-  const n = details.length;
-  return { status: 'done', details, message: `Checked ${n} ${plural(n, 'product', 'products')}.` };
+  const parts = [`Checked ${read} ${plural(read, 'product', 'products')}.`];
+  if (silent > 0) {
+    parts.push(
+      `${silent} product ${plural(silent, 'page did', 'pages did')} not state sizes or stock, so ${plural(silent, 'it is', 'they are')} still unconfirmed.`,
+    );
+  }
+  return { status: 'done', details, message: parts.join(' ') };
 }
