@@ -24,8 +24,14 @@ export interface Context {
   owned: OwnedItem[];
 }
 
+interface CatalogMemo {
+  key: string;
+  mode: CatalogMode;
+  catalog: ProductItem[];
+}
+
 // Kept on globalThis so development reloads reuse one handle instead of opening a new one each time.
-const holder = globalThis as typeof globalThis & { __stilindexDb?: Db };
+const holder = globalThis as typeof globalThis & { __stilindexDb?: Db; __stilindexCatalog?: CatalogMemo };
 
 function database(): Db {
   if (!holder.__stilindexDb) {
@@ -34,6 +40,23 @@ function database(): Db {
     holder.__stilindexDb = db;
   }
   return holder.__stilindexDb;
+}
+
+/**
+ * The current catalog, parsed once and reused until the database changes.
+ * Reading it means parsing and validating every product, which is too much
+ * to repeat for each component of a page. `data_version` moves when another
+ * process (the crawl worker) writes; `total_changes` moves when this one does.
+ */
+function catalogState(db: Db): CatalogMemo {
+  const { data_version: version } = db.prepare('PRAGMA data_version').get() as { data_version: number };
+  const { n: changes } = db.prepare('SELECT total_changes() AS n').get() as { n: number };
+  const key = `${version}:${changes}`;
+
+  if (holder.__stilindexCatalog?.key !== key) {
+    holder.__stilindexCatalog = { key, mode: catalogMode(db), catalog: activeCatalog(db) };
+  }
+  return holder.__stilindexCatalog;
 }
 
 /** The active profile, repairing the database if no profile is marked active. */
@@ -56,11 +79,11 @@ function activeProfile(db: Db): StyleProfile {
 export function getContext(): Context {
   const db = database();
   const profile = activeProfile(db);
-  const catalog = activeCatalog(db);
+  const { catalog, mode } = catalogState(db);
   return {
     db,
     profile,
-    mode: catalogMode(db),
+    mode,
     catalog,
     candidates: filterCandidates(catalog, profile),
     owned: listOwned(db),
