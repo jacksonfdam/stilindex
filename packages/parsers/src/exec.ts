@@ -22,6 +22,23 @@ export interface ExecOptions {
  */
 export type Exec = (file: string, args: string[], options: ExecOptions) => Promise<ExecResult>;
 
+/**
+ * The only variables a child process inherits: enough to find programs, a home
+ * and temp directory, and the locale. Credentials never pass implicitly; a
+ * runner hands over exactly what its program needs through `options.env`.
+ */
+const INHERITED = ['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'TMPDIR', 'TEMP', 'TMP', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'SystemRoot', 'windir', 'APPDATA', 'LOCALAPPDATA', 'XDG_CACHE_HOME', 'XDG_RUNTIME_DIR'];
+
+function childEnvironment(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  const env: Record<string, string> = {};
+  for (const name of INHERITED) {
+    const value = process.env[name];
+    if (value !== undefined) env[name] = value;
+  }
+  // Cast: some environments (Next.js) declare variables such as NODE_ENV as always present.
+  return { ...env, ...extra } as NodeJS.ProcessEnv;
+}
+
 export const realExec: Exec = (file, args, options) =>
   new Promise((resolve, reject) => {
     execFile(
@@ -30,7 +47,7 @@ export const realExec: Exec = (file, args, options) =>
       {
         timeout: options.timeoutMs,
         maxBuffer: options.maxBytes,
-        env: { ...process.env, ...options.env },
+        env: childEnvironment(options.env),
         windowsHide: true,
         encoding: 'utf8',
       },
