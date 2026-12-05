@@ -42,8 +42,12 @@ const cheapest = (items: ProductItem[]): ProductItem | undefined =>
  * Where else a piece can be bought. At most one offer per other store: the
  * same item when that store carries it, otherwise its cheapest similar
  * product that undercuts the piece. Cheapest offer first.
+ *
+ * The same item is looked up in the whole catalog. A similar item is a
+ * suggestion, so it only comes from `similarPool`: pass the products the
+ * profile allows, or a suggestion could be something the user excluded.
  */
-export function findOffers(piece: ProductItem, catalog: ProductItem[]): StoreOffer[] {
+export function findOffers(piece: ProductItem, catalog: ProductItem[], similarPool: ProductItem[] = catalog): StoreOffer[] {
   const pieceTitle = normalizeTitle(piece.brand, piece.title);
   const offers: StoreOffer[] = [];
 
@@ -56,7 +60,9 @@ export function findOffers(piece: ProductItem, catalog: ProductItem[]): StoreOff
       offers.push({ storeId, product: same, match: 'same' });
       continue;
     }
-    const similar = cheapest(inStore.filter((item) => isSimilarAndCheaper(piece, item)));
+    const similar = cheapest(
+      similarPool.filter((item) => item.storeId === storeId && item.id !== piece.id && isSimilarAndCheaper(piece, item)),
+    );
     if (similar) offers.push({ storeId, product: similar, match: 'similar' });
   }
 
@@ -64,10 +70,10 @@ export function findOffers(piece: ProductItem, catalog: ProductItem[]): StoreOff
 }
 
 /** Fills a look's alternatives for each bought piece. Owned pieces have nothing to compare. */
-export function attachOffers(look: OutfitLook, catalog: ProductItem[]): OutfitLook {
+export function attachOffers(look: OutfitLook, catalog: ProductItem[], similarPool: ProductItem[] = catalog): OutfitLook {
   const alternatives: OutfitLook['alternatives'] = {};
   for (const piece of piecesInOrder(look.pieces)) {
-    if (piece.kind === 'product') alternatives[piece.item.id] = findOffers(piece.item, catalog);
+    if (piece.kind === 'product') alternatives[piece.item.id] = findOffers(piece.item, catalog, similarPool);
   }
   return { ...look, alternatives };
 }

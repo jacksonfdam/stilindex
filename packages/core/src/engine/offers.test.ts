@@ -80,3 +80,22 @@ describe('attachOffers', () => {
     expect(Object.keys(attachOffers(look, [jeans]).alternatives)).toEqual(['zalando:1']);
   });
 });
+
+describe('findOffers with a restricted pool for similar items', () => {
+  const excluded = makeProduct({ id: 'hm:skinny', storeId: 'hm', title: 'Skinny Jeans', priceSEK: 199, category: 'bottom', colorTags: ['black'] });
+  const allowed = makeProduct({ id: 'hm:loose', storeId: 'hm', title: 'Loose Jeans', priceSEK: 499, category: 'bottom', colorTags: ['black'] });
+
+  it('offers similar items only from the pool it is given', () => {
+    const offers = findOffers(jeans, [excluded, allowed], [allowed]);
+    expect(offers.map((offer) => offer.product.id)).toEqual(['hm:loose']);
+  });
+
+  it('offers nothing similar from a store whose only match is outside the pool', () => {
+    expect(findOffers(jeans, [excluded], [])).toEqual([]);
+  });
+
+  it('still finds the same item anywhere in the catalog', () => {
+    const sameElsewhere = makeProduct({ id: 'boozt:same', storeId: 'boozt', brand: 'Nordvakt', title: 'Wide Jeans Svart', priceSEK: 950, category: 'bottom' });
+    expect(findOffers(jeans, [sameElsewhere], [])).toMatchObject([{ match: 'same', product: { id: 'boozt:same' } }]);
+  });
+});
