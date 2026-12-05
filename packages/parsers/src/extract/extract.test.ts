@@ -107,3 +107,25 @@ describe('paging', () => {
     expect(nextPageFromLinks('<a href="/x">Next</a>', 'https://www.kappahl.com/sv-se/herr/jeans')).toBeNull();
   });
 });
+
+describe('discovering category pages on a single-department store', () => {
+  // A womenswear-only store never says "dam" in its links.
+  const html = `
+    <a href="/se/klader/jeans">Jeans</a>
+    <a href="/se/klader/byxor/vida-byxor">Vida byxor</a>
+    <a href="/se/klader/jackor">Jackor</a>
+    <a href="/se/skor">Skor</a>`;
+
+  it('takes category links without a department word when no link on the page has one', () => {
+    expect(discoverListingUrls(html, 'https://www.ginatricot.com/se', 'ginatricot', 'women', 'bottom')).toEqual([
+      'https://www.ginatricot.com/se/klader/jeans',
+      'https://www.ginatricot.com/se/klader/byxor/vida-byxor',
+    ]);
+    expect(discoverListingUrls(html, 'https://www.ginatricot.com/se', 'ginatricot', 'women', 'footwear')).toEqual(['https://www.ginatricot.com/se/skor']);
+  });
+
+  it('still keeps to the asked department on a store whose links name departments', () => {
+    const mixed = `${html}<a href="/se/herr/jeans">Jeans</a>`;
+    expect(discoverListingUrls(mixed, 'https://www.ginatricot.com/se', 'ginatricot', 'women', 'bottom')).toEqual([]);
+  });
+});

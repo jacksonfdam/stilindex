@@ -52,6 +52,7 @@ export function discoverListingUrls(
   const wanted = words(CATEGORY_WORDS[category]);
   const found = new Map<string, number>();
 
+  const links: { address: string; pathname: string; pathTokens: string[]; text: string }[] = [];
   $('a[href]').each((_, element) => {
     const href = $(element).attr('href');
     if (!href) return;
@@ -64,18 +65,26 @@ export function discoverListingUrls(
     url.hash = '';
     const address = url.toString();
     if (!isAllowedUrl(storeId, address)) return;
-
     const pathTokens = normalizeText(decodeURIComponent(url.pathname)).split(' ');
-    const tokens = [...pathTokens, ...normalizeText($(element).text()).split(' ')];
-    if (!mentions(tokens, wanted)) return;
-
-    if (department !== 'all') {
-      const other = department === 'men' ? 'women' : 'men';
-      if (!mentions(pathTokens, words(DEPARTMENT_WORDS[department]))) return;
-      if (mentions(pathTokens, words(DEPARTMENT_WORDS[other]))) return;
-    }
-    found.set(address, url.pathname.length);
+    links.push({ address, pathname: url.pathname, pathTokens, text: $(element).text() });
   });
+
+  // A store that sells to one department (a womenswear-only label) never names it
+  // in its links. Only when some link names a department is the filter applied.
+  const anyDepartment = words([...DEPARTMENT_WORDS.men, ...DEPARTMENT_WORDS.women]);
+  const storeNamesDepartments = links.some((link) => mentions(link.pathTokens, anyDepartment));
+
+  for (const { address, pathname, pathTokens, text } of links) {
+    const tokens = [...pathTokens, ...normalizeText(text).split(' ')];
+    if (!mentions(tokens, wanted)) continue;
+
+    if (department !== 'all' && storeNamesDepartments) {
+      const other = department === 'men' ? 'women' : 'men';
+      if (!mentions(pathTokens, words(DEPARTMENT_WORDS[department]))) continue;
+      if (mentions(pathTokens, words(DEPARTMENT_WORDS[other]))) continue;
+    }
+    found.set(address, pathname.length);
+  }
 
   return [...found.entries()]
     .sort(([a, aLength], [b, bLength]) => aLength - bLength || a.localeCompare(b))
