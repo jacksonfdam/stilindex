@@ -1,10 +1,9 @@
-import { STORE_IDS } from '@stilindex/core';
+import { PIECE_ID } from '@stilindex/core';
 
 /** A look holds at most one piece per category, and there are five categories. */
 export const MAX_PIECES = 5;
 
-/** The only shapes a piece id can take: a store product or an owned item. */
-export const PIECE_ID = new RegExp(`^(owned|${STORE_IDS.join('|')}):[A-Za-z0-9_-]{1,80}$`);
+export { PIECE_ID };
 
 /** Serialises piece ids for the `pieces` query parameter. */
 export function encodePieces(ids: string[]): string {
