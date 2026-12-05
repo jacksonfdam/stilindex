@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { CATEGORIES, formatSEK, type CompleteResult } from '@stilindex/core';
+import { SampleTag } from '@/components/product/SampleTag';
 import { callApi } from '@/lib/api';
 import { builderPieces, builderTotal, slotsFromLook } from '@/lib/builder';
 import { CATEGORY_LABEL, CATEGORY_PLURAL } from '@/lib/labels';
@@ -45,10 +46,14 @@ export function BuilderTray({ budget, children }: BuilderTrayProps) {
       dispatch({ type: 'replace', slots: slotsFromLook(outcome.look) });
       return setMessage('Look completed.');
     }
+    if (outcome.reason === 'no-candidates') {
+      return setMessage(`No ${CATEGORY_PLURAL[outcome.slot]} match your profile. Loosen an exclusion, or add one yourself.`);
+    }
+    const anythingKept = pieces.some(({ slot }) => slot.locked);
     setMessage(
-      outcome.reason === 'no-candidates'
-        ? `No ${CATEGORY_PLURAL[outcome.slot]} match your profile. Loosen an exclusion, or add one yourself.`
-        : 'The pieces you locked already exceed your maximum budget. Unlock or remove one.',
+      anythingKept
+        ? 'The pieces you locked leave no room in your maximum budget. Unlock or remove one.'
+        : `No complete look fits under ${formatSEK(budget.maxSEK)}. Raise the maximum in your profile.`,
     );
   };
 
@@ -102,8 +107,9 @@ export function BuilderTray({ budget, children }: BuilderTrayProps) {
                   {slot ? (
                     <>
                       <span className="line-clamp-2 text-sm leading-snug">{slot.label}</span>
-                      <span className="price text-xs text-muted-foreground">
+                      <span className="price flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                         {slot.storeName ? `${slot.storeName} · ${formatSEK(slot.priceSEK)}` : 'owned · 0 kr'}
+                        {slot.sample && <SampleTag />}
                       </span>
                       <span className="mt-1 flex gap-1.5">
                         {slot.storeName && (

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDER_STORAGE_KEY, builderReducer, builderTotal, loadBuilder, saveBuilder, type BuilderSlot, type BuilderState } from './builder';
+import { makeOwned, makeProduct } from '@stilindex/core/testing';
+import { BUILDER_STORAGE_KEY, builderReducer, builderTotal, loadBuilder, saveBuilder, slotFromPiece, type BuilderSlot, type BuilderState } from './builder';
 
-const slot = (id: string, priceSEK: number): BuilderSlot => ({ id, priceSEK, label: id, storeName: 'H&M', locked: true });
+const slot = (id: string, priceSEK: number): BuilderSlot => ({ id, priceSEK, label: id, storeName: 'H&M', sample: false, locked: true });
 const empty: BuilderState = { slots: {} };
 
 describe('builderReducer', () => {
@@ -62,5 +63,14 @@ describe('builder storage', () => {
     expect(loadBuilder({ getItem: () => '{"slots":{"top":{"id":"evil:<script>","priceSEK":1,"label":"x","storeName":null,"locked":true}}}' })).toEqual(empty);
     expect(() => saveBuilder({ setItem: () => { throw new Error('quota'); } }, empty)).not.toThrow();
     expect(() => saveBuilder(null, empty)).not.toThrow();
+  });
+});
+
+describe('slotFromPiece', () => {
+  it('carries the sample mark so the tray can label sample prices', () => {
+    const sample = slotFromPiece({ kind: 'product', item: makeProduct({ source: 'sample' }), locked: false }, true);
+    const crawled = slotFromPiece({ kind: 'product', item: makeProduct({ source: 'crawl' }), locked: false }, true);
+    const owned = slotFromPiece({ kind: 'owned', item: makeOwned(), locked: true }, true);
+    expect([sample.sample, crawled.sample, owned.sample]).toEqual([true, false, false]);
   });
 });

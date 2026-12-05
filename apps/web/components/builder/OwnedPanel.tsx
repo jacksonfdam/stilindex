@@ -46,7 +46,7 @@ export function OwnedPanel({ items }: { items: OwnedItem[] }) {
                 <span className="text-[0.6875rem] uppercase tracking-wider text-muted-foreground">{CATEGORY_LABEL[item.category]}</span>
                 <span className="line-clamp-2 text-sm leading-snug">{item.title}</span>
                 <span className="price text-xs text-muted-foreground">owned · 0 kr</span>
-                <AddToLookButton category={item.category} piece={{ id: item.id, priceSEK: 0, label: item.title, storeName: null }} />
+                <AddToLookButton category={item.category} piece={{ id: item.id, priceSEK: 0, label: item.title, storeName: null, sample: false }} />
                 <button
                   type="button"
                   onClick={() => remove(item)}

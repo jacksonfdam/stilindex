@@ -49,7 +49,13 @@ async function Browse({ searchParams }: Pick<PageProps<'/browse'>, 'searchParams
                   actions={
                     <AddToLookButton
                       category={item.category}
-                      piece={{ id: item.id, priceSEK: item.priceSEK, label: item.title, storeName: item.storeName }}
+                      piece={{
+                        id: item.id,
+                        priceSEK: item.priceSEK,
+                        label: item.title,
+                        storeName: item.storeName,
+                        sample: item.source === 'sample',
+                      }}
                     />
                   }
                 />

@@ -12,6 +12,8 @@ const BuilderSlotSchema = z.object({
   label: z.string().max(200),
   /** Null for a piece the user owns. */
   storeName: z.string().max(60).nullable(),
+  /** True for bundled sample data, so its price is never shown as a real offer. */
+  sample: z.boolean(),
   /** A locked piece stays when the look is completed; an unlocked one may be replaced. */
   locked: z.boolean(),
 });
@@ -66,8 +68,15 @@ export const builderTotal = (state: BuilderState): number =>
 /** Converts one piece of a look into a builder slot. */
 export function slotFromPiece(piece: LookPiece, locked: boolean): BuilderSlot {
   return piece.kind === 'product'
-    ? { id: piece.item.id, priceSEK: piece.item.priceSEK, label: piece.item.title, storeName: piece.item.storeName, locked }
-    : { id: piece.item.id, priceSEK: 0, label: piece.item.title, storeName: null, locked: true };
+    ? {
+        id: piece.item.id,
+        priceSEK: piece.item.priceSEK,
+        label: piece.item.title,
+        storeName: piece.item.storeName,
+        sample: piece.item.source === 'sample',
+        locked,
+      }
+    : { id: piece.item.id, priceSEK: 0, label: piece.item.title, storeName: null, sample: false, locked: true };
 }
 
 /** Loads a whole look into the builder, keeping each piece's own lock. */
