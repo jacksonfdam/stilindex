@@ -80,6 +80,8 @@
   }
   html {
     @apply font-sans;
+    /* Keeps focused and linked content clear of the look tray pinned to the bottom. */
+    scroll-padding-block-end: 12rem;
   }
   body {
     @apply bg-background text-foreground;

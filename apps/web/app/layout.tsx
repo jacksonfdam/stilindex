@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import { Suspense } from 'react';
+import { BuilderTraySlot } from '@/components/builder/BuilderSlots';
 import { ProfileSidebar } from '@/components/profile/ProfileSlots';
 import { Header } from '@/components/shell/Header';
 import './globals.css';
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // Lets the tray pad itself clear of a phone's home indicator.
+  viewportFit: 'cover',
   colorScheme: 'dark',
   themeColor: '#0a0a0c',
 };
@@ -26,13 +29,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           Skip to content
         </a>
-        <Header />
-        <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6">
-          <Suspense fallback={<div className="hidden w-80 shrink-0 lg:block" />}>
-            <ProfileSidebar />
+          <Header />
+          <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6">
+            <Suspense fallback={<div className="hidden w-80 shrink-0 lg:block" />}>
+              <ProfileSidebar />
+            </Suspense>
+            <main className="min-w-0 flex-1">{children}</main>
+          </div>
+          <Suspense fallback={null}>
+            <BuilderTraySlot />
           </Suspense>
-          <main className="min-w-0 flex-1">{children}</main>
-        </div>
       </body>
     </html>
   );
