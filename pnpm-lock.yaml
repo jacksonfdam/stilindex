@@ -41,6 +41,9 @@ importers:
       '@stilindex/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@stilindex/parsers':
+        specifier: workspace:*
+        version: link:../../packages/parsers
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
