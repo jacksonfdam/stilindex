@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ProfileSheetSlot } from '@/components/profile/ProfileSlots';
+import { KeyDrawer } from '@/components/tryon/KeyDrawer';
 import { CatalogBadge } from './CatalogBadge';
 
 const NAV = [
@@ -34,6 +35,7 @@ export function Header() {
           <Suspense fallback={null}>
             <ProfileSheetSlot />
           </Suspense>
+          <KeyDrawer />
         </div>
       </div>
     </header>
