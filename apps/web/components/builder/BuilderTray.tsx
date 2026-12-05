@@ -57,7 +57,8 @@ export function BuilderTray({ budget, children }: BuilderTrayProps) {
       aria-labelledby="builder-title"
       className="sticky bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_24px_rgb(0_0_0/0.5)]"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6">
+      {/* Capped so the tray, even with every panel open, never covers the whole page. */}
+      <div className="mx-auto flex max-h-[60dvh] w-full max-w-7xl flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <h2 id="builder-title" className="price text-sm font-bold tracking-[0.15em]">
             YOUR LOOK
