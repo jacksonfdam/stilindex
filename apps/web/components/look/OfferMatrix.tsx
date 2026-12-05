@@ -142,6 +142,11 @@ export function OfferMatrix({ look, renderActions }: OfferMatrixProps) {
                           {piece.item.source === 'sample' && <SampleTag />}
                         </span>
                       )}
+                      {piece.kind === 'product' && piece.item.sizes.length > 0 && (
+                        <span className="text-xs text-muted-foreground">
+                          Sizes in stock: <span className="price text-foreground">{piece.item.sizes.join(', ')}</span>
+                        </span>
+                      )}
                       {renderActions?.(piece)}
                     </div>
                   </div>

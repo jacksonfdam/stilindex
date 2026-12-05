@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { CATEGORIES } from '@stilindex/core';
 import { EditInBuilderButton } from '@/components/builder/EditInBuilderButton';
+import { CheckStockButton } from '@/components/look/CheckStockButton';
 import { LookHeader } from '@/components/look/LookHeader';
 import { OfferMatrix } from '@/components/look/OfferMatrix';
 import { SwapDialog } from '@/components/look/SwapDialog';
@@ -48,7 +49,16 @@ async function Look({ searchParams }: Pick<PageProps<'/look'>, 'searchParams'>) 
 
   return (
     <div className="flex flex-col gap-6">
-      <LookHeader look={look} missing={missing} actions={<EditInBuilderButton slots={slotsFromLook(look, true)} />} />
+      <LookHeader
+        look={look}
+        missing={missing}
+        actions={
+          <>
+            <EditInBuilderButton slots={slotsFromLook(look, true)} />
+            {ctx.mode === 'live' && <CheckStockButton pieceIds={pieceIds} />}
+          </>
+        }
+      />
       <OfferMatrix
         look={look}
         renderActions={(piece) =>
