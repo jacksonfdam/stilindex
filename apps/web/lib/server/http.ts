@@ -23,6 +23,10 @@ export function parseWith<T>(schema: ZodType<T>, value: unknown): Parsed<T> {
 
 /** Reads and validates a JSON request body. Malformed JSON is a 400, never a crash. */
 export async function parseBody<T>(req: Request, schema: ZodType<T>): Promise<Parsed<T>> {
+  // A web page can post text or form bodies to another origin without asking; JSON it cannot.
+  if (!(req.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
+    return { ok: false, response: jsonError(415, 'unsupported_type', 'Send the request body as application/json') };
+  }
   let body: unknown;
   try {
     body = await req.json();
