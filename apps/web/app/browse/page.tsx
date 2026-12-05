@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { AddToLookButton } from '@/components/builder/AddToLookButton';
 import { BrowseFilters } from '@/components/product/BrowseFilters';
 import { ProductCard } from '@/components/product/ProductCard';
 import { ProductRow } from '@/components/product/ProductRow';
@@ -42,7 +43,16 @@ async function Browse({ searchParams }: Pick<PageProps<'/browse'>, 'searchParams
           <ProductRow key={row.category} title={capitalise(CATEGORY_PLURAL[row.category])} count={row.items.length}>
             {row.items.map((item, index) => (
               <li key={item.id} className="w-40 shrink-0 snap-start sm:w-44">
-                <ProductCard item={item} eager={rowIndex === 0 && index < EAGER_CARDS} />
+                <ProductCard
+                  item={item}
+                  eager={rowIndex === 0 && index < EAGER_CARDS}
+                  actions={
+                    <AddToLookButton
+                      category={item.category}
+                      piece={{ id: item.id, priceSEK: item.priceSEK, label: item.title, storeName: item.storeName }}
+                    />
+                  }
+                />
               </li>
             ))}
           </ProductRow>
