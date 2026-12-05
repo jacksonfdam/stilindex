@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { CATEGORIES } from '@stilindex/core';
+import { EditInBuilderButton } from '@/components/builder/EditInBuilderButton';
 import { LookHeader } from '@/components/look/LookHeader';
 import { OfferMatrix } from '@/components/look/OfferMatrix';
 import { SwapDialog } from '@/components/look/SwapDialog';
+import { slotsFromLook } from '@/lib/builder';
 import { decodePieces } from '@/lib/pieces';
 import { resolveLook } from '@/lib/server/looks';
 import { loadContext } from '@/lib/server/request';
@@ -46,7 +48,7 @@ async function Look({ searchParams }: Pick<PageProps<'/look'>, 'searchParams'>) 
 
   return (
     <div className="flex flex-col gap-6">
-      <LookHeader look={look} missing={missing} />
+      <LookHeader look={look} missing={missing} actions={<EditInBuilderButton slots={slotsFromLook(look, true)} />} />
       <OfferMatrix
         look={look}
         renderActions={(piece) =>
