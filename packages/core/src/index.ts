@@ -10,3 +10,4 @@ export * from './engine/score';
 export * from './engine/look';
 export * from './engine/assemble';
 export * from './engine/swap';
+export * from './engine/offers';
