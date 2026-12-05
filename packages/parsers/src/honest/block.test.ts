@@ -35,3 +35,13 @@ it('lets an ordinary page through', () => {
   expect(detectBlock(page(200, listing))).toEqual({ blocked: false });
   expect(detectBlock(page(null, listing))).toEqual({ blocked: false });
 });
+
+it('does not treat a newsletter reCAPTCHA on a page without many prices as a block', () => {
+  const home = `<html><body><nav><a href="/men">Men</a><a href="/women">Women</a></nav><h1>New in</h1><p>From 199 kr</p><form class="newsletter"><div class="g-recaptcha"></div></form><script src="https://www.google.com/recaptcha/api.js"></script>${' '.repeat(3000)}</body></html>`;
+  expect(detectBlock(page(200, home))).toEqual({ blocked: false });
+});
+
+it('still sees a hosted challenge served without prices', () => {
+  const datadome = `<html><body><iframe src="https://geo.captcha-delivery.com/captcha/?initialCid=x"></iframe><a href="/">x</a>${' '.repeat(3000)}</body></html>`;
+  expect(detectBlock(page(200, datadome)).blocked).toBe(true);
+});

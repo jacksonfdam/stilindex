@@ -16,7 +16,7 @@ const CHALLENGE_MARKERS = [
   'är du en robot',
   'unusual traffic',
   'verify you are human',
-  'captcha',
+  'captcha-delivery',
 ];
 
 /** A page with at least this many prices is showing products, whatever else it mentions. */
