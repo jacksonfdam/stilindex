@@ -43,3 +43,17 @@ describe('deriveCategory', () => {
     expect(deriveCategory('Laptop sleeve')).toBeNull();
   });
 });
+
+describe('deriveCategory by head word', () => {
+  it.each([
+    ['Cargo jacket', 'outerwear'],
+    ['Boot cut jeans', 'bottom'],
+    ['Kappa T-shirt', 'top'],
+    ['Jeans med bälte', 'bottom'],
+    ['Väska i nylon', 'accessory'],
+    ['Skjortjacka', 'outerwear'],
+    ['Hoodie with zip', 'top'],
+  ])('categorises %s', (text, category) => {
+    expect(deriveCategory(text)).toBe(category);
+  });
+});

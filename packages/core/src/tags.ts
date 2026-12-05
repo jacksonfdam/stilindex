@@ -73,10 +73,22 @@ function categoryOfWord(word: string): Category | null {
   return null;
 }
 
-/** Decides a garment's category from its text; the first garment word wins. Null when none is found. */
+/** Words after which a title describes a detail, not the garment: "jeans med bälte", "väska i nylon". */
+const DETAIL_STARTS = new Set(['med', 'with', 'i', 'in', 'for', 'och', 'and', 'av', 'of']);
+
+/**
+ * Decides a garment's category from its text. A title names the garment
+ * last ("cargo jacket", "boot cut jeans") and adds details after a
+ * preposition, so the last garment word before the first preposition wins.
+ * Null when no garment word is found.
+ */
 export function deriveCategory(text: string): Category | null {
-  for (const word of normalizeText(text).split(' ')) {
-    const category = categoryOfWord(word);
+  const words = normalizeText(text).split(' ');
+  const detailAt = words.findIndex((word, index) => index > 0 && DETAIL_STARTS.has(word));
+  const head = detailAt === -1 ? words : words.slice(0, detailAt);
+
+  for (let index = head.length - 1; index >= 0; index -= 1) {
+    const category = categoryOfWord(head[index]!);
     if (category) return category;
   }
   return null;
