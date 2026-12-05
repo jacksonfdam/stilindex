@@ -13,7 +13,7 @@ export interface Taggable {
 /** Words in an exclusion phrase that carry no meaning of their own. */
 const FILLER_WORDS = new Set(['no', 'large', 'big', 'huge', 'any']);
 
-/** Words that mean the same thing for the purpose of an exclusion. */
+/** Words that mean the same thing for the purpose of an exclusion, in their singular form. */
 const SYNONYM_GROUPS: string[][] = [
   ['skinny', 'slim fit'],
   ['tee', 't-shirt', 'tshirt'],
@@ -22,14 +22,31 @@ const SYNONYM_GROUPS: string[][] = [
   ['jeans', 'denim'],
 ];
 
-/** Drops a plural "s" so "tees" and "tee" compare equal. Applied to both sides of a match. */
-const singular = (word: string): string => (word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word);
+/**
+ * Garment names that are already plural. Trimming their "s" would turn
+ * "shorts" into "short" and "boots" into "boot", which are different words
+ * ("short sleeve", "boot cut").
+ */
+const PLURAL_ONLY = new Set([
+  'shorts', 'jeans', 'boots', 'sneakers', 'chinos', 'trousers', 'pants', 'leggings', 'joggers', 'sandals', 'loafers',
+  'trainers', 'byxor', 'skor', 'kangor',
+]);
 
-const comparable = (text: string): string => normalizeText(text).split(' ').filter(Boolean).map(singular).join(' ');
+const GROUPS = SYNONYM_GROUPS.map((group) => group.map(normalizeText));
 
-const COMPARABLE_GROUPS = SYNONYM_GROUPS.map((group) => group.map(comparable));
+/** A word as written, and its singular when it has one. */
+function baseForms(word: string): string[] {
+  const singular = word.length > 3 && word.endsWith('s') && !PLURAL_ONLY.has(word) ? [word.slice(0, -1)] : [];
+  return [word, ...singular];
+}
 
-const variantsOf = (word: string): string[] => COMPARABLE_GROUPS.find((group) => group.includes(word)) ?? [word];
+/** Every spelling that counts as a match for one word of an exclusion: itself, its synonyms, and their plurals. */
+function variantsOf(word: string): string[] {
+  const forms = baseForms(word);
+  const group = GROUPS.find((candidates) => forms.some((form) => candidates.includes(form)));
+  const singulars = [...new Set([...forms, ...(group ?? [])])];
+  return [...new Set(singulars.flatMap((form) => [form, `${form}s`]))];
+}
 
 /**
  * True when every meaningful word of the phrase, or one of its synonyms,
@@ -37,12 +54,12 @@ const variantsOf = (word: string): string[] => COMPARABLE_GROUPS.find((group) =>
  * This reads text only: it cannot see the garment.
  */
 export function matchesExclusion(item: Taggable, phrase: string): boolean {
-  const words = comparable(phrase)
+  const words = normalizeText(phrase)
     .split(' ')
     .filter((word) => word !== '' && !FILLER_WORDS.has(word));
   if (words.length === 0) return false;
 
-  const haystack = ` ${comparable(
+  const haystack = ` ${normalizeText(
     [item.title, item.brand, ...item.fitTags, ...item.colorTags, ...item.styleTags].join(' '),
   )} `;
   return words.every((word) => variantsOf(word).some((variant) => haystack.includes(` ${variant} `)));

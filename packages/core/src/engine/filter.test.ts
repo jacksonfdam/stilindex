@@ -48,3 +48,18 @@ describe('filterCandidates', () => {
     expect(kept.map((item) => item.id)).toEqual(['d']);
   });
 });
+
+describe('matchesExclusion and plural forms', () => {
+  it('does not confuse shorts with short sleeves, or boots with a boot cut', () => {
+    expect(matchesExclusion(p('Short sleeve shirt'), 'shorts')).toBe(false);
+    expect(matchesExclusion(p('Cargo shorts'), 'shorts')).toBe(true);
+    expect(matchesExclusion(p('Boot cut jeans'), 'boots')).toBe(false);
+    expect(matchesExclusion(p('Chunky boots'), 'boots')).toBe(true);
+  });
+
+  it('matches singular and plural either way round', () => {
+    expect(matchesExclusion(p('Band tees 3-pack'), 'band tee')).toBe(true);
+    expect(matchesExclusion(p('Band T-shirts'), 'band tees')).toBe(true);
+    expect(matchesExclusion(p('Hoodie with logos'), 'logo')).toBe(true);
+  });
+});
