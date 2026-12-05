@@ -103,3 +103,80 @@
     outline-color: Highlight;
   }
 }
+
+/*
+ * Store comparison matrix. Wide: a real table that scrolls inside its own
+ * region, with the header row and the piece column pinned. Narrow: each
+ * piece becomes a block listing only the stores that have an offer.
+ */
+.offer-matrix {
+  /* Positioned so visually hidden text inside cells is clipped with the table, not laid out against the page. */
+  position: relative;
+  container-type: inline-size;
+  max-inline-size: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.offer-matrix table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.offer-matrix :is(th, td) {
+  border-block-end: 1px solid var(--border);
+  padding: 0.75rem;
+  text-align: start;
+  vertical-align: top;
+}
+.offer-matrix thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--card);
+  white-space: nowrap;
+}
+.offer-matrix tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 13rem;
+  background: var(--card);
+  border-inline-end: 1px solid var(--border);
+  font-weight: 400;
+}
+.offer-matrix td {
+  min-inline-size: 8.5rem;
+}
+.offer-matrix td[data-own='true'] {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.offer-matrix .cell-label {
+  display: none;
+}
+
+@container (width < 44rem) {
+  .offer-matrix :is(table, caption, tbody, tr, th, td) {
+    display: block;
+  }
+  .offer-matrix thead {
+    display: none;
+  }
+  .offer-matrix tbody th {
+    position: static;
+    border-inline-end: 0;
+    background: var(--secondary);
+  }
+  .offer-matrix td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+  .offer-matrix td[data-empty='true'] {
+    display: none;
+  }
+  .offer-matrix .cell-label {
+    display: inline-flex;
+    min-inline-size: 7rem;
+  }
+}
