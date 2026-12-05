@@ -60,7 +60,7 @@ def choose_model():
     return None
 
 
-async def extract(url: str, prompt: str) -> list[dict]:
+async def extract(url: str, prompt: str) -> dict:
     from browser_use import Agent, Browser
     from pydantic import BaseModel
 
@@ -75,7 +75,9 @@ async def extract(url: str, prompt: str) -> list[dict]:
         colour: str | None = None
 
     class Products(BaseModel):
-        products: list[Product]
+        refused: bool = False
+        reason: str | None = None
+        products: list[Product] = []
 
     model = choose_model()
     if model is None:
@@ -87,7 +89,8 @@ async def extract(url: str, prompt: str) -> list[dict]:
     task = (
         f"Open {url} and read it. {prompt} "
         "Stay on this page: do not follow links, do not log in, do not submit forms, "
-        "and do not try to get past any challenge or CAPTCHA. If the page refuses to load, return an empty list."
+        "and do not try to get past any challenge or CAPTCHA. If the page is an error, a challenge or refuses access, "
+        "set refused to true and say in reason what it showed."
     )
     agent = Agent(task=task, llm=model, browser=browser, output_model_schema=Products)
     history = await agent.run(max_steps=MAX_STEPS, timeout=TIMEOUT_SECONDS)
@@ -95,7 +98,7 @@ async def extract(url: str, prompt: str) -> list[dict]:
     found = history.structured_output
     if found is None:
         fail("The run did not finish with a result.")
-    return [product.model_dump() for product in found.products]
+    return found.model_dump()
 
 
 def main() -> None:

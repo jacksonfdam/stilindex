@@ -33,23 +33,33 @@ export function withPageParam(listingUrl: string, page: number, name = 'page'): 
 export const STRUCTURED_PROMPT =
   'List every product shown on this page of a Swedish clothing store. For each give its title, brand, price in SEK as a number, ' +
   'the original price in SEK if it is reduced, the absolute link to its product page and the absolute link to its image. ' +
-  'Only report what the page shows; leave a field null when it is not there.';
+  'Only report what the page shows; leave a field null when it is not there. ' +
+  'If the page is an error, a challenge, a CAPTCHA or otherwise refuses access, set refused to true, say in reason what it showed, ' +
+  'and do not try to get past it.';
 
-/** The JSON schema of the answer a structured backend must give: a list of raw products. */
+/** The JSON schema of the answer a structured backend must give. */
 export const STRUCTURED_SCHEMA = {
-  type: 'array',
-  items: {
-    type: 'object',
-    required: ['title', 'url'],
-    properties: {
-      sku: { type: ['string', 'null'] },
-      url: { type: 'string' },
-      title: { type: 'string' },
-      brand: { type: ['string', 'null'] },
-      priceSEK: { type: ['number', 'null'] },
-      originalPriceSEK: { type: ['number', 'null'] },
-      imageUrl: { type: ['string', 'null'] },
-      colour: { type: ['string', 'null'] },
+  type: 'object',
+  required: ['refused', 'products'],
+  properties: {
+    refused: { type: 'boolean' },
+    reason: { type: ['string', 'null'] },
+    products: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['title', 'url'],
+        properties: {
+          sku: { type: ['string', 'null'] },
+          url: { type: 'string' },
+          title: { type: 'string' },
+          brand: { type: ['string', 'null'] },
+          priceSEK: { type: ['number', 'null'] },
+          originalPriceSEK: { type: ['number', 'null'] },
+          imageUrl: { type: ['string', 'null'] },
+          colour: { type: ['string', 'null'] },
+        },
+      },
     },
   },
 } as const;
