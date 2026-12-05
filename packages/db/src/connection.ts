@@ -32,15 +32,42 @@ const MIGRATIONS: string[] = [
     data TEXT NOT NULL
   );
   `,
+  `
+  CREATE TABLE crawl_jobs (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('listing', 'detail')),
+    store_id TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'done', 'blocked', 'failed')),
+    created_at TEXT NOT NULL,
+    data TEXT NOT NULL
+  );
+  CREATE INDEX crawl_jobs_queue ON crawl_jobs (status, created_at);
+  -- A store is crawled by one listing job at a time, whoever asks and however often.
+  CREATE UNIQUE INDEX crawl_jobs_one_active_listing ON crawl_jobs (store_id)
+    WHERE kind = 'listing' AND status IN ('queued', 'running');
+  CREATE TABLE worker_state (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    heartbeat_at TEXT NOT NULL,
+    data TEXT NOT NULL
+  );
+  `,
 ];
 
+/**
+ * Brings the schema up to date. The write lock is taken first and the version
+ * read inside it, so when the app and the crawl worker start at the same
+ * moment the second one waits and then finds nothing left to do.
+ */
 function migrate(db: Db): void {
-  const row = db.prepare('PRAGMA user_version').get() as { user_version: number };
-  for (let version = row.user_version; version < MIGRATIONS.length; version += 1) {
-    transaction(db, () => {
-      db.exec(MIGRATIONS[version]!);
-      db.exec(`PRAGMA user_version = ${version + 1}`);
-    });
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const { user_version: current } = db.prepare('PRAGMA user_version').get() as { user_version: number };
+    for (let version = current; version < MIGRATIONS.length; version += 1) db.exec(MIGRATIONS[version]!);
+    if (current < MIGRATIONS.length) db.exec(`PRAGMA user_version = ${MIGRATIONS.length}`);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
   }
 }
 
