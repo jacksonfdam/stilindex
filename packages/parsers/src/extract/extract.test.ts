@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { discoverListingUrls } from './discover';
+import { productsFromDom } from './dom';
+import { productsFromEmbeddedJson, readAssignedJson, readScriptJson } from './embedded';
+import { detailFromJsonLd, productsFromJsonLd, readJsonLd } from './jsonld';
+import { nextPageFromLinks } from './pagination';
+
+const ld = (value: unknown) => `<script type="application/ld+json">${JSON.stringify(value)}</script>`;
+const product = (name: string, price: string, extra: object = {}) => ({
+  '@type': 'Product', name, image: [`https://img.example/${name}.jpg`], url: `/p/${name}`,
+  offers: { '@type': 'Offer', price, priceCurrency: 'SEK' }, ...extra,
+});
+
+describe('JSON-LD', () => {
+  it('reads good blocks, flattens @graph and skips a broken block', () => {
+    const html = `${ld({ '@graph': [{ '@type': 'WebSite' }, { '@type': 'BreadcrumbList' }] })}<script type="application/ld+json">{broken</script>${ld({ '@type': 'Organization' })}`;
+    expect(readJsonLd(html).map((node) => (node as { '@type': string })['@type'])).toEqual(['WebSite', 'BreadcrumbList', 'Organization']);
+  });
+
+  it('lists products from an ItemList and from stand-alone Product nodes', () => {
+    const html = ld({ '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', position: 1, item: product('Jeans', '299.00') }] })
+      + ld(product('Tee', '99', { brand: { '@type': 'Brand', name: 'Nordvakt' }, sku: 'T1', gtin13: '7300000000011' }));
+    expect(productsFromJsonLd(html)).toMatchObject([
+      { title: 'Jeans', priceSEK: 299, url: '/p/Jeans', imageUrl: 'https://img.example/Jeans.jpg', brand: null },
+      { title: 'Tee', priceSEK: 99, brand: 'Nordvakt', sku: 'T1', gtin: '7300000000011' },
+    ]);
+  });
+
+  it('ignores prices in another currency and list items that are only links', () => {
+    const html = ld({ '@type': 'ItemList', itemListElement: [
+      { '@type': 'ListItem', position: 1, url: 'https://www.ginatricot.com/se/p/1' },
+      { '@type': 'ListItem', position: 2, item: product('Euro', '29.00', { offers: { price: '29.00', priceCurrency: 'EUR' } }) },
+    ] });
+    expect(productsFromJsonLd(html)).toEqual([]);
+  });
+
+  it('reads product details', () => {
+    const html = ld(product('Jeans', '299', { gtin13: '7300000000011', offers: { price: '299', priceCurrency: 'SEK', availability: 'https://schema.org/OutOfStock' } }));
+    expect(detailFromJsonLd(html)).toEqual({ gtin: '7300000000011', inStock: false, sizes: null });
+    expect(detailFromJsonLd('<html></html>')).toEqual({ gtin: null, inStock: null, sizes: null });
+  });
+});
+
+describe('embedded JSON', () => {
+  it('reads a JSON script by id', () => {
+    expect(readScriptJson('<script id="__NEXT_DATA__" type="application/json">{"a":{"b":1}}</script>', '__NEXT_DATA__')).toEqual({ a: { b: 1 } });
+    expect(readScriptJson('<script id="__NEXT_DATA__">{broken</script>', '__NEXT_DATA__')).toBeNull();
+    expect(readScriptJson('<html></html>', '__NEXT_DATA__')).toBeNull();
+  });
+
+  it('reads an object assigned to a window variable, braces in strings and trailing code included', () => {
+    const html = '<script>window.OTHER = {"x":1}; window.CURRENT_PAGE = {"products":[{"name":"a } b \\" {"}],"n":2}; window.AFTER = function(){ return {}; };</script>';
+    expect(readAssignedJson(html, 'CURRENT_PAGE')).toEqual({ products: [{ name: 'a } b " {' }], n: 2 });
+    expect(readAssignedJson(html, 'MISSING')).toBeNull();
+    expect(readAssignedJson('<script>window.CURRENT_PAGE = {"a": </script>', 'CURRENT_PAGE')).toBeNull();
+  });
+
+  it('finds the product array inside any JSON shape', () => {
+    const items = [1, 2, 3, 4].map((n) => ({ displayName: `Jeans ${n}`, brandName: 'Nordvakt', url: `/p/${n}`, code: `K${n}`, price: { current: { inclVat: 100 * n } }, images: [{ url: `/img/${n}.jpg` }] }));
+    const value = { props: { nav: [{ name: 'Men', url: '/men' }], page: { list: { items } } } };
+    expect(productsFromEmbeddedJson(value)).toMatchObject([
+      { title: 'Jeans 1', brand: 'Nordvakt', url: '/p/1', sku: 'K1', priceSEK: 100, imageUrl: '/img/1.jpg' },
+      { title: 'Jeans 2' }, { title: 'Jeans 3' }, { title: 'Jeans 4', priceSEK: 400 },
+    ]);
+    expect(productsFromEmbeddedJson({ nothing: [1, 2, 3] })).toEqual([]);
+    expect(productsFromEmbeddedJson(null)).toEqual([]);
+  });
+});
+
+describe('DOM fallback', () => {
+  it('reads links that hold an image and sit beside a price', () => {
+    const card = (n: number) => `<article><a href="/p/${n}"><img src="/img/${n}.jpg" alt="Jeans ${n}"></a><span>${n}99 kr</span></article>`;
+    const html = `<nav><a href="/men"><img src="/logo.png" alt="Home"></a></nav>${card(1)}${card(2)}${card(1)}`;
+    expect(productsFromDom(html)).toMatchObject([
+      { title: 'Jeans 1', url: '/p/1', imageUrl: '/img/1.jpg', priceText: '199 kr' },
+      { title: 'Jeans 2', url: '/p/2', priceText: '299 kr' },
+    ]);
+  });
+});
+
+describe('discovering category pages', () => {
+  const html = `
+    <a href="/sv-se/herr/jeans">Jeans</a>
+    <a href="/sv-se/dam/jeans">Jeans</a>
+    <a href="/sv-se/herr/jeans/slim">Slim jeans</a>
+    <a href="/sv-se/herr/byxor">Byxor</a>
+    <a href="https://evil.example/herr/jeans">Jeans</a>
+    <a href="javascript:void(0)">Jeans herr</a>
+    <a href="/sv-se/herr/t-shirts--piketrojor">T-shirts</a>
+    <a href="/sv-se/menu/jeans">Menu jeans</a>`;
+
+  it('prefers the asked department and stays on the store’s host', () => {
+    expect(discoverListingUrls(html, 'https://www.kappahl.com/sv-se', 'kappahl', 'men', 'bottom')).toEqual([
+      'https://www.kappahl.com/sv-se/herr/byxor',
+      'https://www.kappahl.com/sv-se/herr/jeans',
+    ]);
+    expect(discoverListingUrls(html, 'https://www.kappahl.com/sv-se', 'kappahl', 'women', 'bottom')).toEqual(['https://www.kappahl.com/sv-se/dam/jeans']);
+    expect(discoverListingUrls(html, 'https://www.kappahl.com/sv-se', 'kappahl', 'men', 'top')).toEqual(['https://www.kappahl.com/sv-se/herr/t-shirts--piketrojor']);
+    expect(discoverListingUrls(html, 'https://www.kappahl.com/sv-se', 'kappahl', 'men', 'footwear')).toEqual([]);
+  });
+});
+
+describe('paging', () => {
+  it('follows rel=next, resolving it against the current page', () => {
+    expect(nextPageFromLinks('<link rel="next" href="?page=2">', 'https://www.kappahl.com/sv-se/herr/jeans')).toBe('https://www.kappahl.com/sv-se/herr/jeans?page=2');
+    expect(nextPageFromLinks('<a rel="next" href="/sv-se/herr/jeans/2">Next</a>', 'https://www.kappahl.com/sv-se/herr/jeans')).toBe('https://www.kappahl.com/sv-se/herr/jeans/2');
+    expect(nextPageFromLinks('<a href="/x">Next</a>', 'https://www.kappahl.com/sv-se/herr/jeans')).toBeNull();
+  });
+});
