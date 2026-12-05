@@ -110,3 +110,38 @@ describe('completeLook', () => {
     ).toEqual({ ok: false, reason: 'over-budget' });
   });
 });
+
+describe('budget-aware candidate selection', () => {
+  const cheap = (['top', 'bottom', 'footwear'] as const).map((category) =>
+    makeProduct({ id: `hm:cheap-${category}`, storeId: 'hm', category, priceSEK: 50, colorTags: ['pink'] }),
+  );
+
+  it('finds a look when only cheaper, lower-scoring pieces fit the budget', () => {
+    const tight = { ...profile, budgetMinSEK: 0, budgetMaxSEK: 200 };
+    const looks = suggestLooks({ candidates: [...wardrobe(14), ...cheap], profile: tight, limit: 3 });
+    expect(looks.length).toBeGreaterThan(0);
+    expect(looks.every((look) => look.totalSEK <= 200)).toBe(true);
+  });
+
+  it('completes an empty look under a tight budget instead of reporting over-budget', () => {
+    const tight = { ...profile, budgetMinSEK: 0, budgetMaxSEK: 200 };
+    const result = completeLook({ locked: {}, candidates: [...wardrobe(14), ...cheap], profile: tight });
+    expect(result.ok).toBe(true);
+  });
+});
+
+describe('completeLook and the minimum budget', () => {
+  it('prefers a look inside the range over a better-scoring one under the minimum', () => {
+    // The best-scoring combination totals 3 800 kr; only combinations with pricier required pieces reach 3 850.
+    const result = completeLook({ locked: {}, candidates: wardrobe(4), profile: { ...profile, budgetMinSEK: 3850 } });
+    if (!result.ok) throw new Error(`expected a look, got ${result.reason}`);
+    expect(result.look.budget.status).toBe('within');
+    expect(result.look.totalSEK).toBeGreaterThanOrEqual(3850);
+  });
+
+  it('still lands under the minimum when nothing reaches it', () => {
+    const result = completeLook({ locked: {}, candidates: wardrobe(4), profile: { ...profile, budgetMinSEK: 4400 } });
+    if (!result.ok) throw new Error(`expected a look, got ${result.reason}`);
+    expect(result.look.budget.status).toBe('under');
+  });
+});

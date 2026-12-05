@@ -3,7 +3,7 @@ import { CATEGORIES, type Category, type LookPiece, type OutfitLook, type Produc
 import { buildLook, piecePrice, piecesInOrder, type Slots } from './look';
 import { scoreItem } from './score';
 
-/** How many of the best candidates per slot the search considers. */
+/** How many of the best-matching, and how many of the cheapest, candidates per slot the search considers. */
 const CANDIDATES_PER_SLOT = 12;
 
 /** A product may appear in at most this many suggested looks, so the feed stays varied. */
@@ -16,18 +16,29 @@ export type CompleteResult =
 
 const byScoreThenId = (a: OutfitLook, b: OutfitLook): number => b.score - a.score || a.id.localeCompare(b.id);
 
-/** The best candidates of each category, best first; ties broken by id so results never depend on input order. */
+/**
+ * The candidates the search considers for each category: the best matches
+ * and the cheapest ones. Taking only the best matches would ignore price,
+ * and a tight budget would then find nothing even though cheaper pieces fit.
+ * Returned best match first; equal scores go to the cheaper piece, then by
+ * id, so results never depend on input order.
+ */
 function rankBySlot(candidates: ProductItem[], profile: StyleProfile): Record<Category, ProductItem[]> {
-  const ranked = Object.fromEntries(CATEGORIES.map((category) => [category, [] as ProductItem[]])) as Record<
-    Category,
-    ProductItem[]
-  >;
   const scored = candidates.map((item) => ({ item, score: scoreItem(item, profile) }));
-  scored.sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
-  for (const { item } of scored) {
-    if (ranked[item.category].length < CANDIDATES_PER_SLOT) ranked[item.category].push(item);
-  }
-  return ranked;
+  const byMatch = (a: (typeof scored)[number], b: (typeof scored)[number]): number =>
+    b.score - a.score || a.item.priceSEK - b.item.priceSEK || a.item.id.localeCompare(b.item.id);
+  const byPrice = (a: (typeof scored)[number], b: (typeof scored)[number]): number =>
+    a.item.priceSEK - b.item.priceSEK || b.score - a.score || a.item.id.localeCompare(b.item.id);
+
+  return Object.fromEntries(
+    CATEGORIES.map((category) => {
+      const inSlot = scored.filter(({ item }) => item.category === category);
+      const best = [...inSlot].sort(byMatch).slice(0, CANDIDATES_PER_SLOT);
+      const cheapest = [...inSlot].sort(byPrice).slice(0, CANDIDATES_PER_SLOT);
+      const chosen = [...new Set([...best, ...cheapest])].sort(byMatch);
+      return [category, chosen.map(({ item }) => item)];
+    }),
+  ) as Record<Category, ProductItem[]>;
 }
 
 const asPiece = (item: ProductItem): LookPiece => ({ kind: 'product', item, locked: false });
@@ -116,7 +127,8 @@ export function suggestLooks(input: { candidates: ProductItem[]; profile: StyleP
 
 /**
  * Fills the open slots around the pieces the user locked. The result never
- * exceeds the maximum budget but may sit under the minimum, since the user is choosing.
+ * exceeds the maximum budget. It lands inside the budget range whenever some
+ * combination does; only when none reaches the minimum does it sit under it.
  */
 export function completeLook(input: { locked: Slots; candidates: ProductItem[]; profile: StyleProfile }): CompleteResult {
   const { locked, candidates, profile } = input;
@@ -130,7 +142,7 @@ export function completeLook(input: { locked: Slots; candidates: ProductItem[]; 
     .map((pieces) => buildLook(pieces, profile, 'built'))
     .sort(byScoreThenId);
 
-  const best = looks[0];
+  const best = looks.find((look) => look.budget.status === 'within') ?? looks[0];
   return best ? { ok: true, look: best } : { ok: false, reason: 'over-budget' };
 }
 
