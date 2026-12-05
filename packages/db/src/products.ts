@@ -1,4 +1,4 @@
-import { ProductItemSchema, type ProductItem } from '@stilindex/core';
+import { ProductItemSchema, StoreIdSchema, type ProductItem, type StoreId } from '@stilindex/core';
 import { transaction, type Db } from './connection';
 import { readRows } from './report';
 
@@ -51,4 +51,74 @@ export function deleteCrawled(db: Db): void {
 export function countProducts(db: Db, source: ProductItem['source']): number {
   const row = db.prepare('SELECT count(*) AS n FROM products WHERE source = ?').get(source) as { n: number };
   return row.n;
+}
+
+const UPSERT = `INSERT INTO products (id, store_id, category, source, data) VALUES (?, ?, ?, ?, ?)
+  ON CONFLICT (id) DO UPDATE SET
+    store_id = excluded.store_id, category = excluded.category, source = excluded.source, data = excluded.data`;
+
+/**
+ * Swaps a store's crawled products for the result of a new crawl, in one
+ * step: readers see either the old set or the new one, never a mix. Other
+ * stores and the bundled samples are untouched. Throws, changing nothing,
+ * if the batch holds anything that is not a crawled product of this store.
+ */
+export function replaceStoreCrawl(db: Db, storeId: StoreId, items: ProductItem[]): { inserted: number; removed: number } {
+  const valid = items.map((item) => ProductItemSchema.parse(item));
+  const stray = valid.find((item) => item.storeId !== storeId || item.source !== 'crawl');
+  if (stray) throw new Error(`Product ${stray.id} is not a crawled product of ${storeId}`);
+
+  return transaction(db, () => {
+    const removed = db.prepare("DELETE FROM products WHERE store_id = ? AND source = 'crawl'").run(storeId).changes;
+    const insert = db.prepare(UPSERT);
+    for (const item of valid) insert.run(item.id, item.storeId, item.category, item.source, JSON.stringify(item));
+    return { inserted: valid.length, removed: Number(removed) };
+  });
+}
+
+export interface ProductDetail {
+  id: string;
+  sizes: string[];
+  inStock: boolean;
+  gtin: string | null;
+}
+
+/**
+ * Records what a product page said about sizes, stock and product code.
+ * Only crawled products that still exist are updated. Returns how many were.
+ */
+export function applyProductDetails(db: Db, details: ProductDetail[], now: Date = new Date()): number {
+  return transaction(db, () => {
+    const update = db.prepare("UPDATE products SET data = ? WHERE id = ? AND source = 'crawl'");
+    let updated = 0;
+    for (const detail of details) {
+      const current = getProducts(db, [detail.id])[0];
+      if (!current || current.source !== 'crawl') continue;
+      const next = ProductItemSchema.parse({
+        ...current,
+        sizes: detail.sizes,
+        inStock: detail.inStock,
+        gtin: detail.gtin ?? current.gtin,
+        detailFetchedAt: now.toISOString(),
+      });
+      updated += Number(update.run(JSON.stringify(next), detail.id).changes);
+    }
+    return updated;
+  });
+}
+
+/** Which stores have crawled products, how many, and when they were last read. */
+export function crawledStores(db: Db): { storeId: StoreId; count: number; lastFetchedAt: string }[] {
+  const byStore = new Map<StoreId, { count: number; lastFetchedAt: string }>();
+  const rows = db.prepare("SELECT id, data FROM products WHERE source = 'crawl' ORDER BY store_id").all();
+  for (const product of readProducts(rows)) {
+    const entry = byStore.get(product.storeId) ?? { count: 0, lastFetchedAt: product.fetchedAt };
+    entry.count += 1;
+    if (product.fetchedAt > entry.lastFetchedAt) entry.lastFetchedAt = product.fetchedAt;
+    byStore.set(product.storeId, entry);
+  }
+  return StoreIdSchema.options.flatMap((storeId) => {
+    const entry = byStore.get(storeId);
+    return entry ? [{ storeId, ...entry }] : [];
+  });
 }
