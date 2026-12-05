@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeProduct } from '@stilindex/core/testing';
-import { deleteCrawled, deleteProfile, listProfiles, upsertProducts } from '@stilindex/db';
+import { beat, deleteCrawled, deleteProfile, listProfiles, upsertProducts } from '@stilindex/db';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { getContext } from './context';
 
@@ -44,4 +44,11 @@ it('reuses the parsed catalog until the database changes', () => {
   deleteCrawled(first.db);
   expect(getContext().mode).toBe('sample');
   expect(getContext().catalog.length).toBe(first.catalog.length);
+});
+
+it('keeps the parsed catalog across worker heartbeats', () => {
+  const first = getContext();
+  beat(first.db, []);
+  beat(first.db, []);
+  expect(getContext().catalog).toBe(first.catalog);
 });

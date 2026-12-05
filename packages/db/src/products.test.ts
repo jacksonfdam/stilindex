@@ -5,6 +5,7 @@ import {
   activeCatalog,
   applyProductDetails,
   catalogMode,
+  catalogVersion,
   crawledStores,
   deleteCrawled,
   getProducts,
@@ -127,4 +128,17 @@ describe('crawl results', () => {
       { storeId: 'hm', count: 2, lastFetchedAt: '2026-12-05T00:00:00.000Z' },
     ]);
   });
+});
+
+it('moves the catalog version on product writes only', () => {
+  const db = openDb(':memory:');
+  const start = catalogVersion(db);
+  upsertProducts(db, [makeProduct({ id: 'zalando:v1' })]);
+  const afterInsert = catalogVersion(db);
+  expect(afterInsert).toBeGreaterThan(start);
+  db.exec("INSERT INTO worker_state (id, heartbeat_at, data) VALUES (1, '2026-12-05T10:00:00.000Z', '[]')");
+  expect(catalogVersion(db)).toBe(afterInsert);
+  deleteCrawled(db);
+  upsertProducts(db, [makeProduct({ id: 'zalando:v1', priceSEK: 1 })]);
+  expect(catalogVersion(db)).toBeGreaterThan(afterInsert);
 });

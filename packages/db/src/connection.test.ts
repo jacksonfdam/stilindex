@@ -15,7 +15,7 @@ it('applies each migration once when two connections open the same new file', ()
   const file = newFile();
   const a = openDb(file);
   const b = openDb(file);
-  expect(b.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
+  expect(b.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
   for (const table of TABLES) {
     expect(a.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)).toEqual({ n: 1 });
   }
@@ -42,7 +42,7 @@ it('upgrades a version-1 database without losing rows', () => {
 
   const db = openDb(file);
   expect(getProducts(db, ['zalando:kept'])).toEqual([kept]);
-  expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
+  expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
   db.close();
 });
 

@@ -2,6 +2,7 @@ import { filterCandidates, type OwnedItem, type ProductItem, type StyleProfile }
 import {
   activeCatalog,
   catalogMode,
+  catalogVersion,
   getActiveProfile,
   listOwned,
   listProfiles,
@@ -43,15 +44,13 @@ function database(): Db {
 }
 
 /**
- * The current catalog, parsed once and reused until the database changes.
+ * The current catalog, parsed once and reused until a product changes.
  * Reading it means parsing and validating every product, which is too much
- * to repeat for each component of a page. `data_version` moves when another
- * process (the crawl worker) writes; `total_changes` moves when this one does.
+ * to repeat for each component of a page. The version is moved by database
+ * triggers on product writes only, from this process or the crawl worker.
  */
 function catalogState(db: Db): CatalogMemo {
-  const { data_version: version } = db.prepare('PRAGMA data_version').get() as { data_version: number };
-  const { n: changes } = db.prepare('SELECT total_changes() AS n').get() as { n: number };
-  const key = `${version}:${changes}`;
+  const key = String(catalogVersion(db));
 
   if (holder.__stilindexCatalog?.key !== key) {
     holder.__stilindexCatalog = { key, mode: catalogMode(db), catalog: activeCatalog(db) };

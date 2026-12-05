@@ -107,18 +107,23 @@ export function applyProductDetails(db: Db, details: ProductDetail[], now: Date 
   });
 }
 
-/** Which stores have crawled products, how many, and when they were last read. */
+/** Moves whenever any product is added, changed or removed. */
+export function catalogVersion(db: Db): number {
+  const row = db.prepare('SELECT version FROM catalog_version WHERE id = 1').get() as { version: number } | undefined;
+  return row?.version ?? 0;
+}
+
+/** Which stores have crawled products, how many, and when they were last read. Counted in SQL, not by parsing rows. */
 export function crawledStores(db: Db): { storeId: StoreId; count: number; lastFetchedAt: string }[] {
-  const byStore = new Map<StoreId, { count: number; lastFetchedAt: string }>();
-  const rows = db.prepare("SELECT id, data FROM products WHERE source = 'crawl' ORDER BY store_id").all();
-  for (const product of readProducts(rows)) {
-    const entry = byStore.get(product.storeId) ?? { count: 0, lastFetchedAt: product.fetchedAt };
-    entry.count += 1;
-    if (product.fetchedAt > entry.lastFetchedAt) entry.lastFetchedAt = product.fetchedAt;
-    byStore.set(product.storeId, entry);
-  }
+  const rows = db
+    .prepare(
+      `SELECT store_id AS storeId, count(*) AS count, max(json_extract(data, '$.fetchedAt')) AS lastFetchedAt
+       FROM products WHERE source = 'crawl' GROUP BY store_id`,
+    )
+    .all() as { storeId: string; count: number; lastFetchedAt: string | null }[];
+  const byStore = new Map(rows.map((row) => [row.storeId, row]));
   return StoreIdSchema.options.flatMap((storeId) => {
-    const entry = byStore.get(storeId);
-    return entry ? [{ storeId, ...entry }] : [];
+    const row = byStore.get(storeId);
+    return row && row.lastFetchedAt ? [{ storeId, count: row.count, lastFetchedAt: row.lastFetchedAt }] : [];
   });
 }

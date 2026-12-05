@@ -51,6 +51,16 @@ const MIGRATIONS: string[] = [
     data TEXT NOT NULL
   );
   `,
+  `
+  -- A counter that moves whenever a product changes, so readers can reuse a parsed
+  -- catalog until it really changed (heartbeats and job updates leave it alone).
+  CREATE TABLE catalog_version (id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL);
+  INSERT INTO catalog_version (id, version) VALUES (1, 0);
+  CREATE TRIGGER products_inserted AFTER INSERT ON products BEGIN UPDATE catalog_version SET version = version + 1; END;
+  CREATE TRIGGER products_updated AFTER UPDATE ON products BEGIN UPDATE catalog_version SET version = version + 1; END;
+  CREATE TRIGGER products_deleted AFTER DELETE ON products BEGIN UPDATE catalog_version SET version = version + 1; END;
+  CREATE INDEX crawl_jobs_by_store ON crawl_jobs (store_id, kind, created_at);
+  `,
 ];
 
 /**
