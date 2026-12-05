@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import { Suspense } from 'react';
+import { ProfileSidebar } from '@/components/profile/ProfileSlots';
 import { Header } from '@/components/shell/Header';
 import './globals.css';
 
@@ -25,9 +27,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Skip to content
         </a>
         <Header />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
-          {children}
-        </main>
+        <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6">
+          <Suspense fallback={<div className="hidden w-80 shrink-0 lg:block" />}>
+            <ProfileSidebar />
+          </Suspense>
+          <main className="min-w-0 flex-1">{children}</main>
+        </div>
       </body>
     </html>
   );

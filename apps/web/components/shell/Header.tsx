@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { ProfileSheetSlot } from '@/components/profile/ProfileSlots';
 import { CatalogBadge } from './CatalogBadge';
 
 const NAV = [
@@ -28,6 +29,9 @@ export function Header() {
         <div className="ml-auto flex items-center gap-3">
           <Suspense fallback={<p className="price px-2 py-1 text-xs text-muted-foreground">Catalog: …</p>}>
             <CatalogBadge />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ProfileSheetSlot />
           </Suspense>
         </div>
       </div>
