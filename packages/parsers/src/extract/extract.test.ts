@@ -129,3 +129,19 @@ describe('discovering category pages on a single-department store', () => {
     expect(discoverListingUrls(mixed, 'https://www.ginatricot.com/se', 'ginatricot', 'women', 'bottom')).toEqual([]);
   });
 });
+
+describe('product details with size variants', () => {
+  it('lists only the sizes a page says are in stock', () => {
+    const variant = (size: string, availability?: string) => ({ '@type': 'Product', size, ...(availability ? { offers: { availability } } : {}) });
+    const html = ld({ '@type': 'ProductGroup', hasVariant: [], '@id': 'g' }) + ld({
+      '@type': 'Product', name: 'Jeans', offers: { price: '599', priceCurrency: 'SEK', availability: 'https://schema.org/InStock' },
+      hasVariant: [variant('30/32', 'https://schema.org/InStock'), variant('32/32', 'https://schema.org/OutOfStock'), variant('34/32', 'https://schema.org/InStock')],
+    });
+    expect(detailFromJsonLd(html)).toMatchObject({ sizes: ['30/32', '34/32'], inStock: true });
+  });
+
+  it('claims no sizes when the variants do not say whether they are in stock', () => {
+    const html = ld({ '@type': 'Product', name: 'Jeans', offers: { price: '599', priceCurrency: 'SEK' }, hasVariant: [{ '@type': 'Product', size: 'M' }] });
+    expect(detailFromJsonLd(html).sizes).toBeNull();
+  });
+});

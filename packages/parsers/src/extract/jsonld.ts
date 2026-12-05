@@ -97,8 +97,14 @@ export function detailFromJsonLd(html: string): ProductDetailFields {
       ? false
       : null;
 
+  // A size counts only when its own offer says it is in stock; a bare list of sizes says nothing about stock.
   const sizes = asArray(product.hasVariant)
     .filter(isNode)
+    .filter((variant) =>
+      asArray(variant.offers)
+        .filter(isNode)
+        .some((offer) => /InStock|LimitedAvailability/i.test(text(offer.availability) ?? '')),
+    )
     .map((variant) => text(variant.size))
     .filter((size): size is string => size !== null);
 
