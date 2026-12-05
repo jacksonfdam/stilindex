@@ -8,6 +8,8 @@ interface ProductImageProps {
   alt: string;
   /** True only for the one or two images that are the first thing on the page. */
   priority?: boolean;
+  /** Pass `eager` for images visible without scrolling; everything else loads when it nears the viewport. */
+  loading?: 'eager' | 'lazy';
   className?: string;
 }
 
@@ -17,7 +19,7 @@ interface ProductImageProps {
  * real ones load straight from the store's own image host and are never
  * copied or proxied.
  */
-export function ProductImage({ imageUrl, alt, priority = false, className = '' }: ProductImageProps) {
+export function ProductImage({ imageUrl, alt, priority = false, loading = 'lazy', className = '' }: ProductImageProps) {
   const sample = SAMPLE_URL.exec(imageUrl);
   return (
     <div className={`flex aspect-[4/5] items-center justify-center overflow-hidden rounded-md bg-tile ${className}`}>
@@ -30,7 +32,7 @@ export function ProductImage({ imageUrl, alt, priority = false, className = '' }
           alt={alt}
           width={400}
           height={500}
-          loading={priority ? undefined : 'lazy'}
+          loading={priority || loading === 'eager' ? undefined : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
