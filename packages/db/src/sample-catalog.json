@@ -1,0 +1,2765 @@
+[
+  {
+    "id": "zalando:sample-1",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Boxy Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 249,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "minimalist"
+    ],
+    "gtin": "sample-code-1",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-2",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Boxy Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 299,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "minimalist"
+    ],
+    "gtin": "sample-code-1",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-3",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Boxy Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 219,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "minimalist"
+    ],
+    "gtin": "sample-code-1",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-4",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Oversized Heavy Tee",
+    "brand": "Gråzon Atelier",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#3a3a40",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-5",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Oversized Heavy Tee",
+    "brand": "Gråzon Atelier",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 399,
+    "originalPriceSEK": 519,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#3a3a40",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-6",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Oversized Utility Shirt",
+    "brand": "Kolmörk",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-3",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-7",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Oversized Utility Shirt",
+    "brand": "Kolmörk",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-3",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-8",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Oversized Hoodie",
+    "brand": "Fjällnatt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:hoodie:#55555c",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-9",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Oversized Hoodie",
+    "brand": "Fjällnatt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:hoodie:#55555c",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-10",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Oversized Hoodie",
+    "brand": "Fjällnatt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 669,
+    "originalPriceSEK": 869,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:hoodie:#55555c",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-11",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Boxy Mohair Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 799,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#1c1c1f",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "grunge",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-12",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Boxy Mohair Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 849,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "grunge",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-13",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Mesh Long Sleeve",
+    "brand": "Tunnelverk",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 399,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist rave",
+      "techwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-14",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Mesh Long Sleeve",
+    "brand": "Tunnelverk",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 449,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist rave",
+      "techwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-15",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Band Tee Tour 1984",
+    "brand": "Asfalt Studio",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 299,
+    "originalPriceSEK": 389,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-16",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Band Tee Tour 1984",
+    "brand": "Asfalt Studio",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-17",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Logo Hoodie",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:hoodie:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-18",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Logo Hoodie",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:hoodie:#1c1c1f",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-19",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Slim Oxford Shirt",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 499,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#ececec",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-20",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Slim Oxford Shirt",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 549,
+    "originalPriceSEK": 709,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#ececec",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-21",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Regular Tee",
+    "brand": "Asfalt Studio",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 199,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#4a6fa5",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-22",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Regular Tee",
+    "brand": "Asfalt Studio",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 249,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#4a6fa5",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-23",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Regular Tee",
+    "brand": "Asfalt Studio",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 169,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#4a6fa5",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-24",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Cropped Rib Knit",
+    "brand": "Kolmörk",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 449,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#cbb994",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "cropped"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-25",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Cropped Rib Knit",
+    "brand": "Kolmörk",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 499,
+    "originalPriceSEK": 649,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#cbb994",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "cropped"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-26",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Boxy Anime Graphic Tee",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 329,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#3a3a40",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "anime-inspired",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-27",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Boxy Anime Graphic Tee",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 379,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#3a3a40",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "anime-inspired",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-28",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Wide Jeans",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 899,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "grunge"
+    ],
+    "gtin": "sample-code-13",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-29",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Wide Jeans",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 949,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "grunge"
+    ],
+    "gtin": "sample-code-13",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-30",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Wide Jeans",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 869,
+    "originalPriceSEK": 1129,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "grunge"
+    ],
+    "gtin": "sample-code-13",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-31",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Baggy Cargo Trousers",
+    "brand": "Kolmörk",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 999,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "baggy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-14",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-32",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Baggy Cargo Trousers",
+    "brand": "Kolmörk",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 1049,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "baggy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-14",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-33",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Loose Pleated Trousers",
+    "brand": "Gråzon Atelier",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 799,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#3a3a40",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-34",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Loose Pleated Trousers",
+    "brand": "Gråzon Atelier",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 849,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#3a3a40",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-35",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Loose Pleated Trousers",
+    "brand": "Gråzon Atelier",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 769,
+    "originalPriceSEK": 999,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#3a3a40",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-36",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Baggy Jeans",
+    "brand": "Fjällnatt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#55555c",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "baggy"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-37",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Baggy Jeans",
+    "brand": "Fjällnatt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 799,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#55555c",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "baggy"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-38",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Wide Parachute Trousers",
+    "brand": "Tunnelverk",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist rave",
+      "techwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-39",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Wide Parachute Trousers",
+    "brand": "Tunnelverk",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#1c1c1f",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist rave",
+      "techwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-40",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Skinny Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 599,
+    "originalPriceSEK": 779,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "skinny"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-41",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Skinny Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "skinny"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-42",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Slim Fit Jeans",
+    "brand": "Midvinter Works",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-43",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Slim Fit Jeans",
+    "brand": "Midvinter Works",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-44",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Straight Chinos",
+    "brand": "Skymning Lab",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 549,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#cbb994",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-45",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Straight Chinos",
+    "brand": "Skymning Lab",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 599,
+    "originalPriceSEK": 779,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#cbb994",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-46",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Loose Carpenter Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "workwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-47",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Loose Carpenter Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "workwear",
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-48",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Chunky Leather Boots",
+    "brand": "Kolmörk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1499,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk",
+      "post-punk"
+    ],
+    "gtin": "sample-code-22",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-49",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Chunky Leather Boots",
+    "brand": "Kolmörk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1549,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk",
+      "post-punk"
+    ],
+    "gtin": "sample-code-22",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-50",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Chunky Leather Boots",
+    "brand": "Kolmörk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1469,
+    "originalPriceSEK": 1909,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk",
+      "post-punk"
+    ],
+    "gtin": "sample-code-22",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-51",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Platform Combat Boots",
+    "brand": "Fjällnatt",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1299,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "punk",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-52",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Platform Combat Boots",
+    "brand": "Fjällnatt",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "punk",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-53",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Tech Runner Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1199,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#3a3a40",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "techwear",
+      "minimalist rave"
+    ],
+    "gtin": "sample-code-24",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-54",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Tech Runner Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1249,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#3a3a40",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "techwear",
+      "minimalist rave"
+    ],
+    "gtin": "sample-code-24",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-55",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Chunky Skate Sneakers",
+    "brand": "Gråzon Atelier",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 899,
+    "originalPriceSEK": 1169,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#55555c",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-56",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Chunky Skate Sneakers",
+    "brand": "Gråzon Atelier",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 949,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#55555c",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-57",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Chunky Skate Sneakers",
+    "brand": "Gråzon Atelier",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 869,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#55555c",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-58",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Square Toe Chelsea Boots",
+    "brand": "Skymning Lab",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1399,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-59",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Square Toe Chelsea Boots",
+    "brand": "Skymning Lab",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1449,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-60",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Canvas Low Sneakers",
+    "brand": "Asfalt Studio",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 599,
+    "originalPriceSEK": 779,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-61",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Canvas Low Sneakers",
+    "brand": "Asfalt Studio",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-62",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Canvas Low Sneakers",
+    "brand": "Asfalt Studio",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 569,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-63",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Retro Runner Sneakers",
+    "brand": "Midvinter Works",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 799,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#4a6fa5",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-64",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Retro Runner Sneakers",
+    "brand": "Midvinter Works",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 849,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#4a6fa5",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-65",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Oversized Bomber Jacket",
+    "brand": "Nordvakt",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1499,
+    "originalPriceSEK": 1949,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "techwear"
+    ],
+    "gtin": "sample-code-29",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-66",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Oversized Bomber Jacket",
+    "brand": "Nordvakt",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1549,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "dark streetwear",
+      "techwear"
+    ],
+    "gtin": "sample-code-29",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-67",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Oversized Wool Coat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1999,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#3a3a40",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-68",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Oversized Wool Coat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 2049,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#3a3a40",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-69",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Boxy Leather Jacket",
+    "brand": "Kolmörk",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 2499,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-70",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Boxy Leather Jacket",
+    "brand": "Kolmörk",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 2549,
+    "originalPriceSEK": 3309,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "rock",
+      "punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-71",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Shell Jacket",
+    "brand": "Tunnelverk",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1299,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#55555c",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-72",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Shell Jacket",
+    "brand": "Tunnelverk",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#55555c",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "dark grey"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-73",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Denim Jacket",
+    "brand": "Asfalt Studio",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 899,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#4a6fa5",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-74",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Denim Jacket",
+    "brand": "Asfalt Studio",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 949,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#4a6fa5",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-75",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Trench Coat",
+    "brand": "Midvinter Works",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1599,
+    "originalPriceSEK": 2079,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#cbb994",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-76",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Trench Coat",
+    "brand": "Midvinter Works",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#cbb994",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-77",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Boxy Coach Jacket",
+    "brand": "Fjällnatt",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 999,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-78",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Boxy Coach Jacket",
+    "brand": "Fjällnatt",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1049,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-79",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Nylon Crossbody Bag",
+    "brand": "Tunnelverk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-36",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-80",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Nylon Crossbody Bag",
+    "brand": "Tunnelverk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 399,
+    "originalPriceSEK": 519,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-36",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-81",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Nylon Crossbody Bag",
+    "brand": "Tunnelverk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 319,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "techwear",
+      "utility"
+    ],
+    "gtin": "sample-code-36",
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-82",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Rib Beanie",
+    "brand": "Fjällnatt",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 149,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:beanie:#3a3a40",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-83",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Rib Beanie",
+    "brand": "Fjällnatt",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 199,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:beanie:#3a3a40",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-84",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Rib Beanie",
+    "brand": "Fjällnatt",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 119,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:beanie:#3a3a40",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "skate",
+      "dark streetwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-85",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Studded Belt",
+    "brand": "Kolmörk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 299,
+    "originalPriceSEK": 389,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "punk",
+      "rock"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-86",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Studded Belt",
+    "brand": "Kolmörk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "punk",
+      "rock"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-87",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Leather Tote Bag",
+    "brand": "Gråzon Atelier",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 499,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-88",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Leather Tote Bag",
+    "brand": "Gråzon Atelier",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 549,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-89",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Big Logo Beanie",
+    "brand": "Midvinter Works",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 129,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:beanie:#a23b3b",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [],
+    "colorTags": [
+      "red"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-90",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Big Logo Beanie",
+    "brand": "Midvinter Works",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 179,
+    "originalPriceSEK": 229,
+    "discountPercent": 22,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:beanie:#a23b3b",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "red"
+    ],
+    "styleTags": [
+      "skate"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-91",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Canvas Belt",
+    "brand": "Skymning Lab",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 99,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#6b6b3a",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-92",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Canvas Belt",
+    "brand": "Skymning Lab",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 149,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#6b6b3a",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  }
+]

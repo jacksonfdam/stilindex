@@ -11,8 +11,9 @@
   "scripts": {
     "dev": "pnpm --filter @stilindex/web dev",
     "test": "vitest run",
-    "typecheck": "pnpm -r typecheck",
-    "lint": "eslint ."
+    "typecheck": "tsc --noEmit && pnpm -r typecheck",
+    "lint": "eslint .",
+    "samples": "tsx scripts/build-sample-catalog.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
