@@ -11,3 +11,4 @@ export * from './extract/discover';
 export * from './extract/pagination';
 export * from './normalize';
 export * from './retailers/index';
+export * from './crawl';
