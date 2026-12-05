@@ -1,33 +1,16 @@
 import { OwnedItemSchema, type OwnedItem } from '@stilindex/core';
 import type { Db } from './connection';
+import { readRows } from './report';
 
-interface DataRow {
-  data: string;
-}
-
-function readOwned(row: unknown): OwnedItem | null {
-  if (!row) return null;
-  try {
-    const parsed = OwnedItemSchema.safeParse(JSON.parse((row as DataRow).data));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
+const readOwned = (rows: unknown[]): OwnedItem[] => readRows('owned_items', rows, OwnedItemSchema);
 
 /** The clothes the user marked as owned, oldest first. */
 export function listOwned(db: Db): OwnedItem[] {
-  return db
-    .prepare('SELECT data FROM owned_items ORDER BY rowid')
-    .all()
-    .flatMap((row) => {
-      const item = readOwned(row);
-      return item ? [item] : [];
-    });
+  return readOwned(db.prepare('SELECT id, data FROM owned_items ORDER BY rowid').all());
 }
 
 export function getOwned(db: Db, id: string): OwnedItem | null {
-  return readOwned(db.prepare('SELECT data FROM owned_items WHERE id = ?').get(id));
+  return readOwned(db.prepare('SELECT id, data FROM owned_items WHERE id = ?').all(id))[0] ?? null;
 }
 
 export function addOwned(db: Db, item: OwnedItem): void {

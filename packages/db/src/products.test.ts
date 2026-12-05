@@ -2,6 +2,7 @@ import { makeProduct } from '@stilindex/core/testing';
 import { expect, it } from 'vitest';
 import { openDb } from './connection';
 import { activeCatalog, catalogMode, deleteCrawled, getProducts, upsertProducts } from './products';
+import { onDroppedRow } from './report';
 
 it('upserts by id and reads back identical products', () => {
   const db = openDb(':memory:');
@@ -53,4 +54,18 @@ it('skips a stored row that no longer validates instead of failing the read', ()
     '{"id":"zalando:corrupt"}',
   );
   expect(activeCatalog(db).map((p) => p.id)).toEqual(['zalando:ok']);
+});
+
+it('reports a stored row it has to skip', () => {
+  const db = openDb(':memory:');
+  const seen: unknown[] = [];
+  const stop = onDroppedRow((info) => seen.push(info));
+  db.prepare('INSERT INTO products (id, store_id, category, source, data) VALUES (?, ?, ?, ?, ?)').run(
+    'zalando:corrupt', 'zalando', 'top', 'sample', '{"id":"zalando:corrupt"}',
+  );
+  expect(activeCatalog(db)).toEqual([]);
+  expect(seen).toEqual([{ table: 'products', id: 'zalando:corrupt', reason: expect.any(String) }]);
+  stop();
+  activeCatalog(db);
+  expect(seen).toHaveLength(1);
 });

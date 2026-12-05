@@ -5,3 +5,4 @@ export * from './profiles';
 export * from './owned';
 export * from './sample-brands';
 export * from './seed';
+export * from './report';

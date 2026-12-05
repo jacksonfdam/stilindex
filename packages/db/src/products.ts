@@ -1,23 +1,10 @@
 import { ProductItemSchema, type ProductItem } from '@stilindex/core';
 import { transaction, type Db } from './connection';
+import { readRows } from './report';
 
 export type CatalogMode = 'sample' | 'live';
 
-interface DataRow {
-  data: string;
-}
-
-/** Parses stored rows, dropping any that no longer match the schema so one bad row cannot break a page. */
-function readProducts(rows: unknown[]): ProductItem[] {
-  return (rows as DataRow[]).flatMap((row) => {
-    try {
-      const parsed = ProductItemSchema.safeParse(JSON.parse(row.data));
-      return parsed.success ? [parsed.data] : [];
-    } catch {
-      return [];
-    }
-  });
-}
+const readProducts = (rows: unknown[]): ProductItem[] => readRows('products', rows, ProductItemSchema);
 
 /** Inserts or replaces products by id. The whole batch is rejected if any product is invalid. */
 export function upsertProducts(db: Db, items: ProductItem[]): void {
@@ -36,7 +23,7 @@ export function upsertProducts(db: Db, items: ProductItem[]): void {
 export function getProducts(db: Db, ids: string[]): ProductItem[] {
   if (ids.length === 0) return [];
   const placeholders = ids.map(() => '?').join(', ');
-  const found = readProducts(db.prepare(`SELECT data FROM products WHERE id IN (${placeholders})`).all(...ids));
+  const found = readProducts(db.prepare(`SELECT id, data FROM products WHERE id IN (${placeholders})`).all(...ids));
   const byId = new Map(found.map((item) => [item.id, item]));
   return ids.flatMap((id) => {
     const item = byId.get(id);
@@ -53,7 +40,7 @@ export function catalogMode(db: Db): CatalogMode {
 /** The products the app works with right now. Sample and crawled rows never appear together. */
 export function activeCatalog(db: Db): ProductItem[] {
   const source = catalogMode(db) === 'live' ? 'crawl' : 'sample';
-  return readProducts(db.prepare('SELECT data FROM products WHERE source = ? ORDER BY id').all(source));
+  return readProducts(db.prepare('SELECT id, data FROM products WHERE source = ? ORDER BY id').all(source));
 }
 
 /** Removes every crawled product, which returns the app to sample mode. */

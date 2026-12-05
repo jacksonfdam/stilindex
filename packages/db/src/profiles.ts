@@ -6,6 +6,7 @@ import {
   type StyleProfileInput,
 } from '@stilindex/core';
 import { transaction, type Db } from './connection';
+import { readRows } from './report';
 
 /** Thrown when asked to delete the only profile: the app always needs one to work with. */
 export class LastProfileError extends Error {
@@ -15,33 +16,15 @@ export class LastProfileError extends Error {
   }
 }
 
-interface DataRow {
-  data: string;
-}
-
-function readProfile(row: unknown): StyleProfile | null {
-  if (!row) return null;
-  try {
-    const parsed = StyleProfileSchema.safeParse(JSON.parse((row as DataRow).data));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
+const readProfiles = (rows: unknown[]): StyleProfile[] => readRows('profiles', rows, StyleProfileSchema);
 
 /** All profiles, oldest first. */
 export function listProfiles(db: Db): StyleProfile[] {
-  return db
-    .prepare('SELECT data FROM profiles ORDER BY rowid')
-    .all()
-    .flatMap((row) => {
-      const profile = readProfile(row);
-      return profile ? [profile] : [];
-    });
+  return readProfiles(db.prepare('SELECT id, data FROM profiles ORDER BY rowid').all());
 }
 
 export function getActiveProfile(db: Db): StyleProfile | null {
-  return readProfile(db.prepare('SELECT data FROM profiles WHERE is_active = 1 LIMIT 1').get());
+  return readProfiles(db.prepare('SELECT id, data FROM profiles WHERE is_active = 1 LIMIT 1').all())[0] ?? null;
 }
 
 /** Stores a new profile. The first profile ever created becomes the active one. */
