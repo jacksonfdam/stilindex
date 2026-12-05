@@ -83,3 +83,12 @@ describe('product ids', () => {
     expect(PIECE_ID.test('amazon:1')).toBe(false);
   });
 });
+
+describe('product links', () => {
+  it('accepts only https', () => {
+    for (const url of ['http://www.zalando.se/x', 'javascript:alert(1)', 'data:text/html,x', 'ftp://www.zalando.se/x']) {
+      expect(ProductItemSchema.safeParse({ ...product, productUrl: url }).success).toBe(false);
+    }
+    expect(ProductItemSchema.safeParse({ ...product, productUrl: 'https://www.zalando.se/x' }).success).toBe(true);
+  });
+});

@@ -47,7 +47,8 @@ const productFields = z.object({
   /** Empty until the product page has been read. */
   sizes: z.array(z.string()),
   imageUrl: z.string().min(1),
-  productUrl: z.url(),
+  /** Always https: a crawled link is something the user clicks. */
+  productUrl: z.url({ protocol: /^https$/ }),
   fitTags: z.array(z.string()),
   colorTags: z.array(z.string()),
   styleTags: z.array(z.string()),
