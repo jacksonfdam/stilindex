@@ -40,8 +40,23 @@ const storage = (kind: 'sessionStorage' | 'localStorage'): Storage | null => {
   }
 };
 
+// When the browser blocks session storage, the key is held here instead: it lasts until the tab reloads.
+let memoryKey: string | null = null;
+
+/** Keeps the key for this tab: in session storage when it accepts it, else in memory. */
+function keepForTab(key: string): 'stored' | 'memory' {
+  const session = storage('sessionStorage');
+  saveSessionKey(session, key);
+  if (readSessionKey(session) === key) {
+    memoryKey = null;
+    return 'stored';
+  }
+  memoryKey = key;
+  return 'memory';
+}
+
 function computeSnapshot(): Snapshot {
-  const key = readSessionKey(storage('sessionStorage'));
+  const key = readSessionKey(storage('sessionStorage')) ?? memoryKey;
   const vault = readVault(storage('localStorage'));
   if (key) return { state: vault && vault !== 'corrupt' ? 'unlocked' : 'session', key };
   if (vault === 'corrupt') return { state: 'corrupt', key: null };
@@ -74,20 +89,34 @@ const getServerSnapshot = (): Snapshot => EMPTY;
 /** The key the fal client sends with each request. Read at call time, never stored elsewhere. */
 export const currentFalKey = (): string | null => getSnapshot().key;
 
-export async function saveFalKey(key: string, remember: { passphrase: string } | null): Promise<void> {
+/** Where a saved key ended up: for this tab (in storage, or only in memory) and on this device. */
+export interface SaveOutcome {
+  tab: 'stored' | 'memory';
+  device: 'saved' | 'not-saved' | 'none';
+}
+
+export async function saveFalKey(key: string, remember: { passphrase: string } | null): Promise<SaveOutcome> {
   const trimmed = key.trim();
   if (!FAL_KEY_PATTERN.test(trimmed)) throw new Error('That does not look like a fal.ai key.');
-  if (remember) saveVault(storage('localStorage'), await encryptKey(trimmed, remember.passphrase));
-  else forgetKey(null, storage('localStorage'));
-  saveSessionKey(storage('sessionStorage'), trimmed);
+  const local = storage('localStorage');
+  let device: SaveOutcome['device'] = 'none';
+  if (remember) {
+    saveVault(local, await encryptKey(trimmed, remember.passphrase));
+    const stored = readVault(local);
+    device = stored && stored !== 'corrupt' ? 'saved' : 'not-saved';
+  } else {
+    forgetKey(null, local);
+  }
+  const tab = keepForTab(trimmed);
   emit();
+  return { tab, device };
 }
 
 export async function unlockFalKey(passphrase: string): Promise<'ok' | 'wrong-passphrase' | 'corrupt'> {
   const vault = readVault(storage('localStorage'));
   if (vault === null || vault === 'corrupt') return 'corrupt';
   try {
-    saveSessionKey(storage('sessionStorage'), await decryptKey(vault, passphrase));
+    keepForTab(await decryptKey(vault, passphrase));
     emit();
     return 'ok';
   } catch (error) {
@@ -96,6 +125,7 @@ export async function unlockFalKey(passphrase: string): Promise<'ok' | 'wrong-pa
 }
 
 export function forgetFalKey(): void {
+  memoryKey = null;
   forgetKey(storage('sessionStorage'), storage('localStorage'));
   emit();
 }

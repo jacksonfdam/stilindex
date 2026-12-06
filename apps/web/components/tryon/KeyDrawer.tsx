@@ -61,11 +61,18 @@ function KeyForm() {
     }
     setBusy(true);
     try {
-      await saveFalKey(key, remember ? { passphrase } : null);
+      const outcome = await saveFalKey(key, remember ? { passphrase } : null);
       setKey('');
       setPassphrase('');
       setConfirm('');
-      setStatus(remember ? 'Key saved on this device, encrypted with your passphrase.' : 'Key set for this tab.');
+      const forTab = outcome.tab === 'memory' ? 'Key set for this tab until it reloads: this browser blocks storage.' : 'Key set for this tab.';
+      setStatus(
+        outcome.device === 'saved'
+          ? 'Key saved on this device, encrypted with your passphrase.'
+          : outcome.device === 'not-saved'
+            ? `This browser did not let the key be saved on this device. ${forTab}`
+            : forTab,
+      );
     } catch (error) {
       setErrors({ key: error instanceof Error ? error.message : 'The key could not be saved.' });
     } finally {
