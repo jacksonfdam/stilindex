@@ -94,6 +94,30 @@ describe('dressFullLook', () => {
     });
   });
 
+  it.each([
+    [
+      'the URL in a validation error',
+      { detail: [{ loc: ['body', 'image_urls'], msg: 'Failed to download the file. Please check if the URL is accessible.', type: 'file_download_error', input: 'https://static.kappahl.com/a.jpg' }] },
+      'Regular jeans',
+    ],
+    [
+      'the position in a validation error',
+      { detail: [{ loc: ['body', 'image_urls', 1], msg: 'Failed to download the file.', type: 'file_download_error' }] },
+      'Linne',
+    ],
+    [
+      'the uploaded picture of an owned piece',
+      { detail: 'Could not load image https://v3.fal.media/files/upload-2.jpg' },
+      'My boots',
+    ],
+  ])('names the piece from %s', async (_label, body, title) => {
+    const error = new ApiError({ message: 'Unprocessable', status: 422, body, requestId: 'r' });
+    const { client } = fakeFal(() => error);
+    const failure = await createFalProvider(client).dressFullLook({ person, pieces, endpoint: LOOK }).catch((caught: unknown) => caught);
+    expect(failure).toMatchObject({ code: 'unreachable-image', pieceTitle: title });
+    expect((failure as Error).message).toContain(title);
+  });
+
   it('reports a cancelled run, and an answer without an image', async () => {
     const controller = new AbortController();
     controller.abort();

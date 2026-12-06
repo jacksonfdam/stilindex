@@ -1,7 +1,7 @@
 import { ApiError } from '@fal-ai/client';
 import { DEFAULT_LOOK_ENDPOINT, MODEL_ENDPOINT, lookEndpoint } from './endpoints';
 import { buildLookPrompt, orderPieces } from './prompt';
-import { TryOnError, type ImageRef, type LookPieceInput, type TryOnProvider, type TryOnStep } from './provider';
+import { TryOnError, type ImageRef, type TryOnProvider, type TryOnStep } from './provider';
 
 /** The part of `@fal-ai/client` the studio uses, so tests can stand in for it. */
 export interface FalLike {
@@ -29,7 +29,25 @@ function errorText(error: unknown): string {
 /** Removes anything that looks like a key from text shown to the user. */
 const redact = (text: string): string => text.replace(/Key\s+\S+/gi, 'Key [hidden]').slice(0, 300);
 
-function toTryOnError(step: TryOnStep, error: unknown, pieces: LookPieceInput[] = []): TryOnError {
+/** A piece as it was sent: the address fal.ai was given for its picture, and its title. */
+interface SentPiece {
+  url: string;
+  title: string;
+}
+
+/** The `image_urls` position named by a validation error's `loc`, such as `["body", "image_urls", 2]`. */
+function failedImageIndex(error: unknown): number | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  const detail = (error.body as { detail?: unknown } | null)?.detail;
+  if (!Array.isArray(detail)) return undefined;
+  for (const entry of detail) {
+    const loc = (entry as { loc?: unknown } | null)?.loc;
+    if (Array.isArray(loc) && loc.includes('image_urls') && typeof loc[loc.length - 1] === 'number') return loc[loc.length - 1] as number;
+  }
+  return undefined;
+}
+
+function toTryOnError(step: TryOnStep, error: unknown, sent: SentPiece[] = []): TryOnError {
   if (error instanceof TryOnError) return error;
   if (error instanceof DOMException && error.name === 'AbortError') {
     return new TryOnError(step, 'timeout', 'The request was cancelled or took too long.');
@@ -45,10 +63,13 @@ function toTryOnError(step: TryOnStep, error: unknown, pieces: LookPieceInput[] 
   if (/safety|nsfw|content polic|flagged|moderat/i.test(text)) {
     return new TryOnError(step, 'rejected', 'fal.ai refused the images under its content rules. Try another photo.');
   }
-  const unreachable = /(?:download|fetch|retriev|load)\w*\s+(?:the\s+)?(?:image|file|url)\s*(?:from\s+)?(https:\/\/\S+?)["'\s\]}]/i.exec(`${text} `);
-  if (unreachable || /(?:could not|failed to|unable to)\s+(?:download|fetch|retrieve|load)\s+(?:the\s+)?(?:input\s+)?(?:image|file|url)/i.test(text)) {
-    const url = unreachable?.[1];
-    const piece = url ? pieces.find((candidate) => candidate.image.kind === 'url' && candidate.image.url === url) : undefined;
+  if (
+    /file_download_error/i.test(text) ||
+    /(?:download|fetch|retriev|load)\w*\s+(?:the\s+)?(?:image|file|url)\s*(?:from\s+)?https:\/\//i.test(text) ||
+    /(?:could not|failed to|unable to)\s+(?:download|fetch|retrieve|load)\s+(?:the\s+)?(?:input\s+)?(?:image|file|url)/i.test(text)
+  ) {
+    // The piece is found by its address anywhere in the answer, or by its position in `image_urls` (0 is the person).
+    const piece = sent.find((candidate) => text.includes(candidate.url)) ?? sent[(failedImageIndex(error) ?? 0) - 1];
     return new TryOnError(
       step,
       'unreachable-image',
@@ -95,7 +116,7 @@ export function createFalProvider(client: FalLike): TryOnProvider {
           abortSignal: signal,
         }));
       } catch (error) {
-        throw toTryOnError('look', error, ordered);
+        throw toTryOnError('look', error, ordered.map((piece, index) => ({ url: pieceUrls[index]!, title: piece.title })));
       }
 
       const url = (data as { images?: { url?: unknown }[] } | null)?.images?.[0]?.url;
