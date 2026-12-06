@@ -193,7 +193,8 @@ describe('run.sh setup, start and stop', () => {
   });
 
   it('skips Chrome when asked, or when a Chrome path is set', async () => {
-    for (const env of [{ STILINDEX_SKIP_BROWSER: '1' }, { AGENT_BROWSER_EXECUTABLE_PATH: '/x' }]) {
+    const variants: Record<string, string>[] = [{ STILINDEX_SKIP_BROWSER: '1' }, { AGENT_BROWSER_EXECUTABLE_PATH: '/x' }];
+    for (const env of variants) {
       const box = sandbox();
       const dataDir = ready(box);
       box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir, ...env });
