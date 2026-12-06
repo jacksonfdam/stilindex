@@ -4,3 +4,5 @@ out
 tsconfig.tsbuildinfo
 next-env.d.ts
 .env*
+**/*.test.ts
+vitest.config.ts
