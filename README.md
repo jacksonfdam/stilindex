@@ -1,5 +1,7 @@
 # STILINDEX
 
+[stilindex.vercel.app](https://stilindex.vercel.app)
+
 STILINDEX is a shopping tool for Swedish fashion. You describe your style
 once: fit, aesthetic, palette, the things you refuse to wear and a budget in
 SEK. It then shows products and complete looks from seven Swedish stores, says
@@ -179,9 +181,13 @@ run.sh        the start script
 
 ## Landing page
 
-`apps/landing` is a single static page that explains STILINDEX and links here.
-Its repository link is `REPO_URL` in `apps/landing/lib/site.ts`. The page calls STILINDEX open source and tells visitors to clone this repository, so make the repository public before you deploy it. On Vercel, create a project from this repository with
-`apps/landing` as the root directory.
+`apps/landing` is a single static page that explains STILINDEX and links here,
+live at [stilindex.vercel.app](https://stilindex.vercel.app). Its repository
+link is `REPO_URL` in `apps/landing/lib/site.ts`.
+
+It is a Vercel project connected to this repository, with `apps/landing` as
+its root directory: every push to `main` deploys it to production, and other
+branches get preview deployments.
 
 ## Licence
 
