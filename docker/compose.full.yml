@@ -1,0 +1,15 @@
+# The worker with every backend that can be baked into an image:
+#
+#   OBSCURA_URL=<release archive> OBSCURA_SHA256=<its checksum> \
+#     docker compose -f docker-compose.yml -f docker/compose.full.yml up --build
+#
+# Both values are yours to choose and check: see "With Docker" in the README.
+# browser-use still needs a model key in .env.
+services:
+  worker:
+    build:
+      target: full
+      args:
+        OBSCURA_URL: ${OBSCURA_URL:-}
+        OBSCURA_SHA256: ${OBSCURA_SHA256:-}
+    image: stilindex:full
