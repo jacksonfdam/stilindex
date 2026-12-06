@@ -1,13 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { CATEGORY_LABEL } from '@/lib/labels';
 import { browserTryOnProvider } from '@/lib/tryon/browser-client';
 import type { PlannedPiece } from '@/lib/tryon/eligibility';
 import { DEFAULT_LOOK_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
 import { checkPhoto, reencodePhoto } from '@/lib/tryon/images';
 import { loadOwnedImage } from '@/lib/tryon/owned-image';
+import { createRunGuard } from '@/lib/tryon/run-guard';
 import { TryOnError, type ImageRef, type LookPieceInput } from '@/lib/tryon/provider';
 import { ConsentNotice } from './ConsentNotice';
 import { StepStatus, type StepState } from './StepStatus';
@@ -93,16 +94,18 @@ export function Studio({ title, pieces }: StudioProps) {
   const agreed = consentChoice ?? storedConsent;
   const [look, setLook] = useState<Result<string>>(idle);
   const [model, setModel] = useState<Result<string>>(idle);
-  const running = useRef<AbortController | null>(null);
+  // One paid run at a time, whatever else changes on the page meanwhile.
+  const [guard] = useState(createRunGuard);
+  const running = useSyncExternalStore(guard.subscribe, guard.isRunning, () => false);
 
-  useEffect(() => () => running.current?.abort(), []);
+  useEffect(() => () => guard.cancel(), [guard]);
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.previewUrl);
   }, [photo]);
 
   const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || guard.isRunning()) return;
     const check = checkPhoto(file);
     if (!check.ok) {
       setPhotoState({ kind: 'failed', message: check.message });
@@ -126,12 +129,12 @@ export function Studio({ title, pieces }: StudioProps) {
     writeConsent(value);
   };
 
-  const cancel = () => running.current?.abort();
+  const cancel = () => guard.cancel();
 
   const dress = async () => {
     if (!photo) return;
-    const controller = new AbortController();
-    running.current = controller;
+    const signal = guard.start();
+    if (!signal) return;
     setModel(idle);
     setLook({ state: { kind: 'running', note: 'preparing the pieces' }, value: null });
     try {
@@ -148,33 +151,33 @@ export function Studio({ title, pieces }: StudioProps) {
         person: { kind: 'blob', blob: photo.blob, name: 'me.jpg' },
         pieces: inputs,
         endpoint,
-        signal: controller.signal,
+        signal,
       });
       setLook({ state: { kind: 'done' }, value: imageUrl });
     } catch (error) {
       setLook({ state: { kind: 'failed', message: messageOf(error) }, value: null });
     } finally {
-      running.current = null;
+      guard.finish(signal);
     }
   };
 
   const buildModel = async () => {
     if (!look.value) return;
-    const controller = new AbortController();
-    running.current = controller;
+    const signal = guard.start();
+    if (!signal) return;
     setModel({ state: { kind: 'running', note: 'fal.ai is building the model; this can take a minute or two' }, value: null });
     try {
-      const { glbUrl } = await provider.toModel({ imageUrl: look.value, signal: controller.signal });
+      const { glbUrl } = await provider.toModel({ imageUrl: look.value, signal });
       setModel({ state: { kind: 'done' }, value: glbUrl });
     } catch (error) {
       setModel({ state: { kind: 'failed', message: messageOf(error) }, value: null });
     } finally {
-      running.current = null;
+      guard.finish(signal);
     }
   };
 
   const lookCost = provider.estimateCostUSD('look', endpoint);
-  const busy = look.state.kind === 'running' || model.state.kind === 'running';
+  const busy = running;
   const canDress = hasKey && photo !== null && agreed && !busy;
 
   return (
@@ -201,6 +204,7 @@ export function Studio({ title, pieces }: StudioProps) {
             accept="image/jpeg,image/png,image/webp"
             aria-describedby={`${uid}-photo-hint`}
             onChange={choosePhoto}
+            disabled={busy}
             className="min-h-11 w-full max-w-md rounded-md border border-input bg-background text-sm file:mr-3 file:min-h-11 file:border-0 file:bg-secondary file:px-3 file:text-foreground"
           />
         </div>
@@ -249,11 +253,16 @@ export function Studio({ title, pieces }: StudioProps) {
             <span className="price ml-2 font-normal">${lookCost.toFixed(2)}</span>
           </button>
           {busy && (
-            <button type="button" className={button} onClick={cancel}>
-              Cancel
+            <button type="button" className={button} onClick={cancel} aria-describedby={`${uid}-stop-note`}>
+              Stop
             </button>
           )}
         </div>
+        {busy && (
+          <p id={`${uid}-stop-note`} className="text-xs text-muted-foreground">
+            Stopping asks fal.ai to cancel. A run it has already started may still be charged.
+          </p>
+        )}
         {!canDress && !busy && (
           <p className="text-xs text-muted-foreground">
             {!hasKey ? 'Needs your key.' : !photo ? 'Needs a photo.' : !agreed ? 'Needs your agreement above.' : ''}
