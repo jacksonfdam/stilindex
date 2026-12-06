@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 import { CopyCommand } from '@/components/CopyCommand';
 import { LookPreview, MatrixPreview, ProfilePreview, StoresPreview, TryOnPreview } from '@/components/Previews';
-import { DOCKER_COMMAND, REPO_URL, RUN_COMMANDS } from '@/lib/site';
+import { DOCKER_COMMAND, REPO_URL, RUN_COMMANDS, STORE_STATUS, type StoreCheck } from '@/lib/site';
 
-const STORES = ['Zalando', 'Boozt', 'H&M', 'Lindex', 'Gina Tricot', 'Carlings', 'Kappahl'];
+const STATUS_DOT: Record<StoreCheck, string> = {
+  works: 'bg-primary',
+  partial: 'bg-primary/50',
+  blocked: 'bg-warning',
+  unverified: 'bg-muted-foreground/50',
+};
 
 const MORE = [
   { title: 'Browse like a shop', text: 'Every product in rows of cards per category: image, brand, colour, price and the reduced price when there is one.' },
@@ -101,13 +106,20 @@ export default function Home() {
                 See what it does
               </a>
             </div>
-            <ul aria-label="Stores compared" className="flex flex-wrap gap-2 pt-2">
-              {STORES.map((store) => (
-                <li key={store} className="rounded border px-2 py-1 text-xs uppercase tracking-wider text-muted-foreground">
-                  {store}
-                </li>
-              ))}
-            </ul>
+            <div className="flex flex-col gap-2 pt-2">
+              <p id="stores-title" className="text-xs text-muted-foreground">
+                Store parsers, and what has been checked against the live stores so far:
+              </p>
+              <ul aria-labelledby="stores-title" className="flex flex-wrap gap-2">
+                {STORE_STATUS.map((store) => (
+                  <li key={store.name} className="flex items-center gap-1.5 rounded border px-2 py-1 text-xs">
+                    <span className={`size-1.5 rounded-full ${STATUS_DOT[store.status]}`} aria-hidden="true" />
+                    <span className="uppercase tracking-wider">{store.name}</span>
+                    <span className="text-muted-foreground">· {store.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <LookPreview />
         </section>
@@ -145,7 +157,10 @@ export default function Home() {
             </p>
             <p>
               It uses your own fal.ai key, charged to your own account, with the price shown before every run. The key
-              stays in your browser; the photo is re-encoded without location data before it is sent.
+              is stored only in your browser; the photo is re-encoded without location data before it is sent.
+            </p>
+            <p className="text-sm">
+              Not yet tried with a paid call while building, so the image quality is still unproven.
             </p>
           </Feature>
 

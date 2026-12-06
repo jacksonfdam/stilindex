@@ -2,16 +2,21 @@
  * Small drawings of the app's screens, built from the same colours and type
  * instead of screenshots. Brands are the invented sample brands; store names
  * are plain text chips. Each preview is one image to assistive technology,
- * described by its label.
+ * described by its label, and captioned as an illustration.
  */
 import type { ReactNode } from 'react';
 import { formatSek } from '@/lib/format';
 
 function Frame({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div role="img" aria-label={label} className={`rounded-xl border bg-card p-4 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.8)] sm:p-5 ${className}`}>
-      {children}
-    </div>
+    <figure className={`flex flex-col gap-2 ${className}`}>
+      <div role="img" aria-label={`Illustration: ${label}`} className="rounded-xl border bg-card p-4 shadow-[0_24px_60px_-30px_rgb(0_0_0/0.8)] sm:p-5">
+        {children}
+      </div>
+      <figcaption className="text-xs text-muted-foreground" aria-hidden="true">
+        Illustration: invented products and prices.
+      </figcaption>
+    </figure>
   );
 }
 
@@ -181,7 +186,7 @@ export function TryOnPreview() {
       </div>
       <div className="mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-xs">
         <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-        Key kept in this browser only
+        Key stored only in this browser
       </div>
     </Frame>
   );
