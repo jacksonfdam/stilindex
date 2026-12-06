@@ -46,12 +46,34 @@ export function lightingPreset(id: LightingId): LightSetup {
   return SETUPS[id] ?? SETUPS.studio;
 }
 
-/** Whether this browser can draw 3D. `makeCanvas` is injectable for tests. */
-export function webglAvailable(makeCanvas: () => HTMLCanvasElement = () => document.createElement('canvas')): boolean {
+type MakeCanvas = () => HTMLCanvasElement;
+const browserCanvas: MakeCanvas = () => document.createElement('canvas');
+
+/**
+ * Whether this browser can draw 3D. The context made to find out is released
+ * at once: browsers keep only a handful alive, and a leaked one can push out
+ * the viewer's own. `makeCanvas` is injectable for tests.
+ */
+export function webglAvailable(makeCanvas: MakeCanvas = browserCanvas): boolean {
   try {
     const canvas = makeCanvas();
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    const context = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!context) return false;
+    context.getExtension?.('WEBGL_lose_context')?.loseContext();
+    return true;
   } catch {
     return false;
   }
+}
+
+/** A WebGL check that runs once and then repeats its answer, so rendering never makes new contexts. */
+export function createWebglCheck(makeCanvas: MakeCanvas = browserCanvas): () => boolean {
+  let answer: boolean | undefined;
+  return () => (answer ??= webglAvailable(makeCanvas));
+}
+
+/** What the 3D stage shows: the failure belongs to the model that failed, not to the next one. */
+export function viewerContent(glbUrl: string | null, failedUrl: string | null): 'mannequin' | 'model' | 'failed' {
+  if (!glbUrl) return 'mannequin';
+  return glbUrl === failedUrl ? 'failed' : 'model';
 }

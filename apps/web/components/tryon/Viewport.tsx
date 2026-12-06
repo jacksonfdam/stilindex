@@ -5,7 +5,7 @@ import { Canvas } from '@react-three/fiber';
 import { Component, Suspense, useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { GlbModel } from './GlbModel';
 import { Mannequin } from './Mannequin';
-import { LIGHTING_PRESETS, lightingPreset, webglAvailable, type LightingId } from './viewport-support';
+import { LIGHTING_PRESETS, createWebglCheck, lightingPreset, viewerContent, type LightingId } from './viewport-support';
 
 const subscribeMotion = (onChange: () => void) => {
   const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,6 +14,8 @@ const subscribeMotion = (onChange: () => void) => {
 };
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const subscribeNever = () => () => {};
+// Checked once per page: each check makes a WebGL context, and browsers keep only a few alive.
+const webglSupported = createWebglCheck();
 
 function Lights({ id }: { id: LightingId }) {
   const setup = lightingPreset(id);
@@ -35,8 +37,10 @@ function Lights({ id }: { id: LightingId }) {
 export default function Viewport({ glbUrl }: { glbUrl: string | null }) {
   const uid = useId();
   const [lighting, setLighting] = useState<LightingId>('studio');
-  const [failed, setFailed] = useState<string | null>(null);
-  const supported = useSyncExternalStore(subscribeNever, () => webglAvailable(), () => true);
+  // The address of the model that failed to load; a new model gets a fresh try.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const supported = useSyncExternalStore(subscribeNever, webglSupported, () => true);
+  const content = viewerContent(glbUrl, failedUrl);
   const calm = useSyncExternalStore(subscribeMotion, reducedMotion, () => false);
 
   const unavailable = (message: string) => (
@@ -73,7 +77,7 @@ export default function Viewport({ glbUrl }: { glbUrl: string | null }) {
         ))}
       </fieldset>
 
-      {failed ? (
+      {content === 'failed' ? (
         failure
       ) : (
         <div
@@ -85,7 +89,7 @@ export default function Viewport({ glbUrl }: { glbUrl: string | null }) {
             <color attach="background" args={['#1a1a20']} />
             <Lights id={lighting} />
             <Suspense fallback={<Mannequin />}>
-              {glbUrl ? <ReportingModel url={glbUrl} onError={setFailed} /> : <Mannequin />}
+              {content === 'model' && glbUrl ? <ReportingModel key={glbUrl} url={glbUrl} onError={() => setFailedUrl(glbUrl)} /> : <Mannequin />}
             </Suspense>
             <ContactShadows position={[0, 0, 0]} opacity={0.5} scale={4} blur={2.4} far={2} />
             <OrbitControls
@@ -105,9 +109,9 @@ export default function Viewport({ glbUrl }: { glbUrl: string | null }) {
 }
 
 /** The model inside its own boundary, so a failed load replaces the stage with a message instead of breaking it. */
-function ReportingModel({ url, onError }: { url: string; onError: (message: string) => void }) {
+function ReportingModel({ url, onError }: { url: string; onError: () => void }) {
   return (
-    <LoadBoundary onError={() => onError('load failed')}>
+    <LoadBoundary onError={onError}>
       <GlbModel url={url} />
     </LoadBoundary>
   );
