@@ -180,7 +180,7 @@ run.sh        the start script
 ## Landing page
 
 `apps/landing` is a single static page that explains STILINDEX and links here.
-Its repository link is `REPO_URL` in `apps/landing/lib/site.ts`. On Vercel, create a project from this repository with
+Its repository link is `REPO_URL` in `apps/landing/lib/site.ts`. The page calls STILINDEX open source and tells visitors to clone this repository, so make the repository public before you deploy it. On Vercel, create a project from this repository with
 `apps/landing` as the root directory.
 
 ## Licence
