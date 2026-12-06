@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { PAGES_PER_LISTING, type CrawlDepth, type CrawlJob, type StoreId } from '@stilindex/core';
 import { callApi } from '@/lib/api';
+import { jobOutcome } from '@/lib/crawl-outcome';
 import type { CrawlStatus, StoreCrawlStatus } from '@/lib/server/crawl';
 
 const ACTIVE_POLL_MS = 2_000;
@@ -27,18 +28,19 @@ function JobLine({ job }: { job: CrawlJob }) {
   const counts = `${job.pagesDone} ${job.pagesDone === 1 ? 'page' : 'pages'}, ${job.itemsFound} ${job.itemsFound === 1 ? 'product' : 'products'}`;
   if (job.status === 'queued') return <p className="text-sm text-muted-foreground">Queued. Waiting for the crawl worker.</p>;
   if (job.status === 'running') return <p className="text-sm text-primary">Crawling… {counts} so far.</p>;
-  if (job.status === 'done') {
+  const outcome = jobOutcome(job);
+  if (outcome.tone === 'ok') {
     return (
       <p className="text-sm">
         <span aria-hidden="true" className="text-primary">✓ </span>
-        Done. {job.message}
+        {outcome.label} {job.message}
       </p>
     );
   }
   return (
     <p className="text-sm text-warning">
       <span aria-hidden="true">⚠ </span>
-      <span className="font-semibold">{job.status === 'blocked' ? 'Blocked by the store.' : 'Failed.'}</span> {job.message}
+      <span className="font-semibold">{outcome.label}</span> {job.message}
     </p>
   );
 }
