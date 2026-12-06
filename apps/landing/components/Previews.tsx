@@ -34,17 +34,17 @@ const LOOK = [
   { slot: 'Top', brand: 'Kolmörk', title: 'Boxy heavy tee', store: 'H&M', price: 249, colour: '#1c1c22' },
   { slot: 'Outerwear', brand: 'Nordvakt', title: 'Wool overshirt', store: 'Kappahl', price: 899, colour: '#4a4a52' },
   { slot: 'Bottom', brand: 'Asfalt Studio', title: 'Wide-leg trousers', store: 'Zalando', price: 799, colour: '#2b2b30' },
-  { slot: 'Shoes', brand: 'Tunnelverk', title: 'Leather derby', store: 'Boozt', price: 1299, colour: '#121214' },
+  { slot: 'Shoes', brand: 'Tunnelverk', title: 'Leather derby', store: 'H&M', price: 1299, colour: '#121214' },
 ];
 
-/** A suggested look mixing four stores, with its total against the budget. */
+/** A suggested look mixing three stores, with its total against the budget. */
 export function LookPreview() {
   const total = LOOK.reduce((sum, piece) => sum + piece.price, 0);
   const min = 2000;
   const max = 4500;
   return (
     <Frame
-      label={`An example look from four stores: total ${formatSek(total)}, inside a budget of ${formatSek(min)} to ${formatSek(max)}.`}
+      label={`An example look from three stores: total ${formatSek(total)}, inside a budget of ${formatSek(min)} to ${formatSek(max)}.`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">Dark minimal</span>
@@ -84,17 +84,17 @@ export function LookPreview() {
 }
 
 const MATRIX = [
-  { piece: 'Wide-leg trousers', offers: [799, 849, null, 699] },
-  { piece: 'Wool overshirt', offers: [null, 899, 949, 1049] },
-  { piece: 'Leather derby', offers: [1399, null, 1299, 1349] },
+  { piece: 'Wide-leg trousers', offers: [799, 699, 849] },
+  { piece: 'Wool overshirt', offers: [null, 949, 899] },
+  { piece: 'Leather derby', offers: [1399, 1299, null] },
 ];
-const MATRIX_STORES = ['Zalando', 'Kappahl', 'Boozt', 'Carlings'];
+const MATRIX_STORES = ['Zalando', 'H&M', 'Kappahl'];
 
 /** The piece-by-store price table, with the cheapest offer marked. */
 export function MatrixPreview() {
   return (
-    <Frame label="An example price table: each piece of a look across four stores, with the cheapest offer for each piece highlighted.">
-      <div className="grid grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))] gap-x-2 text-xs sm:text-sm">
+    <Frame label="An example price table: each piece of a look across three stores, with the cheapest offer for each piece highlighted.">
+      <div className="grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] gap-x-2 text-xs sm:text-sm">
         <span />
         {MATRIX_STORES.map((store) => (
           <span key={store} className="truncate pb-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground sm:text-[0.6875rem]">
@@ -193,10 +193,10 @@ export function TryOnPreview() {
 }
 
 const STORES = [
-  { name: 'Kappahl', state: 'Done · 98 products', tone: 'text-primary' },
-  { name: 'Gina Tricot', state: 'Done · 89 products', tone: 'text-primary' },
-  { name: 'H&M', state: 'Blocked: access denied', tone: 'text-warning' },
-  { name: 'Zalando', state: 'Never crawled', tone: 'text-muted-foreground' },
+  { name: 'H&M', state: 'Done · 1 582 products', tone: 'text-primary' },
+  { name: 'Zalando', state: 'Done · 196 products', tone: 'text-primary' },
+  { name: 'Carlings', state: 'Blocked: robots.txt refused', tone: 'text-warning' },
+  { name: 'Lindex', state: 'Never crawled', tone: 'text-muted-foreground' },
 ];
 
 /** The Stores page: crawls run on request, and a refusal is shown as a refusal. */
