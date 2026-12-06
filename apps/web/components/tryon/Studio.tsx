@@ -7,6 +7,7 @@ import { browserTryOnProvider } from '@/lib/tryon/browser-client';
 import type { PlannedPiece } from '@/lib/tryon/eligibility';
 import { DEFAULT_LOOK_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
 import { checkPhoto, reencodePhoto } from '@/lib/tryon/images';
+import { loadOwnedImage } from '@/lib/tryon/owned-image';
 import { TryOnError, type ImageRef, type LookPieceInput } from '@/lib/tryon/provider';
 import { ConsentNotice } from './ConsentNotice';
 import { StepStatus, type StepState } from './StepStatus';
@@ -69,13 +70,6 @@ async function measure(blob: Blob): Promise<{ width: number; height: number }> {
   const size = { width: bitmap.width, height: bitmap.height };
   bitmap.close();
   return size;
-}
-
-/** An owned item's photo, fetched from this app and prepared like the person photo. */
-async function ownedImage(id: string): Promise<ImageRef> {
-  const response = await fetch(`/api/owned/${encodeURIComponent(id)}/image`);
-  if (!response.ok) throw new Error('The photo of one of your own pieces could not be read.');
-  return { kind: 'blob', blob: await reencodePhoto(await response.blob()), name: 'owned.jpg' };
 }
 
 interface StudioProps {
@@ -143,7 +137,10 @@ export function Studio({ title, pieces }: StudioProps) {
     try {
       const inputs: LookPieceInput[] = [];
       for (const piece of pieces) {
-        const image: ImageRef = piece.image.kind === 'product' ? { kind: 'url', url: piece.image.url } : await ownedImage(piece.image.id);
+        const image: ImageRef =
+          piece.image.kind === 'product'
+            ? { kind: 'url', url: piece.image.url }
+            : await loadOwnedImage({ id: piece.image.id, title: piece.title }, { reencode: reencodePhoto });
         inputs.push({ image, category: piece.category, title: piece.title });
       }
       setLook({ state: { kind: 'running', note: 'fal.ai is dressing the photo' }, value: null });
