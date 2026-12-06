@@ -37,10 +37,11 @@ function toTryOnError(step: TryOnStep, error: unknown, pieces: LookPieceInput[] 
   const text = errorText(error);
   const status = error instanceof ApiError ? error.status : null;
 
-  if (status === 401 || status === 403) return new TryOnError(step, 'unauthorized', 'fal.ai did not accept the key.');
+  // fal answers a locked account (no balance) with 403, so the balance text is checked before the status.
   if (status === 402 || /balance|credit|payment|billing/i.test(text)) {
     return new TryOnError(step, 'no-credit', 'Your fal.ai account has no credit left. Add credit on fal.ai and try again.');
   }
+  if (status === 401 || status === 403) return new TryOnError(step, 'unauthorized', 'fal.ai did not accept the key.');
   if (/safety|nsfw|content polic|flagged|moderat/i.test(text)) {
     return new TryOnError(step, 'rejected', 'fal.ai refused the images under its content rules. Try another photo.');
   }

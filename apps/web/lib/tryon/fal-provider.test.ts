@@ -76,6 +76,7 @@ describe('dressFullLook', () => {
     ['a forbidden key', new ApiError({ message: 'Forbidden', status: 403, body: {}, requestId: 'r' }), 'unauthorized', 'fal.ai did not accept the key.'],
     ['no credit', new ApiError({ message: 'Payment required', status: 402, body: { detail: 'Insufficient balance' }, requestId: 'r' }), 'no-credit', undefined],
     ['a balance message', new ApiError({ message: 'Exhausted balance', status: 400, body: { detail: 'User is locked. Reason: Exhausted balance.' }, requestId: 'r' }), 'no-credit', undefined],
+    ['a locked account answered with 403', new ApiError({ message: 'Forbidden', status: 403, body: { detail: 'User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.' }, requestId: 'r' }), 'no-credit', undefined],
     ['a safety rejection', new ApiError({ message: 'Unprocessable', status: 422, body: { detail: 'Image flagged by the safety checker' }, requestId: 'r' }), 'rejected', undefined],
     ['a network failure', new TypeError('Failed to fetch'), 'network', undefined],
   ])('reports %s', async (_label, error, code, message) => {
