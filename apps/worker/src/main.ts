@@ -4,6 +4,7 @@ import type { RunnerStatus } from '@stilindex/core';
 import { readEnv } from './env';
 import { log } from './log';
 import { runnerPaths } from './paths';
+import { createStopHandler } from './signals';
 import { processNextJob } from './loop';
 
 /** How often the worker says it is alive. The web app calls it offline after three missed beats. */
@@ -57,13 +58,13 @@ async function main(): Promise<void> {
   }, REDETECT_MS);
 
   const stop = new AbortController();
-  let signals = 0;
-  const onSignal = (): void => {
-    signals += 1;
-    if (signals > 1) process.exit(1);
-    log('info', 'stopping after the current request');
-    stop.abort();
-  };
+  const onSignal = createStopHandler({
+    stop: () => {
+      log('info', 'stopping after the current request');
+      stop.abort();
+    },
+    force: () => process.exit(1),
+  });
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
 
