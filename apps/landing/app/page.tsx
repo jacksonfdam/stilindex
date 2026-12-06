@@ -7,6 +7,7 @@ const STATUS_DOT: Record<StoreCheck, string> = {
   works: 'bg-primary',
   partial: 'bg-primary/50',
   blocked: 'bg-warning',
+  failed: 'bg-warning',
   unverified: 'bg-muted-foreground/50',
 };
 

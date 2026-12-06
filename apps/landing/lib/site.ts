@@ -10,15 +10,15 @@ export const RUN_COMMANDS: { label: string; command: string }[] = [
 
 export const DOCKER_COMMAND = 'docker compose up --build';
 
-export type StoreCheck = 'works' | 'partial' | 'blocked' | 'unverified';
+export type StoreCheck = 'works' | 'partial' | 'blocked' | 'failed' | 'unverified';
 
 /** What was checked against each live store, as docs/crawl-status.md records it. Keep the two in step. */
 export const STORE_STATUS: { name: string; status: StoreCheck; note: string }[] = [
+  { name: 'Zalando', status: 'works', note: 'Works' },
+  { name: 'H&M', status: 'works', note: 'Works through Cloudflare' },
   { name: 'Kappahl', status: 'works', note: 'Works' },
-  { name: 'Gina Tricot', status: 'partial', note: 'Knitwear only so far' },
-  { name: 'H&M', status: 'blocked', note: 'Refused the crawl' },
-  { name: 'Zalando', status: 'unverified', note: 'Not verified yet' },
-  { name: 'Boozt', status: 'unverified', note: 'Not verified yet' },
-  { name: 'Carlings', status: 'unverified', note: 'Not verified yet' },
-  { name: 'Lindex', status: 'unverified', note: 'Not verified yet' },
+  { name: 'Gina Tricot', status: 'partial', note: 'Womenswear knitwear only' },
+  { name: 'Boozt', status: 'blocked', note: 'robots.txt disallows its categories' },
+  { name: 'Carlings', status: 'blocked', note: 'Refused the crawl' },
+  { name: 'Lindex', status: 'failed', note: 'Parser needs work' },
 ];
