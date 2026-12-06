@@ -76,6 +76,19 @@ describe('DOM fallback', () => {
       { title: 'Jeans 2', url: '/p/2', priceText: '299 kr' },
     ]);
   });
+
+  // Some stores describe the photo in the image's alt text ("Young man wearing…"); the card's own name is the title.
+  const PHOTO = 'Young man with curly hair wearing a black sweatshirt with a half zip and matching trousers';
+
+  it('takes the name from a heading in the card, not the photo description', () => {
+    const html = `<article><a href="/p/1"><img src="/img/1.jpg" alt="${PHOTO}"><h3><span>Nordvakt</span><span>Half-zip sweatshirt</span></h3></a><span>1 121 kr</span></article>`;
+    expect(productsFromDom(html)).toMatchObject([{ title: 'Nordvakt Half-zip sweatshirt', priceText: '1 121 kr' }]);
+  });
+
+  it('takes the name from the card text, without the price or a discount badge, when there is no heading', () => {
+    const html = `<article><a href="/p/2"><img src="/img/2.jpg" alt="${PHOTO}"><p>Asfalt Studio</p><p>Wide-leg trousers</p></a><p>-30%</p><p>799 kr</p></article>`;
+    expect(productsFromDom(html)).toMatchObject([{ title: 'Asfalt Studio Wide-leg trousers', priceText: '799 kr' }]);
+  });
 });
 
 describe('discovering category pages', () => {
