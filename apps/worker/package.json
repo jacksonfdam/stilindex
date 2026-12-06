@@ -6,7 +6,8 @@
   "scripts": {
     "start": "tsx --env-file-if-exists=../../.env src/main.ts",
     "typecheck": "tsc --noEmit",
-    "dev": "tsx --env-file-if-exists=../../.env src/main.ts"
+    "dev": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "backends": "tsx --env-file-if-exists=../../.env src/backends.ts"
   },
   "dependencies": {
     "@stilindex/core": "workspace:*",

@@ -1,10 +1,9 @@
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { beat, failStaleJobs, openDb, renewLease } from '@stilindex/db';
 import { PARSERS, createRunners, detectRunners, realLoadRobots, type CrawlDeps } from '@stilindex/parsers';
 import type { RunnerStatus } from '@stilindex/core';
 import { readEnv } from './env';
 import { log } from './log';
+import { runnerPaths } from './paths';
 import { processNextJob } from './loop';
 
 /** How often the worker says it is alive. The web app calls it offline after three missed beats. */
@@ -13,10 +12,6 @@ const IDLE_WAIT_MS = 1_000;
 /** Backends can appear while the worker runs (a key added, a binary installed). */
 const REDETECT_MS = 60_000;
 
-const here = dirname(fileURLToPath(import.meta.url));
-const workerRoot = resolve(here, '..');
-const repoRoot = resolve(workerRoot, '../..');
-
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
 async function main(): Promise<void> {
@@ -24,10 +19,7 @@ async function main(): Promise<void> {
   for (const warning of env.warnings) log('warn', warning);
 
   const db = openDb();
-  const runners = createRunners(env.values, {
-    agentBrowserBin: resolve(workerRoot, 'node_modules/.bin/agent-browser'),
-    browserUseScript: resolve(repoRoot, 'workers/browser-use/extract.py'),
-  });
+  const runners = createRunners(env.values, runnerPaths());
 
   let statuses: RunnerStatus[] = await detectRunners(runners);
   for (const status of statuses) {
