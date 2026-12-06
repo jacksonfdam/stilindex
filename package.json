@@ -16,7 +16,8 @@
     "samples": "tsx scripts/build-sample-catalog.ts",
     "worker": "pnpm --filter @stilindex/worker start",
     "dev:all": "pnpm --parallel --filter @stilindex/web --filter @stilindex/worker run dev",
-    "verify:tryon": "tsx --env-file-if-exists=.env apps/web/scripts/verify-tryon.ts"
+    "verify:tryon": "tsx --env-file-if-exists=.env apps/web/scripts/verify-tryon.ts",
+    "db:init": "tsx scripts/init-db.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
