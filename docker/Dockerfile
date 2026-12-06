@@ -6,8 +6,12 @@
 # Build through docker-compose.yml rather than by hand.
 
 FROM node:22.23.5-bookworm-slim AS base
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-RUN corepack enable
+# pnpm is fetched once, here, into a folder every user can read, so containers never download it at start.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    COREPACK_HOME=/opt/corepack
+RUN corepack enable \
+  && corepack prepare pnpm@10.33.0 --activate \
+  && chmod -R a+rX /opt/corepack
 WORKDIR /app
 
 # Dependencies first, so a code change does not reinstall them.

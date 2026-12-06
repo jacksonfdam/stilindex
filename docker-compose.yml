@@ -17,6 +17,10 @@ x-image: &image
   env_file:
     - path: .env
       required: false
+  # These win over .env, which may hold paths meant for running on the host (see run.sh).
+  environment:
+    AGENT_BROWSER_EXECUTABLE_PATH: /usr/bin/chromium
+    STILINDEX_DATA_DIR: /data
   init: true
   restart: unless-stopped
 
