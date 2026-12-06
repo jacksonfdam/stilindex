@@ -1,0 +1,35 @@
+# docker compose up --build
+#
+# Runs the web app and the crawl worker from one image. The app is reachable
+# only from this machine, at http://127.0.0.1:3000 (STILINDEX_PORT changes the
+# port). The database and photos of owned clothes live in the stilindex-data
+# volume; `docker compose down -v` deletes them.
+name: stilindex
+
+x-image: &image
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: app
+  image: stilindex:local
+  volumes:
+    - stilindex-data:/data
+  env_file:
+    - path: .env
+      required: false
+  init: true
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *image
+    command: ["pnpm", "--filter", "@stilindex/web", "exec", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
+    ports:
+      - "127.0.0.1:${STILINDEX_PORT:-3000}:3000"
+
+  worker:
+    <<: *image
+    command: ["pnpm", "--filter", "@stilindex/worker", "start"]
+
+volumes:
+  stilindex-data:

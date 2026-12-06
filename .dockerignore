@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/.next
+apps/landing/out
+data/*.db
+data/*.db-*
+data/owned
+data/.chrome-installed
+data/.web-build
+.env
+.env.*
+.git
+.superpowers
+.claude
