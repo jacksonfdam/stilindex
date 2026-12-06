@@ -18,7 +18,7 @@ You need Node.js 22.13 or later and pnpm (run `corepack enable` once if you do
 not have pnpm). On macOS and Linux:
 
 ```bash
-git clone https://github.com/your-account/stilindex.git
+git clone https://github.com/jacksonfdam/stilindex.git
 ```
 
 ```bash
@@ -180,8 +180,7 @@ run.sh        the start script
 ## Landing page
 
 `apps/landing` is a single static page that explains STILINDEX and links here.
-Before deploying it, set `REPO_URL` in `apps/landing/lib/site.ts` to this
-repository's address. On Vercel, create a project from this repository with
+Its repository link is `REPO_URL` in `apps/landing/lib/site.ts`. On Vercel, create a project from this repository with
 `apps/landing` as the root directory.
 
 ## Licence

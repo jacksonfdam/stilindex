@@ -1,8 +1,5 @@
-/**
- * The repository this page points to. A placeholder until the real address is
- * known: replace it before deploying the page.
- */
-export const REPO_URL = 'https://github.com/your-account/stilindex';
+/** The repository this page points to. */
+export const REPO_URL = 'https://github.com/jacksonfdam/stilindex';
 
 /** The commands that start STILINDEX on a fresh machine, in order. */
 export const RUN_COMMANDS: { label: string; command: string }[] = [
