@@ -1,5 +1,7 @@
 # Configuration
 
+Back to the [README](../README.md).
+
 STILINDEX needs no configuration to open. The settings below are optional and
 are read by the crawl worker from a file named `.env` in the repository root.
 That file is git-ignored: create it yourself and never commit it.
@@ -28,6 +30,9 @@ Other settings:
 | Variable | Default | Purpose |
 |---|---|---|
 | `STILINDEX_DATA_DIR` | `data/` in the repository | Where the database and owned-item photos are kept |
+| `PORT` | `3000` | The port `./run.sh` starts the app on |
+| `STILINDEX_SKIP_BROWSER` | unset | `1` makes `./run.sh` skip downloading Chrome for agent-browser |
+| `STILINDEX_PORT` | `3000` | The port Docker Compose publishes the app on |
 | `OBSCURA_BIN` | `obscura` | Path of the Obscura binary, if it is not on `PATH` |
 | `UV_BIN` | `uv` | Path of `uv`, used to run the browser-use script |
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
