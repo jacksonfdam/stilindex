@@ -56,5 +56,138 @@ check_prerequisites() {
   fi
 }
 
+DATA_DIR="${STILINDEX_DATA_DIR:-data}"
+
+warn() {
+  printf '%s\n' "$*" >&2
+}
+
+# Chrome for agent-browser is downloaded once. A failure is not fatal: the app runs on samples without it.
+install_chrome() {
+  if [ "${STILINDEX_SKIP_BROWSER:-}" = "1" ]; then
+    echo "Skipping the Chrome download (STILINDEX_SKIP_BROWSER=1)."
+    return
+  fi
+  if [ -n "${AGENT_BROWSER_EXECUTABLE_PATH:-}" ] || { [ -f .env ] && grep -Eq '^AGENT_BROWSER_EXECUTABLE_PATH=.+' .env; }; then
+    return
+  fi
+  if [ -f "${DATA_DIR}/.chrome-installed" ]; then
+    return
+  fi
+  echo "Downloading Chrome for agent-browser (first run only)…"
+  if pnpm --filter @stilindex/worker exec agent-browser install; then
+    mkdir -p "$DATA_DIR"
+    touch "${DATA_DIR}/.chrome-installed"
+  else
+    warn "Chrome for agent-browser could not be installed. STILINDEX will still start on sample looks; crawling needs a browser backend. Try again later, or set AGENT_BROWSER_EXECUTABLE_PATH in .env (see docs/configuration.md)."
+  fi
+}
+
+# The production build is redone only when the code may have changed since the last one.
+build_if_needed() {
+  local stamp="${DATA_DIR}/.web-build" head=""
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [ -z "$(git status --porcelain 2>/dev/null)" ]; then
+    head="$(git rev-parse HEAD)"
+  fi
+  if [ -n "$head" ] && [ -f apps/web/.next/BUILD_ID ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$head" ]; then
+    return
+  fi
+  echo "Building the app (first run, or the code changed)…"
+  pnpm --filter @stilindex/web build
+  if [ -n "$head" ]; then
+    mkdir -p "$DATA_DIR"
+    printf '%s\n' "$head" >"$stamp"
+  fi
+}
+
+WEB_PID=""
+WORKER_PID=""
+
+alive() {
+  [ -n "$1" ] && kill -0 "$1" 2>/dev/null
+}
+
+# Sends a signal to a process and everything it started (pnpm starts node, which may start more).
+signal_tree() {
+  local signal="$1" pid="$2" child
+  if command -v pgrep >/dev/null 2>&1; then
+    for child in $(pgrep -P "$pid" 2>/dev/null || true); do
+      signal_tree "$signal" "$child"
+    done
+  fi
+  kill "-${signal}" "$pid" 2>/dev/null || true
+}
+
+stop_children() {
+  local pid waited=0
+  for pid in $WEB_PID $WORKER_PID; do
+    signal_tree TERM "$pid"
+  done
+  while [ "$waited" -lt 10 ] && { alive "$WEB_PID" || alive "$WORKER_PID"; }; do
+    sleep 1
+    waited=$((waited + 1))
+  done
+  for pid in $WEB_PID $WORKER_PID; do
+    if alive "$pid"; then signal_tree KILL "$pid"; fi
+  done
+  WEB_PID=""
+  WORKER_PID=""
+}
+
+on_signal() {
+  trap - INT TERM
+  echo "Stopping STILINDEX…"
+  stop_children
+  exit 0
+}
+
+# Ends the script, stopping the other process, as soon as either one stops.
+check_children() {
+  if ! alive "$WEB_PID"; then
+    warn "The web app stopped."
+    stop_children
+    exit 1
+  fi
+  if ! alive "$WORKER_PID"; then
+    warn "The worker stopped."
+    stop_children
+    exit 1
+  fi
+}
+
+wait_until_ready() {
+  local tries=0
+  while [ "$tries" -lt 120 ]; do
+    check_children
+    if node -e 'fetch(process.argv[1]).then((r) => process.exit(r.status < 500 ? 0 : 1), () => process.exit(1))' "http://127.0.0.1:${PORT}/" 2>/dev/null; then
+      return
+    fi
+    sleep 1
+    tries=$((tries + 1))
+  done
+  fail "The app did not answer on port ${PORT} within two minutes."
+}
+
 check_prerequisites
-echo "Prerequisites look good."
+
+pnpm install --frozen-lockfile
+install_chrome
+pnpm db:init
+build_if_needed
+pnpm --filter @stilindex/worker backends || true
+
+trap on_signal INT TERM
+trap stop_children EXIT
+
+pnpm --filter @stilindex/web exec next start -H 127.0.0.1 -p "$PORT" &
+WEB_PID=$!
+pnpm --filter @stilindex/worker start &
+WORKER_PID=$!
+
+wait_until_ready
+echo "STILINDEX is running at http://127.0.0.1:${PORT}. Press Ctrl+C to stop."
+
+while true; do
+  check_children
+  sleep 1
+done

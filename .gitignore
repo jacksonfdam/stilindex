@@ -8,3 +8,5 @@ data/*.db
 data/*.db-*
 .DS_Store
 data/owned/
+data/.chrome-installed
+data/.web-build

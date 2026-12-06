@@ -1,5 +1,5 @@
-import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -41,8 +41,22 @@ function sandbox() {
         cwd: root,
         encoding: 'utf8',
         timeout: 20_000,
-        env: { PATH: `${bin}:${SYSTEM_PATH}`, HOME: root, PNPM_LOG: log, ...env },
+        env: { PATH: `${bin}:${SYSTEM_PATH}`, HOME: root, PNPM_LOG: log, STUB_BIN: bin, ...env },
       });
+    },
+    /** Starts run.sh without waiting, for tests that interact with it while it runs. */
+    start(env: Record<string, string> = {}) {
+      const child = spawn('/bin/bash', [join(root, 'run.sh')], {
+        cwd: root,
+        env: { PATH: `${bin}:${SYSTEM_PATH}`, HOME: root, PNPM_LOG: log, STUB_BIN: bin, ...env },
+      });
+      cleanups.push(() => child.kill('SIGKILL'));
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
+      child.stderr.on('data', (chunk: Buffer) => (stderr += chunk.toString()));
+      const exited = new Promise<number | null>((done) => child.on('exit', (code) => done(code)));
+      return { child, exited, output: () => ({ stdout, stderr }) };
     },
   };
 }
@@ -107,4 +121,121 @@ describe('run.sh prerequisites', () => {
       expect(result.stderr.trim()).toBe('PORT must be a number between 1024 and 65535.');
     }
   });
+});
+
+/**
+ * A pnpm stand-in: logs every call, fails the Chrome install when asked, and
+ * runs `stub-web` / `stub-worker` from the sandbox for the two start commands
+ * (or exits at once when they are missing).
+ */
+const STUB_PNPM = `echo "$@" >> "$PNPM_LOG"
+case "$*" in
+  *"agent-browser install"*) exit "\${STUB_INSTALL_EXIT:-0}" ;;
+  *"next start"*) [ -x "$STUB_BIN/stub-web" ] && exec "$STUB_BIN/stub-web"; exit 0 ;;
+  *"@stilindex/worker start"*) [ -x "$STUB_BIN/stub-worker" ] && exec "$STUB_BIN/stub-worker"; exit 0 ;;
+esac
+exit 0`;
+
+/** A web app stand-in that answers HTTP on $PORT and records its process id. */
+const STUB_WEB = `echo $$ > "$STUB_BIN/web.pid"
+exec node -e 'require("node:http").createServer((q, s) => s.end("ok")).listen(Number(process.env.PORT), "127.0.0.1")'`;
+
+const STUB_SLEEPING_WORKER = `echo $$ > "$STUB_BIN/worker.pid"
+exec sleep 60`;
+
+async function freePort(): Promise<number> {
+  const { server, port } = await listen();
+  await new Promise<void>((done) => server.close(() => done()));
+  return port;
+}
+
+const isAlive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const pidIn = (file: string): number => Number(readFileSync(file, 'utf8').trim());
+
+async function until(check: () => boolean, ms = 15_000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > end) throw new Error('timed out');
+    await new Promise((done) => setTimeout(done, 100));
+  }
+}
+
+describe('run.sh setup, start and stop', () => {
+  const ready = (box: ReturnType<typeof sandbox>) => {
+    box.realNode();
+    box.stub('pnpm', STUB_PNPM);
+    return join(box.root, 'data dir');
+  };
+
+  it('keeps going when Chrome cannot be installed', async () => {
+    const box = sandbox();
+    const dataDir = ready(box);
+    const result = box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir, STUB_INSTALL_EXIT: '1' });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      'Chrome for agent-browser could not be installed. STILINDEX will still start on sample looks; crawling needs a browser backend. Try again later, or set AGENT_BROWSER_EXECUTABLE_PATH in .env (see docs/configuration.md).',
+    );
+    expect(result.stderr).toMatch(/The (web app|worker) stopped\./);
+    const calls = readFileSync(box.log, 'utf8').trim().split('\n');
+    expect(calls[0]).toBe('install --frozen-lockfile');
+    expect(calls[1]).toContain('agent-browser install');
+    expect(calls.slice(2, 5)).toEqual(['db:init', '--filter @stilindex/web build', '--filter @stilindex/worker backends']);
+    expect(calls.some((call) => call.includes('next start'))).toBe(true);
+    expect(existsSync(join(dataDir, '.chrome-installed'))).toBe(false);
+  });
+
+  it('skips Chrome when asked, or when a Chrome path is set', async () => {
+    for (const env of [{ STILINDEX_SKIP_BROWSER: '1' }, { AGENT_BROWSER_EXECUTABLE_PATH: '/x' }]) {
+      const box = sandbox();
+      const dataDir = ready(box);
+      box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir, ...env });
+      expect(readFileSync(box.log, 'utf8')).not.toContain('agent-browser install');
+    }
+  });
+
+  it('installs Chrome once', async () => {
+    const box = sandbox();
+    const dataDir = ready(box);
+    box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir });
+    expect(existsSync(join(dataDir, '.chrome-installed'))).toBe(true);
+    writeFileSync(box.log, '');
+    box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir });
+    expect(readFileSync(box.log, 'utf8')).not.toContain('agent-browser install');
+  });
+
+  it('stops the other process and exits non-zero when one stops', async () => {
+    const box = sandbox();
+    const dataDir = ready(box);
+    box.stub('stub-web', STUB_WEB);
+    box.stub('stub-worker', 'sleep 2\nexit 3');
+    const result = box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir, STILINDEX_SKIP_BROWSER: '1' });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('The worker stopped.');
+    const web = pidIn(join(box.bin, 'web.pid'));
+    await until(() => !isAlive(web));
+  });
+
+  it('stops both on Ctrl+C', async () => {
+    const box = sandbox();
+    const dataDir = ready(box);
+    box.stub('stub-web', STUB_WEB);
+    box.stub('stub-worker', STUB_SLEEPING_WORKER);
+    const port = await freePort();
+    const run = box.start({ PORT: String(port), STILINDEX_DATA_DIR: dataDir, STILINDEX_SKIP_BROWSER: '1' });
+    await until(() => run.output().stdout.includes(`STILINDEX is running at http://127.0.0.1:${port}. Press Ctrl+C to stop.`));
+    const web = pidIn(join(box.bin, 'web.pid'));
+    const worker = pidIn(join(box.bin, 'worker.pid'));
+    run.child.kill('SIGINT');
+    expect(await run.exited).toBe(0);
+    expect(run.output().stdout).toContain('Stopping STILINDEX…');
+    await until(() => !isAlive(web) && !isAlive(worker));
+  }, 30_000);
 });
