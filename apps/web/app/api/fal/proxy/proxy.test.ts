@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refusalFor } from '@/lib/server/guard';
-import { GET, POST } from './route';
+import { GET, POST, PUT } from './route';
 
 interface Sent {
   url: string;
@@ -24,8 +24,10 @@ afterEach(() => {
 const KEY = 'Key user-key-1234567890:abcdef';
 const SEEDREAM = 'https://queue.fal.run/fal-ai/bytedance/seedream/v4/edit';
 
-const call = (method: 'GET' | 'POST', target: string, headers: Record<string, string> = {}, body?: unknown) =>
-  (method === 'POST' ? POST : GET)(
+const HANDLERS = { GET, POST, PUT };
+
+const call = (method: keyof typeof HANDLERS, target: string, headers: Record<string, string> = {}, body?: unknown) =>
+  HANDLERS[method](
     new Request('http://127.0.0.1:3000/api/fal/proxy', {
       method,
       headers: { 'x-fal-target-url': target, 'content-type': 'application/json', ...headers },
