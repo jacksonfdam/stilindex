@@ -25,6 +25,7 @@ function fakeFal(answer: (call: Call) => unknown, uploads: Blob[] = []) {
       if (result instanceof Error) throw result;
       return { data: result, requestId: 'r1' };
     },
+    queue: { cancel: async () => {} },
   };
   return { client, calls, uploads };
 }
@@ -133,6 +134,7 @@ describe('dressFullLook', () => {
     const client: FalLike = {
       storage: { upload: async () => { throw new ApiError({ message: 'Unauthorized', status: 401, body: {}, requestId: 'r' }); } },
       subscribe: async () => ({ data: goodLook, requestId: 'r' }),
+      queue: { cancel: async () => {} },
     };
     await expect(createFalProvider(client).dressFullLook({ person, pieces, endpoint: LOOK })).rejects.toMatchObject({ step: 'upload', code: 'unauthorized' });
   });
@@ -141,6 +143,48 @@ describe('dressFullLook', () => {
     const { client } = fakeFal(() => new Error('request with Key user-key-1234567890:abcdef failed'));
     const failure = (await createFalProvider(client).dressFullLook({ person, pieces, endpoint: LOOK }).catch((caught: unknown) => caught)) as Error;
     expect(failure.message).not.toContain('user-key-1234567890');
+  });
+});
+
+/** A fal stand-in whose job is queued and then waits until the caller gives up. */
+function slowFal() {
+  const cancelled: { endpoint: string; requestId: string }[] = [];
+  const client: FalLike = {
+    storage: { upload: async () => 'https://v3.fal.media/files/upload.jpg' },
+    subscribe: (endpoint, options) =>
+      new Promise((_resolve, reject) => {
+        options.onEnqueue?.(`req-${endpoint.length}`);
+        options.abortSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      }),
+    queue: {
+      cancel: async (endpoint, { requestId }) => {
+        cancelled.push({ endpoint, requestId });
+      },
+    },
+  };
+  return { client, cancelled };
+}
+
+describe('stopping a run', () => {
+  it('asks fal.ai to cancel the queued look', async () => {
+    const { client, cancelled } = slowFal();
+    const controller = new AbortController();
+    const run = createFalProvider(client).dressFullLook({ person, pieces, endpoint: LOOK, signal: controller.signal });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    controller.abort();
+    await expect(run).rejects.toMatchObject({ step: 'look', code: 'timeout' });
+    expect(cancelled).toEqual([{ endpoint: LOOK, requestId: `req-${LOOK.length}` }]);
+  });
+
+  it('asks fal.ai to cancel the queued 3D model, and still reports the stop when cancelling fails', async () => {
+    const { client, cancelled } = slowFal();
+    client.queue = { cancel: async (endpoint, { requestId }) => { cancelled.push({ endpoint, requestId }); throw new Error('already running'); } };
+    const controller = new AbortController();
+    const run = createFalProvider(client).toModel({ imageUrl: 'https://v3.fal.media/files/result.png', signal: controller.signal });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    controller.abort();
+    await expect(run).rejects.toMatchObject({ step: 'model', code: 'timeout' });
+    expect(cancelled).toHaveLength(1);
   });
 });
 

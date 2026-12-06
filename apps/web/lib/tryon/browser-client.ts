@@ -24,6 +24,7 @@ export function browserTryOnProvider(): TryOnProvider {
       storage: { upload: (blob) => client.storage.upload(blob) },
       // The client types each endpoint's input; the provider builds and checks the input itself.
       subscribe: (endpoint, options) => client.subscribe(endpoint, options as Parameters<typeof client.subscribe>[1]),
+      queue: { cancel: (endpoint, options) => client.queue.cancel(endpoint, options) },
     });
   }
   return provider;

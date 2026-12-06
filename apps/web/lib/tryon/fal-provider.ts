@@ -6,7 +6,11 @@ import { TryOnError, type ImageRef, type TryOnProvider, type TryOnStep } from '.
 /** The part of `@fal-ai/client` the studio uses, so tests can stand in for it. */
 export interface FalLike {
   storage: { upload(blob: Blob): Promise<string> };
-  subscribe(endpoint: string, options: { input: unknown; abortSignal?: AbortSignal }): Promise<{ data: unknown; requestId: string }>;
+  subscribe(
+    endpoint: string,
+    options: { input: unknown; abortSignal?: AbortSignal; onEnqueue?: (requestId: string) => void },
+  ): Promise<{ data: unknown; requestId: string }>;
+  queue: { cancel(endpoint: string, options: { requestId: string }): Promise<void> };
 }
 
 const isHttps = (value: unknown): value is string => {
@@ -94,6 +98,21 @@ export function createFalProvider(client: FalLike): TryOnProvider {
     }
   };
 
+  /**
+   * Runs a queued job. Stopping only ends the waiting on this side, so a
+   * stopped job is also cancelled on fal.ai, as far as fal.ai still allows it
+   * (a job that has already started may still be charged).
+   */
+  const run = async (endpoint: string, input: unknown, signal?: AbortSignal) => {
+    let requestId: string | undefined;
+    try {
+      return await client.subscribe(endpoint, { input, abortSignal: signal, onEnqueue: (id) => (requestId = id) });
+    } catch (error) {
+      if (signal?.aborted && requestId) void client.queue.cancel(endpoint, { requestId }).catch(() => {});
+      throw error;
+    }
+  };
+
   return {
     id: 'fal',
 
@@ -111,10 +130,11 @@ export function createFalProvider(client: FalLike): TryOnProvider {
 
       let data: unknown;
       try {
-        ({ data } = await client.subscribe(endpoint, {
-          input: { prompt: buildLookPrompt(ordered), image_urls: [personUrl, ...pieceUrls], num_images: 1, enable_safety_checker: true },
-          abortSignal: signal,
-        }));
+        ({ data } = await run(
+          endpoint,
+          { prompt: buildLookPrompt(ordered), image_urls: [personUrl, ...pieceUrls], num_images: 1, enable_safety_checker: true },
+          signal,
+        ));
       } catch (error) {
         throw toTryOnError('look', error, ordered.map((piece, index) => ({ url: pieceUrls[index]!, title: piece.title })));
       }
@@ -127,7 +147,7 @@ export function createFalProvider(client: FalLike): TryOnProvider {
     async toModel({ imageUrl, signal }) {
       let data: unknown;
       try {
-        ({ data } = await client.subscribe(MODEL_ENDPOINT.id, { input: { image_url: imageUrl }, abortSignal: signal }));
+        ({ data } = await run(MODEL_ENDPOINT.id, { image_url: imageUrl }, signal));
       } catch (error) {
         throw toTryOnError('model', error);
       }

@@ -72,14 +72,16 @@ describe('/api/fal/proxy', () => {
     expect(sent).toEqual([]);
   });
 
-  it('lets the four endpoints, their status polling and storage uploads through', async () => {
+  it('lets the four endpoints, their status polling, cancelling and storage uploads through', async () => {
     for (const endpoint of ['fal-ai/bytedance/seedream/v4/edit', 'fal-ai/nano-banana-2/edit', 'fal-ai/nano-banana-pro/edit', 'fal-ai/trellis-2']) {
       expect((await call('POST', `https://queue.fal.run/${endpoint}`, { authorization: KEY }, {})).status).toBe(200);
     }
     expect((await call('GET', 'https://queue.fal.run/fal-ai/trellis-2/requests/abc/status', { authorization: KEY })).status).toBe(200);
     expect((await call('GET', 'https://queue.fal.run/fal-ai/bytedance/requests/abc', { authorization: KEY })).status).toBe(200);
+    expect((await call('PUT', 'https://queue.fal.run/fal-ai/trellis-2/requests/abc/cancel', { authorization: KEY })).status).toBe(200);
+    expect((await call('PUT', 'https://queue.fal.run/fal-ai/bytedance/requests/abc/cancel', { authorization: KEY })).status).toBe(200);
     expect((await call('POST', 'https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3', { authorization: KEY }, { content_type: 'image/jpeg', file_name: 'a.jpg' })).status).toBe(200);
-    expect(sent).toHaveLength(7);
+    expect(sent).toHaveLength(9);
   });
 
   it('is behind the cross-site guard', () => {
