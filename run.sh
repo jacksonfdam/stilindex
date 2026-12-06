@@ -37,7 +37,7 @@ check_prerequisites() {
   fi
 
   command -v pnpm >/dev/null 2>&1 ||
-    fail 'pnpm was not found. Run "corepack enable" (it comes with Node.js) and run ./run.sh again.'
+    fail 'pnpm was not found. Install it with "npm install -g pnpm@10" and run ./run.sh again.'
 
   case "$PORT" in
     '' | *[!0-9]*) fail "PORT must be a number between 1024 and 65535." ;;
@@ -56,7 +56,13 @@ check_prerequisites() {
   fi
 }
 
+# pnpm runs each package from its own folder, so a relative data folder would mean a different place to each process.
 DATA_DIR="${STILINDEX_DATA_DIR:-data}"
+case "$DATA_DIR" in
+  /*) ;;
+  *) DATA_DIR="${PWD}/${DATA_DIR}" ;;
+esac
+export STILINDEX_DATA_DIR="$DATA_DIR"
 
 warn() {
   printf '%s\n' "$*" >&2
@@ -83,9 +89,11 @@ install_chrome() {
   fi
 }
 
-# The production build is redone only when the code may have changed since the last one.
+# The production build is redone only when the code may have changed since the last one. The stamp
+# lives inside the build it describes and is removed before every build, so a build of edited code
+# is never taken for a build of the commit.
 build_if_needed() {
-  local stamp="${DATA_DIR}/.web-build" head=""
+  local stamp="apps/web/.next/.stilindex-head" head=""
   if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [ -z "$(git status --porcelain 2>/dev/null)" ]; then
     head="$(git rev-parse HEAD)"
   fi
@@ -93,9 +101,9 @@ build_if_needed() {
     return
   fi
   echo "Building the app (first run, or the code changed)…"
+  rm -f "$stamp"
   pnpm --filter @stilindex/web build
   if [ -n "$head" ]; then
-    mkdir -p "$DATA_DIR"
     printf '%s\n' "$head" >"$stamp"
   fi
 }

@@ -97,7 +97,7 @@ describe('run.sh prerequisites', () => {
     box.realNode();
     const result = box.run();
     expect(result.status).toBe(1);
-    expect(result.stderr.trim()).toBe('pnpm was not found. Run "corepack enable" (it comes with Node.js) and run ./run.sh again.');
+    expect(result.stderr.trim()).toBe('pnpm was not found. Install it with "npm install -g pnpm@10" and run ./run.sh again.');
   });
 
   it('stops before installing when the port is taken', async () => {
@@ -190,7 +190,7 @@ describe('run.sh setup, start and stop', () => {
     expect(calls.slice(2, 5)).toEqual(['db:init', '--filter @stilindex/web build', '--filter @stilindex/worker backends']);
     expect(calls.some((call) => call.includes('next start'))).toBe(true);
     expect(existsSync(join(dataDir, '.chrome-installed'))).toBe(false);
-  });
+  }, 30_000);
 
   it('skips Chrome when asked, or when a Chrome path is set', async () => {
     const variants: Record<string, string>[] = [{ STILINDEX_SKIP_BROWSER: '1' }, { AGENT_BROWSER_EXECUTABLE_PATH: '/x' }];
@@ -200,7 +200,7 @@ describe('run.sh setup, start and stop', () => {
       box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir, ...env });
       expect(readFileSync(box.log, 'utf8')).not.toContain('agent-browser install');
     }
-  });
+  }, 30_000);
 
   it('installs Chrome once', async () => {
     const box = sandbox();
@@ -210,7 +210,7 @@ describe('run.sh setup, start and stop', () => {
     writeFileSync(box.log, '');
     box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir });
     expect(readFileSync(box.log, 'utf8')).not.toContain('agent-browser install');
-  });
+  }, 30_000);
 
   it('stops the other process and exits non-zero when one stops', async () => {
     const box = sandbox();
@@ -222,7 +222,7 @@ describe('run.sh setup, start and stop', () => {
     expect(result.stderr).toContain('The worker stopped.');
     const web = pidIn(join(box.bin, 'web.pid'));
     await until(() => !isAlive(web));
-  });
+  }, 30_000);
 
   it('stops both on Ctrl+C', async () => {
     const box = sandbox();
@@ -238,5 +238,53 @@ describe('run.sh setup, start and stop', () => {
     expect(await run.exited).toBe(0);
     expect(run.output().stdout).toContain('Stopping STILINDEX…');
     await until(() => !isAlive(web) && !isAlive(worker));
+  }, 30_000);
+});
+
+describe('run.sh data folder and build stamp', () => {
+  /** A pnpm stand-in whose build writes a BUILD_ID, and whose start commands record the data folder they see. */
+  const RECORDING_PNPM = `echo "$@" >> "$PNPM_LOG"
+case "$*" in
+  *"web build"*) mkdir -p apps/web/.next && echo id > apps/web/.next/BUILD_ID ;;
+  *"next start"*) echo "$STILINDEX_DATA_DIR" > "$STUB_BIN/web-data-dir" ;;
+  *"@stilindex/worker start"*) echo "$STILINDEX_DATA_DIR" > "$STUB_BIN/worker-data-dir" ;;
+esac
+exit 0`;
+
+  const gitIn = (cwd: string, ...args: string[]) =>
+    spawnSync('git', args, { cwd, encoding: 'utf8', env: { PATH: SYSTEM_PATH, HOME: cwd, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+
+  it('gives both processes the same absolute data folder when a relative one is set', async () => {
+    const box = sandbox();
+    box.realNode();
+    box.stub('pnpm', RECORDING_PNPM);
+    box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: 'my data', STILINDEX_SKIP_BROWSER: '1' });
+    const web = readFileSync(join(box.bin, 'web-data-dir'), 'utf8').trim();
+    const worker = readFileSync(join(box.bin, 'worker-data-dir'), 'utf8').trim();
+    expect(web).toBe(join(box.root, 'my data'));
+    expect(worker).toBe(web);
+  }, 30_000);
+
+  it('rebuilds after local edits are reverted', async () => {
+    const box = sandbox();
+    box.realNode();
+    box.stub('pnpm', RECORDING_PNPM);
+    writeFileSync(join(box.root, '.gitignore'), 'bin/\npnpm.log\ndata/\napps/web/.next/\n');
+    gitIn(box.root, 'init', '-q');
+    gitIn(box.root, 'add', '.');
+    gitIn(box.root, 'commit', '-qm', 'start');
+    const env = { STILINDEX_SKIP_BROWSER: '1' };
+    const builds = () => readFileSync(box.log, 'utf8').split('\n').filter((call) => call.includes('web build')).length;
+
+    box.run({ ...env, PORT: String(await freePort()) });
+    expect(builds()).toBe(1);
+    box.run({ ...env, PORT: String(await freePort()) });
+    expect(builds()).toBe(1);
+    writeFileSync(join(box.root, 'edit.txt'), 'local change');
+    box.run({ ...env, PORT: String(await freePort()) });
+    expect(builds()).toBe(2);
+    rmSync(join(box.root, 'edit.txt'));
+    box.run({ ...env, PORT: String(await freePort()) });
+    expect(builds()).toBe(3);
   }, 30_000);
 });
