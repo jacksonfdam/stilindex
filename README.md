@@ -155,8 +155,13 @@ five pieces usually comes out with only one or two of them applied (see
 [docs/tryon-status.md](docs/tryon-status.md)). To remove it, delete
 `data/local-tryon`.
 
-The 3D step always uses fal.ai. Building a 3D model from an image made on
-your computer uploads that image to fal.ai, and the studio says so.
+The 3D step runs in the cloud (fal.ai) by default, and can instead run on your
+own computer through your own Modly or ComfyUI (TRELLIS.2) install, chosen with
+`STILINDEX_LOCAL_3D_ENGINE` (see
+[docs/configuration.md](docs/configuration.md#local-3d-engines)). When the 3D
+step uses fal.ai, building a model from an image made on your computer uploads
+that image to fal.ai, and the studio says so; the local engines keep it on your
+machine.
 
 ### With a fal.ai key
 
