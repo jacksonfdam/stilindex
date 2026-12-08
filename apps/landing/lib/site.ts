@@ -20,5 +20,5 @@ export const STORE_STATUS: { name: string; status: StoreCheck; note: string }[] 
   { name: 'Gina Tricot', status: 'partial', note: 'Womenswear knitwear only' },
   { name: 'Boozt', status: 'blocked', note: 'robots.txt disallows its categories' },
   { name: 'Carlings', status: 'blocked', note: 'Refused the crawl' },
-  { name: 'Lindex', status: 'failed', note: 'Parser needs work' },
+  { name: 'Lindex', status: 'partial', note: 'No menswear; womenswear not inspected' },
 ];
