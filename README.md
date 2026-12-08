@@ -141,7 +141,7 @@ The app downloads the pieces' pictures from the stores itself.
 |---|---|---|
 | Mac with Apple Silicon, macOS 26 or later, 24 GB or more | Q8_0 | about 7.2 GB |
 | Same, 16 to 23 GB (not yet tested) | Q4_0 | about 5.3 GB |
-| Linux x86-64 with a Vulkan GPU of 8 GB or more (not yet tested) | Q8_0 | about 7.2 GB |
+| Linux x86-64 with a separate graphics card of 8 GB or more and a Vulkan driver (not yet tested) | Q8_0 | about 7.2 GB |
 
 It downloads, into `data/local-tryon/`, a pinned build of
 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) (MIT)

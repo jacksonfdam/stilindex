@@ -90,6 +90,11 @@ describe('largestDeviceLocalHeap', () => {
     expect(largestDeviceLocalHeap(text)).toBe(8 * GiB);
   });
 
+  it('ignores software (CPU) devices and integrated GPUs, whose memory is the system RAM', () => {
+    const text = readFileSync(join(import.meta.dirname, 'fixtures/vulkaninfo-cpu-only.txt'), 'utf8');
+    expect(largestDeviceLocalHeap(text)).toBeNull();
+  });
+
   it('gives null for empty output', () => {
     expect(largestDeviceLocalHeap('')).toBeNull();
   });

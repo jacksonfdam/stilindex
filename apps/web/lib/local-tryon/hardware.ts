@@ -54,7 +54,7 @@ export function qualify(facts: MachineFacts, manifest: Manifest): Qualification 
   if (facts.platform === 'linux') {
     if (facts.arch !== 'x64') return { ok: false, reason: 'Local try-on on Linux needs an x86-64 machine.' };
     if (facts.gpuMemoryBytes === null) {
-      return { ok: false, reason: 'Local try-on on Linux needs a GPU with a working Vulkan driver (vulkaninfo found none).' };
+      return { ok: false, reason: 'Local try-on on Linux needs a separate graphics card with a working Vulkan driver (vulkaninfo found none).' };
     }
     const memory = wholeGiB(facts.gpuMemoryBytes);
     if (memory < MIN_GPU_GB) return { ok: false, reason: `Local try-on needs a GPU with at least ${MIN_GPU_GB} GB; this one has ${memory} GB.` };
@@ -66,17 +66,21 @@ export function qualify(facts: MachineFacts, manifest: Manifest): Qualification 
 }
 
 /**
- * The size of the largest device-local memory heap in `vulkaninfo` output,
- * across every GPU it lists, or null when it lists none.
+ * The size of the largest device-local memory heap of a discrete GPU in
+ * `vulkaninfo` output, or null when it lists none. Software (CPU) devices and
+ * integrated GPUs are skipped: their "device-local" memory is the system RAM.
  */
 export function largestDeviceLocalHeap(vulkaninfoText: string): number | null {
   let largest: number | null = null;
+  let discrete = false;
   let heapSize: number | null = null;
   for (const line of vulkaninfoText.split('\n')) {
+    const deviceType = /deviceType\s*=\s*(\S+)/.exec(line);
+    if (deviceType) discrete = deviceType[1] === 'PHYSICAL_DEVICE_TYPE_DISCRETE_GPU';
     if (/memoryHeaps\[\d+\]/.test(line)) heapSize = null;
     const size = /^\s*size\s*=\s*(\d+)/.exec(line);
     if (size) heapSize = Number(size[1]);
-    if (line.includes('MEMORY_HEAP_DEVICE_LOCAL_BIT') && heapSize !== null) {
+    if (discrete && line.includes('MEMORY_HEAP_DEVICE_LOCAL_BIT') && heapSize !== null) {
       largest = Math.max(largest ?? 0, heapSize);
     }
   }
