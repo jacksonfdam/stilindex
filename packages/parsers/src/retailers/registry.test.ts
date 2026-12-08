@@ -10,7 +10,7 @@ it('has a parser for every store, keyed by its own store id', () => {
 
 it('says honestly which stores were inspected', () => {
   const inspected = STORE_IDS.filter((storeId) => PARSERS[storeId].inspection === 'inspected');
-  expect(inspected.sort()).toEqual(['ginatricot', 'hm', 'kappahl', 'zalando']);
+  expect(inspected.sort()).toEqual(['ginatricot', 'hm', 'kappahl', 'lindex', 'zalando']);
 });
 
 it('gives every parser at least one known backend and a prompt', () => {

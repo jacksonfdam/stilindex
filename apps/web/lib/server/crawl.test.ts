@@ -17,7 +17,7 @@ it('describes a fresh install: samples, worker offline, eleven stores, no jobs',
   expect(status.worker).toEqual({ online: false, runners: [] });
   expect(status.active).toBe(false);
   expect(status.stores).toHaveLength(11);
-  expect(status.stores.filter((store) => store.inspection === 'inspected').map((store) => store.storeId).sort()).toEqual(['ginatricot', 'hm', 'kappahl', 'zalando']);
+  expect(status.stores.filter((store) => store.inspection === 'inspected').map((store) => store.storeId).sort()).toEqual(['ginatricot', 'hm', 'kappahl', 'lindex', 'zalando']);
   expect(status.stores.every((store) => store.job === null && store.runner === null && store.crawledCount === 0 && store.lastCrawledAt === null)).toBe(true);
   expect(status.stores.find((store) => store.storeId === 'hm')).toMatchObject({ name: 'H&M', preferredRunners: ['cloudflare', 'agent-browser', 'obscura'] });
 });
