@@ -16,12 +16,29 @@ describe('landing commands', () => {
 });
 
 describe('store status on the landing page', () => {
-  it('lists all seven stores with what was checked live, as docs/crawl-status.md records it', () => {
-    expect(STORE_STATUS.map((store) => store.name)).toEqual(['Zalando', 'H&M', 'Kappahl', 'Gina Tricot', 'Boozt', 'Carlings', 'Lindex']);
+  it('lists every store with what was checked live, as docs/crawl-status.md records it', () => {
+    expect(STORE_STATUS.map((store) => store.name)).toEqual([
+      'Zalando',
+      'H&M',
+      'Kappahl',
+      'Gina Tricot',
+      'Boozt',
+      'Carlings',
+      'Lindex',
+      'Dressmann',
+      'Brothers',
+      'Jack & Jones',
+      'Uniqlo',
+    ]);
     expect(STORE_STATUS.filter((store) => store.status === 'works').map((store) => store.name)).toEqual(['Zalando', 'H&M', 'Kappahl']);
     expect(STORE_STATUS.find((store) => store.name === 'Gina Tricot')?.status).toBe('partial');
     expect(STORE_STATUS.filter((store) => store.status === 'blocked').map((store) => store.name)).toEqual(['Boozt', 'Carlings']);
-    expect(STORE_STATUS.find((store) => store.name === 'Lindex')?.status).toBe('failed');
-    expect(STORE_STATUS.some((store) => store.status === 'unverified')).toBe(false);
+    expect(STORE_STATUS.find((store) => store.name === 'Lindex')?.status).toBe('partial');
+    expect(STORE_STATUS.filter((store) => store.status === 'unverified').map((store) => store.name)).toEqual([
+      'Dressmann',
+      'Brothers',
+      'Jack & Jones',
+      'Uniqlo',
+    ]);
   });
 });
