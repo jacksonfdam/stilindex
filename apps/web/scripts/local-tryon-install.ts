@@ -13,7 +13,7 @@ import { createInterface } from 'node:readline/promises';
 import { realExec, RunnerError } from '@stilindex/parsers';
 import { downloadVerified } from '../lib/local-tryon/download';
 import { qualify, readMachineFacts } from '../lib/local-tryon/hardware';
-import { decideInstall, gigabytes, readInstalled, runInstall, type InstallPlan } from '../lib/local-tryon/install';
+import { decideInstall, gigabytes, installIsComplete, readInstalled, runInstall, type InstallPlan } from '../lib/local-tryon/install';
 import { loadManifest, type ManifestFile } from '../lib/local-tryon/manifest';
 import { localTryOnPaths } from '../lib/local-tryon/paths';
 
@@ -63,10 +63,13 @@ async function main(): Promise<void> {
   mkdirSync(paths.root, { recursive: true });
   const stats = statfsSync(paths.root);
   const answer = process.env.STILINDEX_LOCAL_TRYON;
+  // An install with a missing or damaged file counts as not installed, so it is offered (and repaired) again.
+  const recorded = readInstalled(paths);
+  const installed = recorded && installIsComplete(recorded, paths) ? recorded : null;
 
   const decision = decideInstall({
     qualification: qualify(await readMachineFacts(realExec), manifest),
-    installed: readInstalled(paths),
+    installed,
     declined: existsSync(paths.declined),
     answer: answer === '1' || answer === '0' ? answer : undefined,
     interactive: Boolean(process.stdin.isTTY),

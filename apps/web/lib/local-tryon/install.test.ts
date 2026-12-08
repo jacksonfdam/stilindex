@@ -1,10 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { Exec } from '@stilindex/parsers';
 import { describe, expect, it } from 'vitest';
 import type { Qualification } from './hardware';
-import { decideInstall, readInstalled, runInstall, type InstalledRecord, type InstallPlan } from './install';
+import { decideInstall, installIsComplete, readInstalled, runInstall, type InstalledRecord, type InstallPlan } from './install';
 import { filesFor, loadManifest, type ManifestFile } from './manifest';
 import { localTryOnPaths } from './paths';
 
@@ -196,5 +196,23 @@ describe('runInstall', () => {
     writeFileSync(paths.declined, '');
     await runInstall(plan, deps);
     expect(existsSync(paths.declined)).toBe(false);
+  });
+});
+
+describe('installIsComplete', () => {
+  it('is true right after an install and false once a file shrinks or the program is gone', async () => {
+    const { paths, plan, deps } = fixture();
+    const result = await runInstall(plan, deps);
+    expect(installIsComplete(result, paths)).toBe(true);
+    writeFileSync(join(paths.root, 'models/d.gguf'), '');
+    expect(installIsComplete(result, paths)).toBe(false);
+  });
+
+  it('is false when sd-cli is missing', async () => {
+    const { paths, plan, deps } = fixture();
+    const result = await runInstall(plan, deps);
+    writeFileSync(join(paths.root, 'models/d.gguf'), 'x');
+    rmSync(paths.sdCli);
+    expect(installIsComplete(result, paths)).toBe(false);
   });
 });

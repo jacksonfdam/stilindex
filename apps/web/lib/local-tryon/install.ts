@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { tail, type Exec } from '@stilindex/parsers';
 import { z } from 'zod';
@@ -82,6 +82,23 @@ export function decideInstall(input: {
   }
   if (!input.interactive) return { action: 'skip', message: '' };
   return { action: 'ask', plan, untested: qualification.untested };
+}
+
+/**
+ * Whether every file the record lists is still there at its recorded size,
+ * and the program is in place. Sizes only: hashing 7 GB on every check would
+ * take too long, and the hashes were checked when the files were downloaded.
+ */
+export function installIsComplete(record: InstalledRecord, paths: Pick<LocalTryOnPaths, 'root' | 'sdCli'>): boolean {
+  if (!existsSync(paths.sdCli)) return false;
+  return record.files.every((file) => {
+    const path = inside(paths.root, file.path);
+    try {
+      return path !== null && statSync(path).size === file.bytes;
+    } catch {
+      return false;
+    }
+  });
 }
 
 export interface InstallDeps {
