@@ -11,7 +11,7 @@ const config: ComfyConfig = {
   url: 'http://127.0.0.1:8188',
   model: 'flux-2-klein-4b-Q8_0.gguf',
   vae: 'flux2-vae.safetensors',
-  clip: 'Qwen3-4B-Q4_K_M.gguf',
+  clip: 'qwen_3_4b.safetensors',
   loaderNode: 'UnetLoaderGGUF',
   loaderInput: 'unet_name',
 };

@@ -23,7 +23,7 @@ export function comfyConfig(env: Record<string, string | undefined> = process.en
     url: env.STILINDEX_COMFY_URL || 'http://127.0.0.1:8188',
     model: env.STILINDEX_COMFY_MODEL || 'flux-2-klein-4b-Q8_0.gguf',
     vae: env.STILINDEX_COMFY_VAE || 'flux2-vae.safetensors',
-    clip: env.STILINDEX_COMFY_CLIP || 'Qwen3-4B-Q4_K_M.gguf',
+    clip: env.STILINDEX_COMFY_CLIP || 'qwen_3_4b.safetensors',
     loaderNode: env.STILINDEX_COMFY_LOADER_NODE || 'UnetLoaderGGUF',
     loaderInput: env.STILINDEX_COMFY_LOADER_INPUT || 'unet_name',
   };

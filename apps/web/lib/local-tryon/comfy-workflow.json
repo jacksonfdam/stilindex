@@ -1,6 +1,6 @@
 {
   "1": { "class_type": "UnetLoaderGGUF", "inputs": { "unet_name": "%MODEL%" } },
-  "2": { "class_type": "CLIPLoaderGGUF", "inputs": { "clip_name": "%CLIP%", "type": "flux" } },
+  "2": { "class_type": "CLIPLoader", "inputs": { "clip_name": "%CLIP%", "type": "flux2" } },
   "3": { "class_type": "VAELoader", "inputs": { "vae_name": "%VAE%" } },
   "4": { "class_type": "LoadImage", "inputs": { "image": "%IMAGE%" } },
   "5": { "class_type": "CLIPTextEncode", "inputs": { "text": "%PROMPT%", "clip": ["2", 0] } },
