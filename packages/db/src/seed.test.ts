@@ -31,7 +31,7 @@ describe('sample catalog', () => {
       expect(product.productUrl).toBe(STORES[product.storeId].homeUrl);
       expect(product.storeLogo).toBe(STORES[product.storeId].monogram);
       expect(SAMPLE_BRANDS).toContain(product.brand);
-      expect(['men', 'all']).toContain(product.department);
+      expect(['men', 'women', 'all']).toContain(product.department);
     }
     expect(new Set(catalog.map((product) => product.id)).size).toBe(catalog.length);
   });

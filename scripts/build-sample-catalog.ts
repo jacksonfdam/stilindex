@@ -76,6 +76,7 @@ const g = (
 
 const CODE = { sharedCode: true };
 const ANYONE = { department: 'all' as const };
+const WOMEN = { department: 'women' as const };
 
 const GARMENTS: Garment[] = [
   // Tops
@@ -142,6 +143,21 @@ const GARMENTS: Garment[] = [
   g('boots', 'footwear', 'Fjällnatt', 'Leather Derby Boots', 'black', [], ['minimalist'], 1399, ['dressmann', 'brothers', 'uniqlo']),
   g('bag', 'accessory', 'Tunnelverk', 'Canvas Holdall', 'olive', [], ['utility'], 499, ['dressmann', 'jackjones', 'uniqlo'], ANYONE),
   g('cargo', 'bottom', 'Nordvakt', 'Relaxed Cargo Trousers', 'olive', ['loose'], ['utility', 'workwear'], 749, ['brothers', 'jackjones', 'uniqlo']),
+
+  // Womenswear, across the stores that carry women's listings
+  g('knit', 'top', 'Skymning Lab', 'Fitted Rib Knit', 'white', ['slim'], ['minimalist'], 399, ['zalando', 'hm', 'kappahl'], WOMEN),
+  g('tee', 'top', 'Nordvakt', 'Boxy Crop Tee', 'black', ['boxy', 'cropped'], ['minimalist', 'grunge'], 279, ['lindex', 'ginatricot', 'hm'], WOMEN),
+  g('shirt', 'top', 'Gråzon Atelier', 'Oversized Poplin Shirt', 'white', ['oversized'], ['minimalist', 'utility'], 549, ['zalando', 'boozt'], WOMEN),
+  g('knit', 'top', 'Kolmörk', 'Regular Wool Jumper', 'charcoal', ['regular'], ['minimalist'], 599, ['kappahl', 'lindex'], WOMEN),
+  g('jeans', 'bottom', 'Fjällnatt', 'Straight Leg Jeans', 'blue', ['straight'], ['minimalist', 'workwear'], 699, ['zalando', 'hm', 'ginatricot'], WOMEN),
+  g('trousers', 'bottom', 'Tunnelverk', 'Wide Tailored Trousers', 'black', ['wide-leg'], ['minimalist', 'post-punk'], 749, ['boozt', 'kappahl'], WOMEN),
+  g('jeans', 'bottom', 'Asfalt Studio', 'Skinny Jeans', 'black', ['skinny'], ['grunge', 'rock'], 599, ['carlings', 'lindex'], WOMEN),
+  g('cargo', 'bottom', 'Nordvakt', 'Relaxed Cargo Trousers', 'olive', ['loose'], ['utility', 'workwear'], 699, ['hm', 'ginatricot'], WOMEN),
+  g('boots', 'footwear', 'Kolmörk', 'Chelsea Ankle Boots', 'black', [], ['minimalist', 'post-punk'], 1299, ['zalando', 'boozt', 'kappahl'], WOMEN),
+  g('sneakers', 'footwear', 'Tunnelverk', 'Clean Low Sneakers', 'white', [], ['minimalist'], 899, ['hm', 'lindex', 'ginatricot'], WOMEN),
+  g('coat', 'outerwear', 'Skymning Lab', 'Longline Wool Coat', 'beige', ['regular'], ['minimalist'], 1899, ['zalando', 'kappahl'], WOMEN),
+  g('jacket', 'outerwear', 'Fjällnatt', 'Boxy Denim Jacket', 'blue', ['boxy'], ['workwear', 'grunge'], 899, ['ginatricot', 'hm'], WOMEN),
+  g('bag', 'accessory', 'Gråzon Atelier', 'Structured Shoulder Bag', 'black', [], ['minimalist'], 549, ['zalando', 'lindex'], WOMEN),
 ];
 
 function buildCatalog(): ProductItem[] {
