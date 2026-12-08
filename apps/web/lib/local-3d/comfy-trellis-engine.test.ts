@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComfyError, type ComfyClient, type ComfyFileRef, type ComfyHistory } from './comfy-client';
 import { comfyTrellisConfig } from './comfy-trellis-config';
-import { createComfyTrellisEngine } from './comfy-trellis-engine';
+import { createComfyTrellisEngine, defaultSleep } from './comfy-trellis-engine';
 import { Model3dError } from './engine';
 
 const GLB: ComfyFileRef = { filename: 'model.glb', subfolder: '3d', type: 'output' };
@@ -48,6 +48,19 @@ describe('comfy-trellis-engine status', () => {
   it('is usable when the server answers and a model is present', async () => {
     const engine = createComfyTrellisEngine({ client: fakeClient(), config });
     expect(await engine.status()).toEqual({ usable: true });
+  });
+});
+
+describe('defaultSleep', () => {
+  it('removes its abort listener when the timer fires, so a long poll does not leak listeners', async () => {
+    const listeners = new Set<unknown>();
+    const signal = {
+      aborted: false,
+      addEventListener: (_type: string, fn: unknown) => listeners.add(fn),
+      removeEventListener: (_type: string, fn: unknown) => listeners.delete(fn),
+    } as unknown as AbortSignal;
+    await defaultSleep(0, signal);
+    expect(listeners.size).toBe(0);
   });
 });
 

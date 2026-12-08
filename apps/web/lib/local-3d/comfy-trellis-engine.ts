@@ -20,13 +20,17 @@ export interface ComfyTrellisEngineDeps {
   seed?: () => number;
 }
 
-const defaultSleep = (ms: number, signal?: AbortSignal) =>
+export const defaultSleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => {
+    const onAbort = () => {
       clearTimeout(timer);
       resolve();
-    });
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 
 async function computeStatus(deps: ComfyTrellisEngineDeps): Promise<Local3dStatus> {
