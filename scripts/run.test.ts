@@ -131,6 +131,7 @@ describe('run.sh prerequisites', () => {
 const STUB_PNPM = `echo "$@" >> "$PNPM_LOG"
 case "$*" in
   *"agent-browser install"*) exit "\${STUB_INSTALL_EXIT:-0}" ;;
+  "local-tryon") exit "\${STUB_LOCAL_TRYON_EXIT:-0}" ;;
   *"next start"*) [ -x "$STUB_BIN/stub-web" ] && exec "$STUB_BIN/stub-web"; exit 0 ;;
   *"@stilindex/worker start"*) [ -x "$STUB_BIN/stub-worker" ] && exec "$STUB_BIN/stub-worker"; exit 0 ;;
 esac
@@ -187,9 +188,20 @@ describe('run.sh setup, start and stop', () => {
     const calls = readFileSync(box.log, 'utf8').trim().split('\n');
     expect(calls[0]).toBe('install --frozen-lockfile');
     expect(calls[1]).toContain('agent-browser install');
-    expect(calls.slice(2, 5)).toEqual(['db:init', '--filter @stilindex/web build', '--filter @stilindex/worker backends']);
+    expect(calls.slice(2, 6)).toEqual(['local-tryon', 'db:init', '--filter @stilindex/web build', '--filter @stilindex/worker backends']);
     expect(calls.some((call) => call.includes('next start'))).toBe(true);
     expect(existsSync(join(dataDir, '.chrome-installed'))).toBe(false);
+  }, 30_000);
+
+  it('keeps going when local try-on cannot be installed', async () => {
+    const box = sandbox();
+    const dataDir = ready(box);
+    const result = box.run({ PORT: String(await freePort()), STILINDEX_DATA_DIR: dataDir, STUB_LOCAL_TRYON_EXIT: '1' });
+    expect(result.stderr).toContain('Local try-on could not be installed. STILINDEX will still start; try-on can use a fal.ai key.');
+    const calls = readFileSync(box.log, 'utf8').trim().split('\n');
+    expect(calls.indexOf('local-tryon')).toBeGreaterThan(calls.findIndex((call) => call.includes('agent-browser install')));
+    expect(calls).toContain('db:init');
+    expect(calls.some((call) => call.includes('next start'))).toBe(true);
   }, 30_000);
 
   it('skips Chrome when asked, or when a Chrome path is set', async () => {

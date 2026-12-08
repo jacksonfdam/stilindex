@@ -3,8 +3,8 @@ import { CATEGORIES, type Category, type OutfitLook } from '@stilindex/core';
 export interface PlannedPiece {
   category: Category;
   title: string;
-  /** A product's picture is sent as its store link; an owned item's photo is uploaded from this machine. */
-  image: { kind: 'product'; url: string } | { kind: 'owned'; id: string };
+  /** A product's picture goes to fal.ai as its store link (the local model gets its id); an owned item's photo is uploaded from this machine. */
+  image: { kind: 'product'; id: string; url: string } | { kind: 'owned'; id: string };
 }
 
 export type TryOnPlan = { ok: true; pieces: PlannedPiece[] } | { ok: false; reason: 'sample' | 'empty' };
@@ -22,7 +22,7 @@ export function tryOnPlan(look: OutfitLook): TryOnPlan {
     if (!piece) continue;
     if (piece.kind === 'product') {
       if (piece.item.source === 'sample') return { ok: false, reason: 'sample' };
-      pieces.push({ category, title: piece.item.title, image: { kind: 'product', url: piece.item.imageUrl } });
+      pieces.push({ category, title: piece.item.title, image: { kind: 'product', id: piece.item.id, url: piece.item.imageUrl } });
     } else {
       pieces.push({ category, title: piece.item.title, image: { kind: 'owned', id: piece.item.id } });
     }

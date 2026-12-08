@@ -36,6 +36,8 @@ Other settings:
 | `OBSCURA_BIN` | `obscura` | Path of the Obscura binary, if it is not on `PATH` |
 | `UV_BIN` | `uv` | Path of `uv`, used to run the browser-use script |
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
+| `STILINDEX_LOCAL_TRYON` | unset | `1` makes `./run.sh` install local try-on without asking, `0` never installs it. Unset, it asks once on a machine that can run it |
+| `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` (15 minutes) | How long one local try-on run may take before it is stopped |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
 
 ## Saving pages to study a store's layout

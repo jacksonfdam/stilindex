@@ -7,8 +7,9 @@ once: fit, aesthetic, palette, the things you refuse to wear and a budget in
 SEK. It then shows products and complete looks from seven Swedish stores, says
 what each look costs and whether it fits your budget, shows where each piece is
 sold and what the alternatives cost elsewhere, and lets you mix freely:
-trousers from one store, a shirt from another. With your own fal.ai key you can
-see a whole look, shoes and bag included, on a photo of yourself.
+trousers from one store, a shirt from another. You can see a whole look, shoes
+and bag included, on a photo of yourself: on your own computer when it can run
+the model, or with your own fal.ai key.
 
 It runs on your own computer. Crawling stores needs real browsers and
 long-running processes, and keeping it local means your photo, your key and
@@ -32,14 +33,17 @@ cd stilindex
 ```
 
 The first run installs the dependencies, downloads Chrome for the
-agent-browser crawl backend, creates the database and builds the app, which
-takes a few minutes. Later runs start in seconds. When it prints
+agent-browser crawl backend, offers to install local try-on (see
+[Try-on](#try-on)), creates the database and builds the app, which takes a few
+minutes. Later runs start in seconds. When it prints
 `STILINDEX is running at http://127.0.0.1:3000`, open that address. The app
 opens on sample looks; nothing is crawled until you ask. Press Ctrl+C to stop.
 
 - `PORT=3100 ./run.sh` uses another port.
 - `STILINDEX_SKIP_BROWSER=1 ./run.sh` skips the Chrome download, for example
   when you set `AGENT_BROWSER_EXECUTABLE_PATH` to a Chrome you already have.
+- `STILINDEX_LOCAL_TRYON=1 ./run.sh` installs local try-on without asking;
+  `STILINDEX_LOCAL_TRYON=0` never installs it.
 
 On Windows, use WSL or Docker.
 
@@ -122,9 +126,39 @@ the binary on your `PATH` (or set `OBSCURA_BIN`).
 
 ## Try-on
 
-The studio dresses a photo of you in a whole look with your own
-[fal.ai](https://fal.ai) key, and can turn the result into a 3D model you can
-turn around.
+The studio dresses a photo of you in a whole look, and can turn the result
+into a 3D model you can turn around. It runs on your own computer when it can,
+and otherwise with your own [fal.ai](https://fal.ai) key.
+
+### On your computer
+
+On a machine that can run it, `./run.sh` offers to install local try-on and
+says how much it downloads before asking. Then the studio offers "On this
+computer" first: no key, no cost, and your photo never leaves your machine.
+The app downloads the pieces' pictures from the stores itself.
+
+| Machine | Model file | Download |
+|---|---|---|
+| Mac with Apple Silicon, macOS 26 or later, 24 GB or more | Q8_0 | about 7.2 GB |
+| Same, 16 to 23 GB (not yet tested) | Q4_0 | about 5.3 GB |
+| Linux x86-64 with a separate graphics card of 8 GB or more and a Vulkan driver (not yet tested) | Q8_0 | about 7.2 GB |
+
+It downloads, into `data/local-tryon/`, a pinned build of
+[stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) (MIT)
+and the [FLUX.2 \[klein\] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)
+model with its Qwen3 4B text encoder and VAE (all Apache 2.0), from GitHub
+and Hugging Face. Every file is pinned to a release or commit and checked
+against its SHA-256 before it is used; an interrupted download resumes on the
+next `./run.sh`. A run takes two to six minutes on an M3 Pro. It keeps your
+face and body well and handles one to three pieces; a full look of four or
+five pieces usually comes out with only one or two of them applied (see
+[docs/tryon-status.md](docs/tryon-status.md)). To remove it, delete
+`data/local-tryon`.
+
+The 3D step always uses fal.ai. Building a 3D model from an image made on
+your computer uploads that image to fal.ai, and the studio says so.
+
+### With a fal.ai key
 
 - Your key stays in your browser: for the tab only, or encrypted with a
   passphrase if you choose to remember it. It is sent only to this app's local
@@ -138,8 +172,8 @@ turn around.
   measurement. The 3D model is rebuilt from that one image; its back is
   guessed and it is not a cloth simulation.
 
-No paid call was made while building STILINDEX, so image quality has not been
-checked. [docs/tryon-status.md](docs/tryon-status.md) lists what was verified
+No paid call was made while building STILINDEX, so fal.ai image quality has
+not been checked. [docs/tryon-status.md](docs/tryon-status.md) lists what was verified
 and how to check it yourself with `pnpm verify:tryon`.
 
 ## Configuration

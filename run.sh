@@ -4,6 +4,7 @@
 #   ./run.sh                     start on http://127.0.0.1:3000
 #   PORT=3100 ./run.sh           use another port
 #   STILINDEX_SKIP_BROWSER=1     do not download Chrome for agent-browser
+#   STILINDEX_LOCAL_TRYON=1      install local try-on without asking (0: never)
 #
 # Written for Bash 3.2 (the version macOS ships), so it avoids newer features.
 set -euo pipefail
@@ -87,6 +88,12 @@ install_chrome() {
   else
     warn "Chrome for agent-browser could not be installed. STILINDEX will still start on sample looks; crawling needs a browser backend. Try again later, or set AGENT_BROWSER_EXECUTABLE_PATH in .env (see docs/configuration.md)."
   fi
+}
+
+# Local try-on is offered on machines that can run it. The installer asks, and never stops the start.
+install_local_tryon() {
+  pnpm local-tryon ||
+    warn "Local try-on could not be installed. STILINDEX will still start; try-on can use a fal.ai key."
 }
 
 # The production build is redone only when the code may have changed since the last one. The stamp
@@ -180,6 +187,7 @@ check_prerequisites
 
 pnpm install --frozen-lockfile
 install_chrome
+install_local_tryon
 pnpm db:init
 build_if_needed
 pnpm --filter @stilindex/worker backends || true
