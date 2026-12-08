@@ -1,0 +1,48 @@
+import type { TryOnErrorCode } from '@/lib/tryon/provider';
+
+/**
+ * The arguments for one shape build, passed after the driver program on the
+ * python command line (`python -c <driver> <...these>`). `repo` is the user's
+ * Hunyuan3D-2.1 install (`STILINDEX_HUNYUAN_DIR`); `seed` keeps a build
+ * repeatable.
+ */
+export interface HunyuanGenerateInput {
+  image: string;
+  output: string;
+  repo: string;
+  seed?: number;
+}
+
+export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
+  return [
+    '--image',
+    input.image,
+    '--output',
+    input.output,
+    '--repo',
+    input.repo,
+    '--seed',
+    String(input.seed ?? 0),
+  ];
+}
+
+export interface HunyuanFailure {
+  code: TryOnErrorCode;
+  message: string;
+}
+
+const OUT_OF_MEMORY = /out of memory|failed to allocate|MTLBuffer|insufficient memory|CUDA out of memory/i;
+
+/** The driver's own exit codes: a directory or import problem, not a run problem. */
+const INSTALL_BROKEN = new Set([2, 3]);
+
+/** What went wrong, from the driver's output, worded for the studio. */
+export function classifyHunyuanFailure(stdout: string, stderr: string, exitCode: number): HunyuanFailure {
+  if (OUT_OF_MEMORY.test(stderr) || OUT_OF_MEMORY.test(stdout)) {
+    return { code: 'local-memory', message: 'This computer ran out of memory for the model. Close other apps and try again.' };
+  }
+  if (INSTALL_BROKEN.has(exitCode)) {
+    return { code: 'local-missing', message: 'Check your Hunyuan3D-2.1 install (STILINDEX_HUNYUAN_DIR).' };
+  }
+  return { code: 'bad-answer', message: `The 3D build stopped without a model (exit code ${exitCode}).` };
+}

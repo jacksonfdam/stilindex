@@ -5,14 +5,14 @@ import { TryOnError } from './provider';
 type Reply = { status: number; body: unknown };
 
 /** A fetch stand-in driven by a scripted list of replies, in call order. */
-function scriptedFetch(replies: Reply[]): { fetch: typeof fetch; calls: { url: string; method: string }[] } {
+function scriptedFetch(replies: Reply[]): { fetch: typeof globalThis.fetch; calls: { url: string; method: string }[] } {
   const calls: { url: string; method: string }[] = [];
   const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     calls.push({ url: String(input), method: init?.method ?? 'GET' });
     const reply = replies.shift();
     if (!reply) throw new Error(`no scripted reply for ${String(input)}`);
     return { ok: reply.status < 400, status: reply.status, json: async () => reply.body } as Response;
-  }) as typeof fetch;
+  }) as typeof globalThis.fetch;
   return { fetch, calls };
 }
 
