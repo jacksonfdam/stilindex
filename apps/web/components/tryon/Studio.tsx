@@ -368,7 +368,9 @@ export function Studio({ title, pieces }: StudioProps) {
         </div>
         {busy && (
           <p id={`${uid}-stop-note`} className="text-xs text-muted-foreground">
-            {rules.isLocal ? 'Stopping ends the run on this computer.' : 'Stopping asks fal.ai to cancel. A run it has already started may still be charged.'}
+            {(model.state.kind === 'running' ? modelIsLocal : rules.isLocal)
+              ? 'Stopping ends the run on this computer.'
+              : 'Stopping asks fal.ai to cancel. A run it has already started may still be charged.'}
           </p>
         )}
         {!canDress && !busy && (
