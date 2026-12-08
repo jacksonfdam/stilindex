@@ -38,20 +38,31 @@ Other settings:
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
 | `STILINDEX_LOCAL_TRYON` | unset | `1` makes `./run.sh` install local try-on without asking, `0` never installs it. Unset, it asks once on a machine that can run it |
 | `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` (15 minutes) | How long one local try-on run may take before it is stopped |
+| `STILINDEX_LOCAL_3D_ENGINE` | `modly` | Which local 3D backend step 6 uses: `modly`, or `hunyuan` for a local Hunyuan3D-2.1 install |
 | `STILINDEX_MODLY_DIR` | unset | Path of your installed [Modly](https://github.com/lightningpixel/modly) checkout. Setting it enables the on-this-computer 3D build in step 6 of the studio. Without it, only the fal.ai Trellis path is offered |
 | `STILINDEX_MODLY_MODEL` | `auto` | Which Modly image-to-3D model to use. `auto` lets Modly pick an installed one |
 | `STILINDEX_MODLY_PYTHON` | `python3` | Python used to run Modly's `agent.py` |
 | `STILINDEX_MODLY_URL` | `http://127.0.0.1:8765` | Where Modly's backend is reachable |
-| `STILINDEX_MODLY_TIMEOUT_MS` | `900000` (15 minutes) | How long one local 3D build may take before it is stopped |
+| `STILINDEX_MODLY_TIMEOUT_MS` | `900000` (15 minutes) | How long one local 3D build may take before it is stopped (Modly). `STILINDEX_LOCAL_3D_TIMEOUT_MS` overrides it for any engine |
+| `STILINDEX_HUNYUAN_DIR` | unset | Path of your Hunyuan3D-2.1 install (Apple-Silicon port). Used when `STILINDEX_LOCAL_3D_ENGINE=hunyuan`; enables the on-this-computer 3D build from that install |
+| `STILINDEX_HUNYUAN_PYTHON` | `<dir>/venv/bin/python` | Python used to run the Hunyuan3D build |
+| `STILINDEX_HUNYUAN_SEED` | `0` | Seed for the Hunyuan3D shape build, for repeatable output |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
 
-## The on-this-computer 3D build (Modly)
+## The on-this-computer 3D build
 
 Step 6 of the studio ("View in 3D") can build the `.glb` either on your
-fal.ai account (Trellis 2, about $0.30) or on this computer, free, with
-[Modly](https://github.com/lightningpixel/modly). STILINDEX does not install or
-launch Modly: you install it yourself, start its backend, and point STILINDEX at
-it with `STILINDEX_MODLY_DIR`.
+fal.ai account (Trellis 2, about $0.30) or on this computer, free. The local
+backend is chosen with `STILINDEX_LOCAL_3D_ENGINE`: `modly` (the default) or
+`hunyuan`. STILINDEX installs or launches neither; you own the install and
+point STILINDEX at it. The studio shows the "On this computer" choice only
+while the chosen engine can run, and the local build needs no fal.ai key.
+
+### Modly
+
+With `STILINDEX_LOCAL_3D_ENGINE=modly`, STILINDEX drives
+[Modly](https://github.com/lightningpixel/modly). You install it yourself, start
+its backend, and point STILINDEX at it with `STILINDEX_MODLY_DIR`.
 
 Start Modly's backend from your Modly checkout before using the local option:
 
@@ -59,9 +70,19 @@ Start Modly's backend from your Modly checkout before using the local option:
 python tools/modly-cli/agent.py dev serve-api --detach
 ```
 
-The studio shows the "On this computer" choice only while Modly is installed,
-its backend answers, and at least one image-to-3D model is available; otherwise
-it offers the fal.ai path alone. The local build needs no fal.ai key.
+The studio offers this choice only while Modly is installed, its backend
+answers, and at least one image-to-3D model is available.
+
+### Hunyuan3D-2.1
+
+With `STILINDEX_LOCAL_3D_ENGINE=hunyuan`, STILINDEX drives a local
+[Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) install
+(the Apple-Silicon/MPS port) that you set up yourself, pointed at with
+`STILINDEX_HUNYUAN_DIR`. It runs the install's own virtualenv python on the
+look image and writes a shape-only `.glb` — no server to start, no fal.ai key.
+A shape-only install produces a grey, untextured mesh; a build takes a few
+minutes. The studio offers this choice only while the install directory and the
+shape weights are present.
 
 ## Saving pages to study a store's layout
 
