@@ -4,7 +4,7 @@ export const CATEGORIES = ['top', 'outerwear', 'bottom', 'footwear', 'accessory'
 export const CategorySchema = z.enum(CATEGORIES);
 export type Category = z.infer<typeof CategorySchema>;
 
-export const STORE_IDS = ['zalando', 'boozt', 'lindex', 'ginatricot', 'carlings', 'kappahl', 'hm'] as const;
+export const STORE_IDS = ['zalando', 'boozt', 'lindex', 'ginatricot', 'carlings', 'kappahl', 'hm', 'dressmann', 'brothers', 'jackjones', 'uniqlo'] as const;
 export const StoreIdSchema = z.enum(STORE_IDS);
 export type StoreId = z.infer<typeof StoreIdSchema>;
 
