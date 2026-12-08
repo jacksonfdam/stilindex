@@ -67,16 +67,21 @@ export async function buildReferences(
 /**
  * The instruction for the local model, numbered like the references. Only
  * slots are named, never product names or brands, as in the fal.ai prompt.
+ * Store pictures often show the piece on a model, and FLUX.2 [klein] copies
+ * that person's face, tattoos and other clothes unless told not to (seen in
+ * the first real runs), so the prompt says to take only the piece.
  */
 export function buildLocalPrompt(order: Category[], layout: 'separate' | 'grid'): string {
   const pieces =
     layout === 'separate'
-      ? order.map((category, index) => `Image ${index + 2} is the ${SLOT_WORDS[category]}.`).join(' ')
-      : `Image 2 shows the pieces in a grid, left to right, top to bottom: ${order.map((category) => `the ${SLOT_WORDS[category]}`).join(', ')}.`;
+      ? order.map((category, index) => `Image ${index + 2} is a product photo of the ${SLOT_WORDS[category]}.`).join(' ')
+      : `Image 2 shows product photos of the pieces in a grid, left to right, top to bottom: ${order.map((category) => `the ${SLOT_WORDS[category]}`).join(', ')}.`;
   return [
-    'Image 1 is the person.',
+    'Image 1 is the person to dress.',
     pieces,
-    'Dress the person from image 1 in exactly these items, so each looks like its picture in cut, colour and detail.',
+    'From each product photo take only that piece, and ignore everything else in it: any model wearing it, their face, hair, skin, tattoos, pose and other clothing.',
+    'Change only those pieces on the person in image 1, so each looks like its product photo in cut, colour and detail.',
+    'Keep everything else about the person in image 1 exactly as it is, including the clothes that are not being replaced.',
     ...DRESSING_RULES,
   ].join(' ');
 }

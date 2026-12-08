@@ -50,16 +50,27 @@ describe('buildReferences', () => {
 describe('buildLocalPrompt', () => {
   it('numbers separate references after the person', () => {
     const prompt = buildLocalPrompt(['top', 'bottom'], 'separate');
-    expect(prompt).toContain('Image 1 is the person.');
-    expect(prompt).toContain('Image 2 is the top.');
-    expect(prompt).toContain('Image 3 is the trousers.');
+    expect(prompt).toContain('Image 1 is the person to dress.');
+    expect(prompt).toContain('Image 2 is a product photo of the top.');
+    expect(prompt).toContain('Image 3 is a product photo of the trousers.');
     expect(prompt).toContain('Keep the face, body shape, skin tone, hair and pose');
   });
 
   it('describes a grid by position', () => {
     const prompt = buildLocalPrompt(['top', 'bottom', 'footwear', 'accessory'], 'grid');
-    expect(prompt).toContain('Image 2 shows the pieces in a grid, left to right, top to bottom: the top, the trousers, the shoes, the accessory.');
+    expect(prompt).toContain('Image 2 shows product photos of the pieces in a grid, left to right, top to bottom: the top, the trousers, the shoes, the accessory.');
     expect(prompt).toContain('Keep the face, body shape, skin tone, hair and pose');
+  });
+});
+
+describe('buildLocalPrompt, product photos with a model in them', () => {
+  // Store pictures often show the piece on a model; the model copied that person's beard, tattoos and jeans.
+  it('takes only the piece from each product photo and keeps the rest of the person', () => {
+    for (const layout of ['separate', 'grid'] as const) {
+      const prompt = buildLocalPrompt(['top'], layout);
+      expect(prompt).toContain('From each product photo take only that piece, and ignore everything else in it: any model wearing it, their face, hair, skin, tattoos, pose and other clothing.');
+      expect(prompt).toContain('Keep everything else about the person in image 1 exactly as it is, including the clothes that are not being replaced.');
+    }
   });
 });
 
