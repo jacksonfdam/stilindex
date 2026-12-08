@@ -5,7 +5,17 @@ export type ImageRef = { kind: 'url'; url: string } | { kind: 'blob'; blob: Blob
 
 export type TryOnStep = 'upload' | 'look' | 'model';
 
-export type TryOnErrorCode = 'unauthorized' | 'no-credit' | 'rejected' | 'unreachable-image' | 'timeout' | 'bad-answer' | 'network';
+export type TryOnErrorCode =
+  | 'unauthorized'
+  | 'no-credit'
+  | 'rejected'
+  | 'unreachable-image'
+  | 'timeout'
+  | 'bad-answer'
+  | 'network'
+  | 'local-missing'
+  | 'local-memory'
+  | 'busy';
 
 /** A try-on step failed. `message` is written for the user and never contains the key. */
 export class TryOnError extends Error {
