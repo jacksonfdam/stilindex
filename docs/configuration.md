@@ -36,6 +36,23 @@ Other settings:
 | `OBSCURA_BIN` | `obscura` | Path of the Obscura binary, if it is not on `PATH` |
 | `UV_BIN` | `uv` | Path of `uv`, used to run the browser-use script |
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
+| `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
+
+## Saving pages to study a store's layout
+
+Writing a parser for a store means knowing how its pages are built. With
+`STILINDEX_SAVE_PAGES=1` in `.env`, the worker also writes each page it reads
+during a crawl to `data/pages/<host>/`. That is the HTML exactly as the crawl
+received it, after the backend rendered it. A file `pages.jsonl` in the same
+folder records the address, final address, status, backend and time of each
+page.
+
+The crawl runs the same way and follows the same rules with or without this
+setting. Pages are only saved, never sent anywhere. A deep crawl can write up
+to 80 pages, which can take tens of megabytes. `data/pages/` is git-ignored;
+delete it once you are done. Restart the worker after you change the setting.
+Only pages read as HTML are saved: a structured backend returns data, not a
+page.
 
 ## Which backend needs what
 
