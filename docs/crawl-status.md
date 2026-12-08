@@ -57,7 +57,8 @@ parser. It has not been tried on the other stores.
 ## Not verified
 
 - Reduced-price markup on H&M and Gina Tricot (no reduced product was on the inspected pages).
-- Women's listings for H&M, Kappahl and Zalando.
+- Women's listings for H&M and Kappahl.
+- A women's Zalando crawl with the known women's category pages (added 2026-12-08). Before that, a women's crawl found its pages from the men's home page and read 170 products from 4 filtered or search pages; the parser reads the cards on those pages without dropping any.
 - Whether Zalando's later pages hold other products in the place of the 15 it repeats from page 1.
 - Whether the H&M and Zalando results look right product by product in Browse
   (counts and categories were checked, individual cards were not).
