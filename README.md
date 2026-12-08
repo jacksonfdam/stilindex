@@ -103,7 +103,7 @@ What was checked against the live stores (details in
 | Gina Tricot | Works for knitwear (womenswear only) |
 | Boozt | Nothing crawlable: its robots.txt disallows the category pages |
 | Carlings | Blocked: its robots.txt answered 403 |
-| Lindex | Womenswear only: a store-specific parser reads the first 36 products of each category. Not yet run in a crawl |
+| Lindex | Works for womenswear: about 300 products, the first 36 of each category. Lindex has no menswear |
 
 Results depend on the backends you have and the network you crawl from: H&M
 refused one backend and answered another.
