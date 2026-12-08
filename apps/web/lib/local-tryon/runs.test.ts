@@ -1,22 +1,23 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { RunnerError, type Exec } from '@stilindex/parsers';
-import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import sharp from 'sharp';
+import { EngineError, type GenerateInput, type LocalEngine } from './engine';
 import { ImageFetchError } from './fetch-image';
-import type { InstalledRecord } from './install';
 import { localTryOnPaths, type LocalTryOnPaths } from './paths';
 import { createRunManager, type RunManager, type RunPiece } from './runs';
 import type { LocalStatus } from './status';
 
-const USABLE: LocalStatus = { usable: true, untested: false, version: 'sd 682da3a' };
+const USABLE: LocalStatus = { usable: true, untested: false, version: 'test-engine 1' };
 
 const image = (colour = '#cc3366') =>
   sharp({ create: { width: 60, height: 80, channels: 3, background: colour } })
     .jpeg()
     .toBuffer()
     .then((buffer) => new Uint8Array(buffer));
+
+const pngBytes = () => sharp({ create: { width: 8, height: 8, channels: 3, background: '#fff' } }).png().toBuffer();
 
 let paths: LocalTryOnPaths;
 let clock: number;
@@ -25,32 +26,24 @@ beforeEach(() => {
   paths = localTryOnPaths(mkdtempSync(join(tmpdir(), 'stilindex-runs-')));
   clock = 0;
   mkdirSync(paths.root, { recursive: true });
-  const record: InstalledRecord = {
-    manifestVersion: 1,
-    platform: 'darwin-arm64',
-    size: 'q8',
-    files: [
-      { id: 'diffusion-q8', path: 'models/d.gguf', bytes: 1, sha256: 'a'.repeat(64) },
-      { id: 'text-encoder', path: 'models/t.gguf', bytes: 1, sha256: 'a'.repeat(64) },
-      { id: 'vae', path: 'models/v.safetensors', bytes: 1, sha256: 'a'.repeat(64) },
-    ],
-    installedAt: '2026-12-08T10:00:00.000Z',
-  };
-  writeFileSync(paths.installed, JSON.stringify(record));
 });
 
-/** An sd-cli stand-in that writes the image it was asked for. */
-const writesImage: Exec = async (_file, args) => {
-  writeFileSync(args[args.indexOf('-o') + 1]!, await sharp({ create: { width: 8, height: 8, channels: 3, background: '#fff' } }).png().toBuffer());
-  return { stdout: '', stderr: '', exitCode: 0 };
+/** An engine stand-in that writes the image it was asked for. */
+const writesImage = async (input: GenerateInput): Promise<void> => {
+  writeFileSync(input.output, await pngBytes());
 };
 
-/** An sd-cli stand-in that runs until it is stopped. */
-const runsUntilStopped: Exec = (_file, _args, options) =>
-  new Promise((_resolve, reject) => options.signal?.addEventListener('abort', () => reject(new RunnerError('cancelled', 'sd-cli was stopped.'))));
+/** An engine stand-in that runs until the run is stopped. */
+const runsUntilStopped = (input: GenerateInput): Promise<void> =>
+  new Promise((_resolve, reject) => input.signal.addEventListener('abort', () => reject(new Error('stopped'))));
 
-function manager(exec: Exec = writesImage, overrides: Partial<Parameters<typeof createRunManager>[0]> = {}): RunManager {
-  return createRunManager({ exec, paths, status: async () => USABLE, now: () => clock, timeoutMs: 900_000, abandonAfterMs: 60_000, ...overrides });
+const engine = (generate: LocalEngine['generate'] = writesImage, status: LocalEngine['status'] = async () => USABLE): LocalEngine => ({
+  status,
+  generate,
+});
+
+function manager(localEngine: LocalEngine = engine(), overrides: Partial<Parameters<typeof createRunManager>[0]> = {}): RunManager {
+  return createRunManager({ engine: localEngine, paths, now: () => clock, timeoutMs: 900_000, abandonAfterMs: 60_000, ...overrides });
 }
 
 const piece = async (overrides: Partial<RunPiece> = {}): Promise<RunPiece> => {
@@ -72,7 +65,7 @@ const settled = async (runs: RunManager, id: string) => {
 const filesIn = (id: string) => readdirSync(join(paths.runs, id)).sort();
 
 describe('run manager', () => {
-  it('runs sd-cli and keeps only the finished image', async () => {
+  it('runs the engine and keeps only the finished image', async () => {
     const runs = manager();
     const id = await start(runs);
     expect(runs.get(id)?.status).toBe('running');
@@ -81,43 +74,49 @@ describe('run manager', () => {
     expect(runs.imagePath(id)).toBe(join(paths.runs, id, 'out.png'));
   });
 
-  it('passes the installed model files and the time limit to sd-cli', async () => {
-    let seen: { args: string[]; timeoutMs: number } | undefined;
-    const runs = manager(async (file, args, options) => {
-      seen = { args, timeoutMs: options.timeoutMs };
-      return writesImage(file, args, options);
-    });
-    await settled(runs, await start(runs));
-    expect(seen?.args[seen.args.indexOf('--diffusion-model') + 1]).toBe(join(paths.root, 'models/d.gguf'));
-    expect(seen?.args[seen.args.indexOf('--llm') + 1]).toBe(join(paths.root, 'models/t.gguf'));
-    expect(seen?.timeoutMs).toBe(900_000);
+  it('hands the engine the references, prompt, size and seed', async () => {
+    let seen: GenerateInput | undefined;
+    const runs = manager(
+      engine(async (input) => {
+        seen = input;
+        await writesImage(input);
+      }),
+    );
+    const id = await start(runs);
+    await settled(runs, id);
+    expect(seen?.references).toHaveLength(2);
+    expect(seen?.references[0]).toBe(join(paths.runs, id, 'person.png'));
+    expect(seen?.output).toBe(join(paths.runs, id, 'out.png'));
+    expect(seen?.prompt).toContain('the top');
+    expect(seen?.size.width).toBeGreaterThan(0);
+    expect(seen?.seed).toBeGreaterThanOrEqual(0);
   });
 
   it('refuses a second run while one is going', async () => {
-    const runs = manager(runsUntilStopped);
+    const runs = manager(engine(runsUntilStopped));
     const first = await start(runs);
     expect(runs.start({ photo: await image(), pieces: [await piece()] })).toEqual({ busy: first });
     runs.cancel(first);
   });
 
   it('stops a run on request and deletes its inputs', async () => {
-    const runs = manager(runsUntilStopped);
+    const runs = manager(engine(runsUntilStopped));
     const id = await start(runs);
-    await vi.waitFor(() => expect(existsSync(join(paths.runs, id, 'person.png'))).toBe(true));
+    await vi.waitFor(() => expect(existsSync(join(paths.runs, id, 'person-input'))).toBe(true));
     expect(runs.cancel(id)).toBe(true);
     expect(await settled(runs, id)).toEqual({ id, status: 'failed', code: 'timeout', message: 'The run was stopped.' });
     expect(filesIn(id)).toEqual([]);
   });
 
-  it('reports a run that ran past the time limit', async () => {
-    const runs = manager(async () => {
-      throw new RunnerError('timeout', 'sd-cli did not finish within 900 s.');
-    });
-    expect(await settled(runs, await start(runs))).toMatchObject({ status: 'failed', code: 'timeout', message: expect.stringContaining('15 minutes') });
+  it('stops and reports a run that runs past the time limit', async () => {
+    const runs = manager(engine(runsUntilStopped), { timeoutMs: 120 });
+    const result = await settled(runs, await start(runs));
+    expect(result).toMatchObject({ status: 'failed', code: 'timeout' });
+    if (result.status === 'failed') expect(result.message).toContain('longer than');
   });
 
   it('stops a run nobody has asked about for a minute', async () => {
-    const runs = manager(runsUntilStopped);
+    const runs = manager(engine(runsUntilStopped));
     const id = await start(runs);
     clock = 30_000;
     runs.get(id);
@@ -146,18 +145,22 @@ describe('run manager', () => {
     });
   });
 
-  it('reports running out of memory', async () => {
-    const runs = manager(async () => ({ stdout: '', stderr: 'ggml_metal: out of memory', exitCode: 1 }));
+  it('reports the engine running out of memory', async () => {
+    const runs = manager(
+      engine(async () => {
+        throw new EngineError('local-memory', 'This computer ran out of memory for the model.');
+      }),
+    );
     expect(await settled(runs, await start(runs))).toMatchObject({ status: 'failed', code: 'local-memory' });
   });
 
   it('reports a run that ends without an image', async () => {
-    const runs = manager(async () => ({ stdout: '', stderr: '', exitCode: 0 }));
+    const runs = manager(engine(async () => undefined));
     expect(await settled(runs, await start(runs))).toMatchObject({ status: 'failed', code: 'bad-answer' });
   });
 
   it('refuses to start when local try-on is not usable', async () => {
-    const runs = manager(writesImage, { status: async () => ({ usable: false, code: 'broken', message: 'Local try-on is incomplete.' }) });
+    const runs = manager(engine(writesImage, async () => ({ usable: false, code: 'broken', message: 'Local try-on is incomplete.' })));
     expect(await settled(runs, await start(runs))).toMatchObject({ status: 'failed', code: 'local-missing', message: 'Local try-on is incomplete.' });
   });
 
@@ -177,7 +180,7 @@ describe('run manager', () => {
   it('deletes the inputs a killed server left behind', () => {
     const left = join(paths.runs, '0b6ea9a0-46b4-4e35-9e7a-2cbd3c43a6cb');
     mkdirSync(left, { recursive: true });
-    writeFileSync(join(left, 'person.png'), 'photo');
+    writeFileSync(join(left, 'person-input'), 'photo');
     writeFileSync(join(left, 'out.png'), 'image');
     manager();
     expect(readdirSync(left)).toEqual(['out.png']);

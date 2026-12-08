@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeProduct } from '@stilindex/core/testing';
 import { upsertProducts } from '@stilindex/db';
-import type { Exec } from '@stilindex/parsers';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getContext } from '@/lib/server/context';
+import type { GenerateInput, LocalEngine } from '@/lib/local-tryon/engine';
 import { localTryOnPaths } from '@/lib/local-tryon/paths';
 import { createRunManager, useRunManager } from '@/lib/local-tryon/runs';
 import type { LocalStatus } from '@/lib/local-tryon/status';
@@ -32,27 +32,18 @@ withTempDataDir();
 
 const jpeg = async () => new Uint8Array(await sharp({ create: { width: 60, height: 80, channels: 3, background: '#ffffff' } }).jpeg().toBuffer());
 
-/** sd-cli stand-ins: one that writes an image, one that runs until it is stopped. */
-const writesImage: Exec = async (_file, args) => {
-  writeFileSync(args[args.indexOf('-o') + 1]!, await sharp({ create: { width: 8, height: 8, channels: 3, background: '#fff' } }).png().toBuffer());
-  return { stdout: '', stderr: '', exitCode: 0 };
+/** Engine stand-ins: one that writes an image, one that runs until it is stopped. */
+const writesImage = async (input: GenerateInput): Promise<void> => {
+  writeFileSync(input.output, await sharp({ create: { width: 8, height: 8, channels: 3, background: '#fff' } }).png().toBuffer());
 };
-const hangs: Exec = (_file, _args, options) => new Promise((_resolve, reject) => options.signal?.addEventListener('abort', () => reject(new Error('stopped'))));
+const hangs = (input: GenerateInput): Promise<void> =>
+  new Promise((_resolve, reject) => input.signal.addEventListener('abort', () => reject(new Error('stopped'))));
 
-function useManager(exec: Exec) {
+function useManager(generate: LocalEngine['generate']) {
   const paths = localTryOnPaths(mkdtempSync(join(tmpdir(), 'stilindex-route-runs-')));
   mkdirSync(paths.root, { recursive: true });
-  writeFileSync(
-    paths.installed,
-    JSON.stringify({
-      manifestVersion: 1,
-      platform: 'darwin-arm64',
-      size: 'q8',
-      files: ['diffusion-q8', 'text-encoder', 'vae'].map((id) => ({ id, path: `models/${id}`, bytes: 1, sha256: 'a'.repeat(64) })),
-      installedAt: '2026-12-08T10:00:00.000Z',
-    }),
-  );
-  useRunManager(createRunManager({ exec, paths, status: async () => status.current, now: Date.now, timeoutMs: 60_000, abandonAfterMs: 60_000 }));
+  const engine: LocalEngine = { status: async () => status.current, generate };
+  useRunManager(createRunManager({ engine, paths, now: Date.now, timeoutMs: 60_000, abandonAfterMs: 60_000 }));
 }
 
 const SHIRT = makeProduct({ id: 'zalando:shirt-1', storeId: 'zalando', source: 'crawl', category: 'top', imageUrl: 'https://img.zalando.test/shirt.jpg' });

@@ -2,15 +2,13 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Category } from '@stilindex/core';
-import { realExec, RunnerError, type Exec } from '@stilindex/parsers';
 import sharp from 'sharp';
 import type { TryOnErrorCode } from '@/lib/tryon/provider';
+import { EngineError, type LocalEngine } from './engine';
 import { ImageFetchError } from './fetch-image';
-import { readInstalled } from './install';
 import { localTryOnPaths, type LocalTryOnPaths } from './paths';
+import { realLocalEngine } from './select-engine';
 import { buildLocalPrompt, buildReferences, outputSize, type RefPiece } from './references';
-import { classifySdFailure, sdArgs } from './sd-cli';
-import { localTryOnStatus, type LocalStatus } from './status';
 
 export type RunState =
   | { id: string; status: 'running'; note: string }
@@ -25,9 +23,9 @@ export interface RunPiece {
 }
 
 export interface RunManagerDeps {
-  exec: Exec;
+  /** The backend that actually dresses the look on this computer. */
+  engine: LocalEngine;
   paths: LocalTryOnPaths;
-  status: () => Promise<LocalStatus>;
   now: () => number;
   timeoutMs: number;
   /** A running run nobody has asked about for this long is stopped: its tab was closed. */
@@ -51,6 +49,9 @@ export const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const OUTPUT = 'out.png';
 const PERSON_INPUT = 'person-input';
 
+/** Why a run's signal was aborted, so the user sees the right reason. */
+const ABORT_TIMEOUT = 'timeout';
+
 class RunFailure extends Error {
   constructor(
     readonly code: TryOnErrorCode,
@@ -71,14 +72,14 @@ function deleteInputs(dir: string): void {
 
 /**
  * Runs local try-on jobs one at a time: the person photo and the pieces'
- * pictures go in, sd-cli runs, one image comes out. The photo and every
- * other input are deleted when a run ends, however it ends, and again at
- * start-up in case the server was stopped mid-run.
+ * pictures go in, the engine dresses the look, one image comes out. The photo
+ * and every other input are deleted when a run ends, however it ends, and
+ * again at start-up in case the server was stopped mid-run.
  */
 export function createRunManager(deps: RunManagerDeps): RunManager {
   const keep = deps.keep ?? 10;
   const states = new Map<string, RunState>();
-  let current: { id: string; controller: AbortController; lastAsked: number } | null = null;
+  let current: { id: string; controller: AbortController; lastAsked: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
   if (existsSync(deps.paths.runs)) {
     for (const name of readdirSync(deps.paths.runs)) deleteInputs(join(deps.paths.runs, name));
@@ -103,22 +104,20 @@ export function createRunManager(deps: RunManagerDeps): RunManager {
     }
   };
 
+  const stoppedFailure = (signal: AbortSignal): RunFailure =>
+    signal.reason === ABORT_TIMEOUT
+      ? new RunFailure('timeout', `The run took longer than ${Math.max(1, Math.round(deps.timeoutMs / 60_000))} minutes and was stopped.`)
+      : new RunFailure('timeout', 'The run was stopped.');
+
   async function execute(id: string, pieces: RunPiece[], signal: AbortSignal): Promise<RunState> {
     const dir = runDir(id);
-    const status = await deps.status();
+    const status = await deps.engine.status();
     if (!status.usable) throw new RunFailure('local-missing', status.message);
-    const record = readInstalled(deps.paths);
-    const fileOf = (match: (fileId: string) => boolean) => {
-      const file = record?.files.find((entry) => match(entry.id));
-      if (!file) throw new RunFailure('local-missing', 'Local try-on files are missing. Run STILINDEX_LOCAL_TRYON=1 ./run.sh to repair it.');
-      return join(deps.paths.root, file.path);
-    };
-    const files = { diffusion: fileOf((fileId) => fileId.startsWith('diffusion-')), textEncoder: fileOf((fileId) => fileId === 'text-encoder'), vae: fileOf((fileId) => fileId === 'vae') };
 
     setNote(id, 'downloading the pieces’ pictures');
     const loaded: RefPiece[] = [];
     for (const piece of pieces) {
-      if (signal.aborted) throw new RunFailure('timeout', 'The run was stopped.');
+      if (signal.aborted) throw stoppedFailure(signal);
       try {
         loaded.push({ category: piece.category, bytes: await piece.load() });
       } catch (error) {
@@ -140,42 +139,47 @@ export function createRunManager(deps: RunManagerDeps): RunManager {
     } catch {
       throw new RunFailure('bad-answer', 'One of the pictures could not be prepared for the model.');
     }
-    if (signal.aborted) throw new RunFailure('timeout', 'The run was stopped.');
+    if (signal.aborted) throw stoppedFailure(signal);
 
     setNote(id, 'dressing the photo on this computer; this takes a few minutes');
     const seed = randomInt(0, 2 ** 31 - 1);
     const output = join(dir, OUTPUT);
-    let result: { stderr: string; exitCode: number };
     try {
-      result = await deps.exec(
-        deps.paths.sdCli,
-        sdArgs({ files, references: references.files, prompt: buildLocalPrompt(references.order, references.layout), size, seed, output }),
-        { timeoutMs: deps.timeoutMs, maxBytes: 8_000_000, signal },
-      );
+      await deps.engine.generate({
+        references: references.files,
+        layout: references.layout,
+        order: references.order,
+        prompt: buildLocalPrompt(references.order, references.layout),
+        size,
+        seed,
+        output,
+        dir,
+        signal,
+      });
     } catch (error) {
-      if (error instanceof RunnerError && error.code === 'cancelled') throw new RunFailure('timeout', 'The run was stopped.');
-      if (error instanceof RunnerError && error.code === 'timeout') {
-        throw new RunFailure('timeout', `The run took longer than ${Math.round(deps.timeoutMs / 60_000)} minutes and was stopped.`);
-      }
-      if (error instanceof RunnerError && error.code === 'missing') {
-        throw new RunFailure('local-missing', 'Local try-on files are missing. Run STILINDEX_LOCAL_TRYON=1 ./run.sh to repair it.');
-      }
+      if (signal.aborted) throw stoppedFailure(signal);
+      if (error instanceof EngineError) throw new RunFailure(error.code, error.message);
       throw new RunFailure('bad-answer', 'The model on this computer could not be run.');
-    }
-    if (result.exitCode !== 0) {
-      const failure = classifySdFailure(result.stderr, result.exitCode);
-      throw new RunFailure(failure.code, failure.message);
     }
     if (!existsSync(output)) throw new RunFailure('bad-answer', 'The model on this computer finished without an image.');
     return { id, status: 'done', seed };
   }
+
+  const clearCurrent = (id: string) => {
+    if (current?.id === id) {
+      clearTimeout(current.timer);
+      current = null;
+    }
+  };
 
   return {
     start({ photo, pieces }) {
       if (current) return { busy: current.id };
       const id = randomUUID();
       const controller = new AbortController();
-      current = { id, controller, lastAsked: deps.now() };
+      const timer = setTimeout(() => controller.abort(ABORT_TIMEOUT), deps.timeoutMs);
+      if (typeof timer.unref === 'function') timer.unref();
+      current = { id, controller, lastAsked: deps.now(), timer };
       const state: RunState = { id, status: 'running', note: 'preparing the pieces' };
       states.set(id, state);
 
@@ -193,7 +197,7 @@ export function createRunManager(deps: RunManagerDeps): RunManager {
         .then((final) => {
           deleteInputs(dir);
           states.set(id, final);
-          if (current?.id === id) current = null;
+          clearCurrent(id);
           prune();
         });
       return state;
@@ -230,9 +234,8 @@ const SWEEP_EVERY_MS = 5_000;
 export function runManager(): RunManager {
   if (!holder.__stilindexRuns) {
     const manager = createRunManager({
-      exec: realExec,
+      engine: realLocalEngine(),
       paths: localTryOnPaths(),
-      status: () => localTryOnStatus(),
       now: Date.now,
       timeoutMs: Number(process.env.STILINDEX_LOCAL_TRYON_TIMEOUT_MS) || 15 * 60_000,
       abandonAfterMs: 60_000,
