@@ -45,15 +45,33 @@ describe('H&M parser', () => {
     expect(hmParser.pageUrl(`${URL_1}?page=2`, 3, page)).toBe(`${URL_1}?page=3`);
   });
 
-  it('knows the men’s category pages, all on its own host, and discovers the women’s', () => {
-    for (const category of CATEGORIES) {
-      const urls = hmParser.listingUrls('men', category);
-      if (urls === 'discover') throw new Error('expected known pages');
-      expect(urls.length).toBeGreaterThan(0);
-      for (const url of urls) expect(() => assertAllowedUrl('hm', url)).not.toThrow();
+  it('knows the category pages of both departments, all on its own host', () => {
+    for (const department of ['men', 'women'] as const) {
+      for (const category of CATEGORIES) {
+        const urls = hmParser.listingUrls(department, category);
+        if (urls === 'discover') throw new Error(`expected known ${department}'s pages`);
+        expect(urls.length).toBeGreaterThan(0);
+        for (const url of urls) expect(() => assertAllowedUrl('hm', url)).not.toThrow();
+      }
     }
-    expect(hmParser.listingUrls('women', 'top')).toBe('discover');
     expect(hmParser.inspection).toBe('inspected');
+  });
+
+  it('reads the women’s pages from the women’s menu, so a women’s crawl never needs the home page', () => {
+    const women = 'https://www2.hm.com/sv_se/dam';
+    expect(hmParser.listingUrls('women', 'top')).toEqual([
+      `${women}/produkter/toppar.html`,
+      `${women}/produkter/skjortor-blusar.html`,
+      `${women}/produkter/koftor-trojor.html`,
+    ]);
+    expect(hmParser.listingUrls('women', 'outerwear')).toEqual([`${women}/produkter/jackor-kappor.html`]);
+    expect(hmParser.listingUrls('women', 'bottom')).toEqual([
+      `${women}/produkter/byxor.html`,
+      `${women}/produkter/jeans.html`,
+      `${women}/produkter/kjolar.html`,
+    ]);
+    expect(hmParser.listingUrls('women', 'footwear')).toEqual([`${women}/skor/visa-alla.html`]);
+    expect(hmParser.listingUrls('women', 'accessory')).toEqual([`${women}/accessoarer/visa-alla.html`]);
   });
 
   it('produces products that all pass normalisation', () => {
