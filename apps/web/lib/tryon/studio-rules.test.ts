@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { LocalStatus } from '@/lib/local-tryon/status';
 import { DEFAULT_LOOK_ENDPOINT, LOCAL_LOOK_ENDPOINT } from './endpoints';
-import { stepRules } from './studio-rules';
+import { consentStorageKey, stepRules } from './studio-rules';
 
 const USABLE: LocalStatus = { usable: true, untested: false, version: 'sd' };
-const base = { local: USABLE, hasKey: false, agreed: true, hasPhoto: true, busy: false };
+const base = { local: USABLE, hasKey: false, agreed: true, hasPhoto: true, busy: false, pieceCount: 2 };
 
 describe('stepRules', () => {
   it('lets the local model dress without a key, for free', () => {
-    expect(stepRules({ ...base, endpoint: LOCAL_LOOK_ENDPOINT })).toEqual({ isLocal: true, needsKey: false, canDress: true, missing: '', costLabel: 'Free' });
+    expect(stepRules({ ...base, endpoint: LOCAL_LOOK_ENDPOINT })).toEqual({ isLocal: true, needsKey: false, canDress: true, missing: '', costLabel: 'Free', fullLookWarning: false });
   });
 
   it('needs a key for a fal.ai model', () => {
@@ -27,5 +27,21 @@ describe('stepRules', () => {
 
   it('cannot dress while a run is going', () => {
     expect(stepRules({ ...base, busy: true, endpoint: LOCAL_LOOK_ENDPOINT }).canDress).toBe(false);
+  });
+});
+
+describe('full looks on this computer', () => {
+  // On the real check, four or five pieces mostly came out with only one or two applied.
+  it('warns when the local model gets four or more pieces', () => {
+    expect(stepRules({ ...base, pieceCount: 4, endpoint: LOCAL_LOOK_ENDPOINT }).fullLookWarning).toBe(true);
+    expect(stepRules({ ...base, pieceCount: 3, endpoint: LOCAL_LOOK_ENDPOINT }).fullLookWarning).toBe(false);
+    expect(stepRules({ ...base, pieceCount: 5, endpoint: DEFAULT_LOOK_ENDPOINT }).fullLookWarning).toBe(false);
+  });
+});
+
+describe('consentStorageKey', () => {
+  // Agreeing that the photo stays on this computer is not agreeing to send it to fal.ai.
+  it('keeps the agreement for each model apart', () => {
+    expect(consentStorageKey(true)).not.toBe(consentStorageKey(false));
   });
 });

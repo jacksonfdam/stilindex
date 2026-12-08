@@ -10,13 +10,12 @@ import { DEFAULT_LOOK_ENDPOINT, LOCAL_LOOK_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPO
 import { checkPhoto, reencodePhoto } from '@/lib/tryon/images';
 import { loadOwnedImage } from '@/lib/tryon/owned-image';
 import { createRunGuard } from '@/lib/tryon/run-guard';
-import { stepRules } from '@/lib/tryon/studio-rules';
+import { consentStorageKey, stepRules } from '@/lib/tryon/studio-rules';
 import { TryOnError, type ImageRef, type LookPieceInput } from '@/lib/tryon/provider';
 import { ConsentNotice } from './ConsentNotice';
 import { StepStatus, type StepState } from './StepStatus';
 import { useFalKey } from './useFalKey';
 
-const CONSENT_KEY = 'stilindex.tryon.consent';
 
 // WebGL exists only in the browser, and the 3D code is large: it loads when the studio does, never on the server.
 const Viewport = dynamic(() => import('./Viewport'), {
@@ -48,18 +47,18 @@ const primary = `${button} border-primary text-primary font-semibold`;
 
 const subscribeNever = () => () => {};
 
-function readConsent(): boolean {
+function readConsent(key: string): boolean {
   try {
-    return sessionStorage.getItem(CONSENT_KEY) === '1';
+    return sessionStorage.getItem(key) === '1';
   } catch {
     return false;
   }
 }
 
-function writeConsent(agreed: boolean): void {
+function writeConsent(key: string, agreed: boolean): void {
   try {
-    if (agreed) sessionStorage.setItem(CONSENT_KEY, '1');
-    else sessionStorage.removeItem(CONSENT_KEY);
+    if (agreed) sessionStorage.setItem(key, '1');
+    else sessionStorage.removeItem(key);
   } catch {
     // Not remembered; the box is asked again next time.
   }
@@ -105,10 +104,13 @@ export function Studio({ title, pieces }: StudioProps) {
   // Until the user picks a model, the one on this computer is chosen whenever it can run.
   const [chosenEndpoint, setEndpoint] = useState<string | null>(null);
   const endpoint = chosenEndpoint ?? (local?.usable ? LOCAL_LOOK_ENDPOINT : DEFAULT_LOOK_ENDPOINT);
-  // The agreement is remembered for the browser session; until the user changes it, the stored answer counts.
-  const storedConsent = useSyncExternalStore(subscribeNever, readConsent, () => false);
-  const [consentChoice, setAgreed] = useState<boolean | null>(null);
-  const agreed = consentChoice ?? storedConsent;
+  // The agreement is given per kind of model, because the two promise different things ("stays on this
+  // computer" against "sent to fal.ai"), and remembered for the browser session; until the user changes
+  // it, the stored answer counts.
+  const consentKey = consentStorageKey(endpoint === LOCAL_LOOK_ENDPOINT);
+  const storedConsent = useSyncExternalStore(subscribeNever, () => readConsent(consentKey), () => false);
+  const [consentChoices, setConsentChoices] = useState<Record<string, boolean>>({});
+  const agreed = consentChoices[consentKey] ?? storedConsent;
   const [look, setLook] = useState<Result<string>>(idle);
   // Whether the dressed image was made on this computer: it then has to be uploaded for the 3D step.
   const [lookIsLocal, setLookIsLocal] = useState(false);
@@ -153,8 +155,8 @@ export function Studio({ title, pieces }: StudioProps) {
   };
 
   const agree = (value: boolean) => {
-    setAgreed(value);
-    writeConsent(value);
+    setConsentChoices((choices) => ({ ...choices, [consentKey]: value }));
+    writeConsent(consentKey, value);
   };
 
   const cancel = () => guard.cancel();
@@ -224,7 +226,7 @@ export function Studio({ title, pieces }: StudioProps) {
   };
 
   const busy = running;
-  const rules = stepRules({ endpoint, local, hasKey, agreed, hasPhoto: photo !== null, busy });
+  const rules = stepRules({ endpoint, local, hasKey, agreed, hasPhoto: photo !== null, busy, pieceCount: pieces.length });
   const lookCost = rules.isLocal ? 0 : provider.estimateCostUSD('look', endpoint);
   const canDress = rules.canDress;
 
@@ -298,6 +300,11 @@ export function Studio({ title, pieces }: StudioProps) {
             </label>
           ))}
         </fieldset>
+        {rules.fullLookWarning && (
+          <p className="text-xs text-muted-foreground">
+            On this computer, looks of four or more pieces often come out with only one or two of them applied. A fal.ai model may do better.
+          </p>
+        )}
         {local && !local.usable && (
           <p className="text-xs text-muted-foreground">
             {local.code === 'unsupported' ? `Local try-on is not available on this computer: ${local.message}` : local.message}
