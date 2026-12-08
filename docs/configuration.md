@@ -38,7 +38,30 @@ Other settings:
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
 | `STILINDEX_LOCAL_TRYON` | unset | `1` makes `./run.sh` install local try-on without asking, `0` never installs it. Unset, it asks once on a machine that can run it |
 | `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` (15 minutes) | How long one local try-on run may take before it is stopped |
+| `STILINDEX_MODLY_DIR` | unset | Path of your installed [Modly](https://github.com/lightningpixel/modly) checkout. Setting it enables the on-this-computer 3D build in step 6 of the studio. Without it, only the fal.ai Trellis path is offered |
+| `STILINDEX_MODLY_MODEL` | `auto` | Which Modly image-to-3D model to use. `auto` lets Modly pick an installed one |
+| `STILINDEX_MODLY_PYTHON` | `python3` | Python used to run Modly's `agent.py` |
+| `STILINDEX_MODLY_URL` | `http://127.0.0.1:8765` | Where Modly's backend is reachable |
+| `STILINDEX_MODLY_TIMEOUT_MS` | `900000` (15 minutes) | How long one local 3D build may take before it is stopped |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
+
+## The on-this-computer 3D build (Modly)
+
+Step 6 of the studio ("View in 3D") can build the `.glb` either on your
+fal.ai account (Trellis 2, about $0.30) or on this computer, free, with
+[Modly](https://github.com/lightningpixel/modly). STILINDEX does not install or
+launch Modly: you install it yourself, start its backend, and point STILINDEX at
+it with `STILINDEX_MODLY_DIR`.
+
+Start Modly's backend from your Modly checkout before using the local option:
+
+```bash
+python tools/modly-cli/agent.py dev serve-api --detach
+```
+
+The studio shows the "On this computer" choice only while Modly is installed,
+its backend answers, and at least one image-to-3D model is available; otherwise
+it offers the fal.ai path alone. The local build needs no fal.ai key.
 
 ## Saving pages to study a store's layout
 
