@@ -72,6 +72,25 @@ describe('fetchStoreImage', () => {
     expect(seen).toHaveLength(0);
   });
 
+  // Node skips the lookup for an IP-literal host, so the guarded lookup alone cannot catch these.
+  it('refuses an address on this machine or its network written as an IP', async () => {
+    for (const url of ['https://127.0.0.1/a.jpg', 'https://192.168.1.10:8443/a.jpg', 'https://[::1]/a.jpg', 'https://169.254.169.254/latest']) {
+      const { get, seen } = transport({});
+      expect(await codeOf(fetchStoreImage(url, { get })), url).toBe('private-address');
+      expect(seen).toHaveLength(0);
+    }
+  });
+
+  it('refuses a redirect to an IP on this machine', async () => {
+    const { get } = transport({ 'https://img.store.test/a.jpg': answer(302, undefined, { location: 'https://127.0.0.1/b.jpg' }) });
+    expect(await codeOf(fetchStoreImage('https://img.store.test/a.jpg', { get }))).toBe('private-address');
+  });
+
+  it('still downloads from a public IP', async () => {
+    const { get } = transport({ 'https://151.101.1.1/a.jpg': answer(200, JPEG) });
+    expect((await fetchStoreImage('https://151.101.1.1/a.jpg', { get })).type).toBe('image/jpeg');
+  });
+
   it('connects through the guarded lookup', async () => {
     let lookupGiven: unknown;
     const get: Get = async (_url, options) => {

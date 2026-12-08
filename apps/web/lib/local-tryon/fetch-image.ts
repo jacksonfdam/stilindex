@@ -127,6 +127,11 @@ export async function fetchStoreImage(
         throw new ImageFetchError('http', 'The picture address is not valid.');
       }
       if (parsed.protocol !== 'https:') throw new ImageFetchError('not-https', 'Only https picture addresses are downloaded.');
+      // An address written as an IP never goes through the lookup when connecting, so it is checked here.
+      const literal = parsed.hostname.replace(/^\[|\]$/g, '');
+      if (isIP(literal) !== 0 && !isPublicAddress(literal)) {
+        throw new ImageFetchError('private-address', 'The picture address points to this machine or its network.');
+      }
 
       const response = await get(parsed.href, { headers: HEADERS, lookup, signal });
       const location = header(response.headers, 'location');
