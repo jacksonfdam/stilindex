@@ -19,12 +19,13 @@ export function ConsentNotice({
     <div className="flex flex-col gap-2 rounded-md border border-warning/50 p-3 text-sm">
       {mode === 'local' ? (
         <p>
-          Your photo <strong>stays on this computer</strong>. The app downloads the pieces’ pictures from the stores to dress it.
+          Your photo stays on <strong>this computer</strong>: it is dressed by the model running here and is never sent to fal.ai. The app does download the
+          pieces’ pictures from their stores to dress it. There is no cost.
         </p>
       ) : (
         <p>
-          Your photo and the pieces’ pictures are sent to <strong>fal.ai</strong> and processed under <strong>your own fal.ai account</strong>.
-          This step costs about <span className="price">${costUSD.toFixed(2)}</span> there.
+          Your photo and the pieces’ pictures are sent to <strong>fal.ai</strong> and processed under <strong>your own fal.ai account</strong>. This step costs
+          about <span className="price">${costUSD.toFixed(2)}</span> there.
         </p>
       )}
       <p className="text-muted-foreground">Use a photo of yourself, or of someone who has agreed to it.</p>

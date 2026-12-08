@@ -84,4 +84,37 @@ them (Seedream 4 $0.03, Nano Banana 2 $0.08, Nano Banana Pro $0.15 per
 image) and `--model` for a Trellis 2 model ($0.30). Unlike the studio, the
 script sends the photo as it is, so use one without location data.
 
+## Local try-on with ComfyUI (the default engine)
+
+Added 2026-12-08. With `STILINDEX_LOCAL_ENGINE=comfy` the studio dresses a
+look by calling a local **ComfyUI** server (FLUX.2 [klein] 4B) instead of
+fal.ai: the photo stays on the machine and there is no per-image cost.
+
+**Verified without a server (unit tests, mocked ComfyUI):** the HTTP client
+(system stats, model listing, upload, queue, history, view, interrupt, and
+its unreachable/http/bad-answer errors); the workflow template injection; the
+engine's status (reachable + model present → usable; down → not-installed;
+model missing → broken) and its run (one composed board uploaded, workflow
+queued, history polled, image written, cancel interrupts, errors mapped to
+the studio's codes); the run manager driving either engine; the studio
+offering the local model first, skipping the key, consenting locally, and
+uploading a local image only for the 3D step; the saved-photo reuse.
+
+**Not verified (needs a running ComfyUI, none was available):**
+
+- A real end-to-end run. The exact FLUX.2 klein ComfyUI graph in
+  `apps/web/lib/local-tryon/comfy-workflow.json` is a **template**: node
+  class names, the text-encoder/VAE nodes and the edit path may need changing
+  for your ComfyUI build and must be checked against a live server.
+- Image quality (face, body and every piece surviving) and run time or memory
+  on any machine.
+- The composed single-board reference strategy vs separate references — chosen
+  to keep the graph simple without a server to compare them.
+
+To try it: start ComfyUI with the FLUX.2 klein model and its GGUF nodes,
+point `STILINDEX_COMFY_URL` at it, open the studio and pick **On this
+computer**. The LU Labs macOS beta does not expose a ComfyUI API, so it cannot
+be used this way. Please report the graph changes, run time and memory you
+needed.
+
 Costs actually spent while building: $0.00.
