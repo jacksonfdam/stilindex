@@ -22,3 +22,12 @@ it('gives a child process only what it needs to run, never the worker’s creden
 it('passes the extras it is given', async () => {
   expect((await childEnv({ OPENAI_API_KEY: 'sk-only-for-this-child' })).OPENAI_API_KEY).toBe('sk-only-for-this-child');
 });
+
+it('stops a running program when its signal is aborted', async () => {
+  const controller = new AbortController();
+  const started = Date.now();
+  setTimeout(() => controller.abort(), 100);
+  const error = await realExec('sleep', ['5'], { timeoutMs: 10_000, maxBytes: 1_000, signal: controller.signal }).catch((caught: unknown) => caught);
+  expect(error).toMatchObject({ name: 'RunnerError', code: 'cancelled' });
+  expect(Date.now() - started).toBeLessThan(3_000);
+});
