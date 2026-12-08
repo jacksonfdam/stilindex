@@ -167,7 +167,7 @@ export function Studio({ title, pieces }: StudioProps) {
     if (!signal) return;
     setModel({ state: { kind: 'running', note: 'fal.ai is building the model; this can take a minute or two' }, value: null });
     try {
-      const { glbUrl } = await provider.toModel({ imageUrl: look.value, signal });
+      const { glbUrl } = await provider.toModel({ image: { kind: 'url', url: look.value }, signal });
       setModel({ state: { kind: 'done' }, value: glbUrl });
     } catch (error) {
       setModel({ state: { kind: 'failed', message: messageOf(error) }, value: null });

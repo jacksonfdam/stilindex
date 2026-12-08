@@ -3,6 +3,7 @@
 import { createFalClient } from '@fal-ai/client';
 import { currentFalKey } from '@/components/tryon/useFalKey';
 import { createFalProvider } from './fal-provider';
+import { createLocalProvider, type LocalProvider } from './local-provider';
 import type { TryOnProvider } from './provider';
 
 let provider: TryOnProvider | null = null;
@@ -28,4 +29,12 @@ export function browserTryOnProvider(): TryOnProvider {
     });
   }
   return provider;
+}
+
+let localProvider: LocalProvider | null = null;
+
+/** The provider for the model on this computer: it talks only to this app's own server. */
+export function browserLocalProvider(): LocalProvider {
+  localProvider ??= createLocalProvider();
+  return localProvider;
 }

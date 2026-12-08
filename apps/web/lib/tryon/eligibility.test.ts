@@ -11,8 +11,8 @@ it('plans a crawled look with product links in dressing order', () => {
   expect(tryOnPlan(look)).toEqual({
     ok: true,
     pieces: [
-      { category: 'top', title: 'A top', image: { kind: 'product', url: 'https://static.kappahl.com/t.jpg' } },
-      { category: 'bottom', title: 'A bottom', image: { kind: 'product', url: 'https://static.kappahl.com/b.jpg' } },
+      { category: 'top', title: 'A top', image: { kind: 'product', id: 'kappahl:top', url: 'https://static.kappahl.com/t.jpg' } },
+      { category: 'bottom', title: 'A bottom', image: { kind: 'product', id: 'kappahl:bottom', url: 'https://static.kappahl.com/b.jpg' } },
     ],
   });
 });

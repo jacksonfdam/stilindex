@@ -40,7 +40,8 @@ export interface LookPieceInput {
 export interface TryOnProvider {
   id: string;
   dressFullLook(input: { person: ImageRef; pieces: LookPieceInput[]; endpoint: string; signal?: AbortSignal }): Promise<{ imageUrl: string }>;
-  toModel(input: { imageUrl: string; signal?: AbortSignal }): Promise<{ glbUrl: string }>;
+  /** The image is a link fal.ai can fetch, or (for an image made on this computer) a file to upload first. */
+  toModel(input: { image: ImageRef; signal?: AbortSignal }): Promise<{ glbUrl: string }>;
   /** What one run of a step is expected to cost, in US dollars. */
   estimateCostUSD(step: 'look' | 'model', endpoint?: string): number;
 }
