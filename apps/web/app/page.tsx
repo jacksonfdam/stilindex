@@ -1,9 +1,12 @@
 import { Suspense } from 'react';
-import { formatSEK, slotCounts, suggestLooks } from '@stilindex/core';
+import { formatSEK, shouldShowOnboarding, slotCounts, suggestLooks } from '@stilindex/core';
+import { listProfiles } from '@stilindex/db';
 import { EmptyFeed } from '@/components/look/EmptyFeed';
 import { LookCard } from '@/components/look/LookCard';
 import { Reveal } from '@/components/motion/Reveal';
+import { StyleQuiz } from '@/components/onboarding/StyleQuiz';
 import { loadContext } from '@/lib/server/request';
+import { hasSkippedOnboarding } from '@/lib/server/onboarding';
 
 const LOOKS_SHOWN = 8;
 
@@ -21,7 +24,13 @@ export default function FeedPage() {
 }
 
 async function Feed() {
-  const { candidates, profile } = await loadContext();
+  const { db, candidates, profile } = await loadContext();
+
+  const [profileCount, skipped] = [listProfiles(db).length, await hasSkippedOnboarding()];
+  if (shouldShowOnboarding({ active: profile, profileCount, skipped })) {
+    return <StyleQuiz mode="onboarding" seededDefaultId={profile.id} />;
+  }
+
   const looks = suggestLooks({ candidates, profile, limit: LOOKS_SHOWN });
 
   return (
