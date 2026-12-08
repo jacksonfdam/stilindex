@@ -69,6 +69,30 @@ Every run deleted its inputs, the photo first, and kept only `out.png`.
 Not verified: 16 to 23 GB Macs (Q4_0) and Linux with Vulkan. If you run
 either, please report how long a run takes and how much memory it uses.
 
+## Local 3D (Modly)
+
+Step 6 ("View in 3D") can build the `.glb` on this computer with
+[Modly](https://github.com/lightningpixel/modly) instead of fal.ai's Trellis 2.
+You install Modly and run its backend yourself; STILINDEX only drives it through
+Modly's `agent.py` and points at it with `STILINDEX_MODLY_DIR` (see
+[configuration](configuration.md)). The built model is written under the data
+directory and served same-origin from `/api/tryon/local/model/<id>/glb`, so the
+generated image never leaves this machine for the fal.ai path's upload.
+
+What the tests cover, without Modly installed:
+
+| Part | How it is checked |
+|---|---|
+| Engine status | Unit tests: the agent not found reports `missing`; the backend not answering or `ok:false` reports `offline`; no image-to-3D model reports `no-model`; otherwise usable. The studio shows the "On this computer" choice only when usable. |
+| CLI contract | Unit tests: the argv built for `agent.py` (`--base-url` before the subcommand, `generate --image … --output … --format glb --model …`), and the failure classifier (`API_UNAVAILABLE` to local-missing, an out-of-memory message to local-memory, else bad-answer). |
+| Engine run | Unit tests with a stand-in exec: a timeout, a cancel, a missing agent, a non-zero exit mapped through the classifier, and a run that produced no file reported as a bad answer. |
+| Runs | Unit and route tests with a fake run manager: one build at a time (a second returns busy), 503 when the engine is unusable, 502 for an image that cannot be fetched, the state and `.glb` served by id, and the input image fetched server-side (same-origin local look, or a fal.ai host). |
+| Studio | Unit tests already cover the provider polling; the engine radio, cost label and the no-fal-key path are wired in `Studio.tsx`. |
+
+Not verified on a real machine: a full end-to-end build was not run here, because
+Modly's image-to-3D extension and its weights were not installed in this
+environment. The paths above are covered by unit and route tests only.
+
 ## Checking it yourself
 
 Add `FAL_KEY` to the `.env` file at the root of the repository, crawl a

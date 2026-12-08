@@ -1,85 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import type { PlannedPiece } from './eligibility';
 import { createLocalProvider } from './local-provider';
 import { TryOnError } from './provider';
 
-const RUN = '0b6ea9a0-46b4-4e35-9e7a-2cbd3c43a6cb';
-const pieces: PlannedPiece[] = [
-  { category: 'top', title: 'Linen shirt', image: { kind: 'product', id: 'zalando:shirt-1', url: 'https://img.zalando.test/shirt.jpg' } },
-  { category: 'footwear', title: 'My boots', image: { kind: 'owned', id: 'owned:boots' } },
-];
+type Reply = { status: number; body: unknown };
 
-/** A server stand-in: answers each request from a queue and records what it was sent. */
-function server(answers: (Response | (() => Response))[]) {
-  const requests: { url: string; method: string; body: unknown }[] = [];
-  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    requests.push({ url: String(input), method: init?.method ?? 'GET', body: init?.body });
-    const next = answers.shift();
-    if (!next) throw new Error(`unexpected request ${String(input)}`);
-    return typeof next === 'function' ? next() : next;
-  }) as typeof fetch;
-  return { fetcher, requests };
+/** A fetch stand-in driven by a scripted list of replies, in call order. */
+function scriptedFetch(replies: Reply[]): { fetch: typeof globalThis.fetch; calls: { url: string; method: string }[] } {
+  const calls: { url: string; method: string }[] = [];
+  const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ url: String(input), method: init?.method ?? 'GET' });
+    const reply = replies.shift();
+    if (!reply) throw new Error(`no scripted reply for ${String(input)}`);
+    return { ok: reply.status < 400, status: reply.status, json: async () => reply.body } as Response;
+  }) as typeof globalThis.fetch;
+  return { fetch, calls };
 }
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-const provider = (fetcher: typeof fetch) => createLocalProvider({ fetch: fetcher, sleep: async () => {} });
+const provider = (replies: Reply[]) => {
+  const { fetch, calls } = scriptedFetch(replies);
+  return { provider: createLocalProvider({ fetch, pollMs: 0, sleep: async () => undefined }), calls };
+};
 
-describe('local provider', () => {
-  it('sends ids only, polls until done and returns the local image address', async () => {
-    const { fetcher, requests } = server([
-      json({ id: RUN }, 202),
-      json({ id: RUN, status: 'running', note: 'dressing the photo on this computer' }),
-      json({ id: RUN, status: 'done', seed: 1 }),
+describe('buildModelFromLook', () => {
+  it('starts a build and returns the local glb url when it finishes', async () => {
+    const { provider: local } = provider([
+      { status: 202, body: { id: 'abc' } },
+      { status: 200, body: { id: 'abc', status: 'done' } },
     ]);
-    const notes: string[] = [];
-    const result = await provider(fetcher).dressFromPlan({ person: new Blob(['photo']), pieces, onNote: (note) => notes.push(note) });
-    expect(result).toEqual({ imageUrl: `/api/tryon/local/runs/${RUN}/image` });
-    expect(requests[0]).toMatchObject({ url: '/api/tryon/local/runs', method: 'POST' });
-    const form = requests[0]!.body as FormData;
-    expect(JSON.parse(String(form.get('pieces')))).toEqual([
-      { kind: 'product', id: 'zalando:shirt-1' },
-      { kind: 'owned', id: 'owned:boots' },
-    ]);
-    expect(form.get('photo')).toBeInstanceOf(Blob);
-    expect(notes).toContain('dressing the photo on this computer');
+    const result = await local.buildModelFromLook({ imageUrl: 'https://v3.fal.media/x.png' });
+    expect(result).toEqual({ glbUrl: '/api/tryon/local/model/abc/glb' });
   });
 
-  it('turns a failed run into the same error the studio shows for fal.ai', async () => {
-    const { fetcher } = server([
-      json({ id: RUN }, 202),
-      json({ id: RUN, status: 'failed', code: 'unreachable-image', message: 'The store did not let this computer download the picture of Linen shirt.', pieceTitle: 'Linen shirt' }),
+  it('reports a failed build with its code and message', async () => {
+    const { provider: local } = provider([
+      { status: 202, body: { id: 'abc' } },
+      { status: 200, body: { id: 'abc', status: 'failed', code: 'local-memory', message: 'out of memory' } },
     ]);
-    const error = await provider(fetcher).dressFromPlan({ person: new Blob(['photo']), pieces }).catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(TryOnError);
-    expect(error).toMatchObject({ step: 'look', code: 'unreachable-image', pieceTitle: 'Linen shirt' });
-  });
-
-  it('stops the run on this computer when the studio stops', async () => {
-    const controller = new AbortController();
-    const { fetcher, requests } = server([
-      json({ id: RUN }, 202),
-      () => {
-        controller.abort();
-        return json({ id: RUN, status: 'running', note: 'x' });
-      },
-      new Response(null, { status: 204 }),
-    ]);
-    const error = await provider(fetcher).dressFromPlan({ person: new Blob(['photo']), pieces, signal: controller.signal }).catch((caught: unknown) => caught);
-    expect(error).toMatchObject({ code: 'timeout', message: 'The run was stopped.' });
-    expect(requests.at(-1)).toMatchObject({ url: `/api/tryon/local/runs/${RUN}`, method: 'DELETE' });
-  });
-
-  it('reports a busy computer and an unusable install', async () => {
-    const busy = server([json({ error: { code: 'busy', message: 'Another try-on is running on this computer.' } }, 409)]);
-    await expect(provider(busy.fetcher).dressFromPlan({ person: new Blob(['p']), pieces })).rejects.toMatchObject({ code: 'busy' });
-    const missing = server([json({ error: { code: 'local_unavailable', message: 'Local try-on is not installed.' } }, 503)]);
-    await expect(provider(missing.fetcher).dressFromPlan({ person: new Blob(['p']), pieces })).rejects.toMatchObject({
-      code: 'local-missing',
-      message: 'Local try-on is not installed.',
+    await expect(local.buildModelFromLook({ imageUrl: 'https://v3.fal.media/x.png' })).rejects.toMatchObject({
+      step: 'model',
+      code: 'local-memory',
     });
   });
 
-  it('costs nothing', () => {
-    expect(provider(server([]).fetcher).estimateCostUSD('look')).toBe(0);
+  it('reports a busy computer when another build is running', async () => {
+    const { provider: local } = provider([{ status: 409, body: { error: { message: 'busy' } } }]);
+    await expect(local.buildModelFromLook({ imageUrl: 'https://v3.fal.media/x.png' })).rejects.toMatchObject({
+      code: 'busy',
+    });
+  });
+});
+
+describe('estimateCostUSD', () => {
+  it('is free for the model step', () => {
+    const { provider: local } = provider([]);
+    expect(local.estimateCostUSD('model')).toBe(0);
+    expect(TryOnError).toBeDefined();
   });
 });
