@@ -12,12 +12,12 @@ and reached all seven stores, mostly at depth "deep".
 | Store | Parser | Live result | Notes |
 |---|---|---|---|
 | H&M | store-specific | **Works through Cloudflare.** 1 582 products from 48 pages (deep): tops, bottoms, outerwear, accessories and 159 pairs of shoes | agent-browser was refused on the first page ("Access Denied", 2026-12-05). Cloudflare Browser Run was answered normally on 2026-12-06. |
-| Zalando | generic, "not inspected" | **Works through Cloudflare.** 196 products from 6 pages (shallow) | Read with the generic extractor; the parser has not been inspected against the store's pages. |
+| Zalando | store-specific (since 2026-12-08) | **Works through Cloudflare.** 705 products from 24 pages (normal, 2026-12-08): 196 tops, 155 outerwear, 161 bottoms, 110 shoes, 83 accessories. Shallow gave 306 from 8 pages | The store-specific parser was written from pages a crawl saved on 2026-12-08 (`STILINDEX_SAVE_PAGES`). Every product has its brand on its own (87 brands), and 27 carry a regular price they are reduced from. `?p=2` and `?p=3` were followed for all 8 categories. The rendered pages 2 and 3 repeat products 6 to 20 of page 1, so about 15 cards per later page are ones already read; the catalog keeps each product once. The generic parser it replaced found only tops, shoes and accessories (156 products) and put the brand inside the title. |
 | Kappahl | store-specific | **Works.** 98 products from 5 pages, with agent-browser (shallow) and Obscura (deep) | Prices, titles, images (`static.kappahl.com`) and product links are correct in Browse and on a look page. Kappahl has no men's shoe category. |
 | Gina Tricot | store-specific | **Works for knitwear.** 89 products from the known knitwear pages; 4 cards skipped as incomplete | Womenswear only: a men's crawl correctly reports that the store has nothing in that department. Other categories were not found from the entry page. |
 | Boozt | generic, "not inspected" | **Nothing crawlable.** robots.txt disallows all 9 category pages, so none were read (Cloudflare, deep) | The store's own choice, and STILINDEX respects it. |
 | Carlings | generic, "not inspected" | **Blocked.** robots.txt answered 403, so nothing was requested (Obscura, deep) | Treated as a refusal, as designed. |
-| Lindex | generic, "not inspected" | **Failed.** The generic parser could not find the store's category pages on its home page (Obscura, deep) | Needs a store-specific parser. |
+| Lindex | generic for women's pages, "not inspected" | **No menswear.** Men's crawls failed with "Could not find this store's category pages" (Obscura, deep) | The home page, saved on 2026-12-08, links only women's, children's, baby, underwear and beauty pages. Since then a men's crawl reports that the store has nothing in that department. Women's listings need a saved listing page before a store-specific parser can be written. |
 | Dressmann | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
 | Brothers | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
 | Jack & Jones | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
@@ -58,5 +58,6 @@ parser. It has not been tried on the other stores.
 
 - Reduced-price markup on H&M and Gina Tricot (no reduced product was on the inspected pages).
 - Women's listings for H&M, Kappahl and Zalando.
+- Whether Zalando's later pages hold other products in the place of the 15 it repeats from page 1.
 - Whether the H&M and Zalando results look right product by product in Browse
   (counts and categories were checked, individual cards were not).

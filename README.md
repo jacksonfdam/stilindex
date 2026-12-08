@@ -98,12 +98,12 @@ What was checked against the live stores (details in
 | Store | Status |
 |---|---|
 | H&M | Works through Cloudflare Browser Run: about 1 600 products, shoes included. agent-browser was refused |
-| Zalando | Works through Cloudflare Browser Run: about 200 products |
+| Zalando | Works through Cloudflare Browser Run: about 700 products at depth "normal", every category, brands included |
 | Kappahl | Works with agent-browser and Obscura: about 100 products, also from Docker |
 | Gina Tricot | Works for knitwear (womenswear only) |
 | Boozt | Nothing crawlable: its robots.txt disallows the category pages |
 | Carlings | Blocked: its robots.txt answered 403 |
-| Lindex | Failed: the generic parser could not find its category pages |
+| Lindex | No menswear, so a men's crawl reads nothing. Women's listings are not inspected yet |
 
 Results depend on the backends you have and the network you crawl from: H&M
 refused one backend and answered another.
