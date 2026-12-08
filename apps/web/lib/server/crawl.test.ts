@@ -17,7 +17,7 @@ it('describes a fresh install: samples, worker offline, seven stores, no jobs', 
   expect(status.worker).toEqual({ online: false, runners: [] });
   expect(status.active).toBe(false);
   expect(status.stores).toHaveLength(7);
-  expect(status.stores.filter((store) => store.inspection === 'inspected').map((store) => store.storeId).sort()).toEqual(['ginatricot', 'hm', 'kappahl']);
+  expect(status.stores.filter((store) => store.inspection === 'inspected').map((store) => store.storeId).sort()).toEqual(['ginatricot', 'hm', 'kappahl', 'zalando']);
   expect(status.stores.every((store) => store.job === null && store.runner === null && store.crawledCount === 0 && store.lastCrawledAt === null)).toBe(true);
   expect(status.stores.find((store) => store.storeId === 'hm')).toMatchObject({ name: 'H&M', preferredRunners: ['cloudflare', 'agent-browser', 'obscura'] });
 });
@@ -55,5 +55,6 @@ it('names an HTML backend for a store whose pages must be discovered', () => {
   const { db } = getContext();
   beat(db, [{ id: 'browser-use', available: true, reason: '', version: null }, agentBrowser], new Date('2026-12-05T10:00:00.000Z'));
   const status = crawlStatus(getContext(), NOW);
-  expect(status.stores.find((store) => store.storeId === 'zalando')?.runner).toBe('agent-browser');
+  // Boozt prefers browser-use over agent-browser, but its category pages must be found by reading its home page.
+  expect(status.stores.find((store) => store.storeId === 'boozt')?.runner).toBe('agent-browser');
 });
