@@ -10,9 +10,10 @@ import type { PlannedPiece } from '@/lib/tryon/eligibility';
 import { DEFAULT_LOOK_ENDPOINT, LOCAL_LOOK_ENDPOINT, LOCAL_MODEL_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
 import { checkPhoto, reencodePhoto } from '@/lib/tryon/images';
 import { loadOwnedImage } from '@/lib/tryon/owned-image';
-import { createRunGuard } from '@/lib/tryon/run-guard';
-import { consentStorageKey, stepRules } from '@/lib/tryon/studio-rules';
 import { TryOnError, type ImageRef, type LookPieceInput } from '@/lib/tryon/provider';
+import { createRunGuard } from '@/lib/tryon/run-guard';
+import { loadLastPhoto, saveLastPhoto, type SavedPhoto } from '@/lib/tryon/saved-photo';
+import { consentStorageKey, stepRules } from '@/lib/tryon/studio-rules';
 import { ConsentNotice } from './ConsentNotice';
 import { StepStatus, type StepState } from './StepStatus';
 import { useFalKey } from './useFalKey';
@@ -109,11 +110,13 @@ export function Studio({ title, pieces }: StudioProps) {
   const hasKey = keyState === 'session' || keyState === 'unlocked';
   const provider = browserTryOnProvider();
   const localProvider = browserLocalProvider();
-  const [local, setLocal] = useState<LocalStatus | null>(null);
   const [local3d, setLocal3d] = useState<Local3dStatus | null>(null);
 
+  const [local, setLocal] = useState<LocalStatus | null>(null);
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
   const [photoState, setPhotoState] = useState<StepState>({ kind: 'waiting' });
+  // A photo kept from a previous visit, offered for reuse until one is chosen this time.
+  const [saved, setSaved] = useState<{ photo: SavedPhoto; previewUrl: string } | null>(null);
   // Until the user picks a model, the one on this computer is chosen whenever it can run.
   const [chosenEndpoint, setEndpoint] = useState<string | null>(null);
   const endpoint = chosenEndpoint ?? (local?.usable ? LOCAL_LOOK_ENDPOINT : DEFAULT_LOOK_ENDPOINT);
@@ -132,26 +135,45 @@ export function Studio({ title, pieces }: StudioProps) {
   // Whether the dressed image was made on this computer: it then has to be uploaded for the 3D step.
   const [lookIsLocal, setLookIsLocal] = useState(false);
   const [model, setModel] = useState<Result<string>>(idle);
-  // One paid run at a time, whatever else changes on the page meanwhile.
+  // One run at a time, whatever else changes on the page meanwhile.
   const [guard] = useState(createRunGuard);
   const running = useSyncExternalStore(guard.subscribe, guard.isRunning, () => false);
 
   useEffect(() => () => guard.cancel(), [guard]);
   useEffect(() => {
-    let current = true;
+    let live = true;
     void readLocalStatus().then((status) => {
-      if (current) setLocal(status);
+      if (live) setLocal(status);
+    });
+    void loadLastPhoto().then((last) => {
+      if (live && last) setSaved({ photo: last, previewUrl: URL.createObjectURL(last.blob) });
     });
     void readLocal3dStatus().then((status) => {
-      if (current) setLocal3d(status);
+      if (live) setLocal3d(status);
     });
     return () => {
-      current = false;
+      live = false;
     };
   }, []);
-  useEffect(() => () => {
-    if (photo) URL.revokeObjectURL(photo.previewUrl);
-  }, [photo]);
+  useEffect(
+    () => () => {
+      if (photo) URL.revokeObjectURL(photo.previewUrl);
+    },
+    [photo],
+  );
+  useEffect(
+    () => () => {
+      if (saved) URL.revokeObjectURL(saved.previewUrl);
+    },
+    [saved],
+  );
+
+  const takePhoto = (blob: Blob, width: number, height: number) => {
+    setPhoto({ blob, previewUrl: URL.createObjectURL(blob), width, height });
+    setPhotoState({ kind: 'done' });
+    setLook(idle);
+    setModel(idle);
+  };
 
   const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -165,13 +187,16 @@ export function Studio({ title, pieces }: StudioProps) {
     try {
       const blob = await reencodePhoto(file);
       const { width, height } = await measure(blob);
-      setPhoto({ blob, previewUrl: URL.createObjectURL(blob), width, height });
-      setPhotoState({ kind: 'done' });
-      setLook(idle);
-      setModel(idle);
+      takePhoto(blob, width, height);
+      void saveLastPhoto({ blob, width, height });
     } catch (error) {
       setPhotoState({ kind: 'failed', message: messageOf(error) });
     }
+  };
+
+  const useSavedPhoto = () => {
+    if (!saved || guard.isRunning()) return;
+    takePhoto(saved.photo.blob, saved.photo.width, saved.photo.height);
   };
 
   const agree = (value: boolean) => {
@@ -260,6 +285,7 @@ export function Studio({ title, pieces }: StudioProps) {
   const rules = stepRules({ endpoint, local, hasKey, agreed, hasPhoto: photo !== null, busy, pieceCount: pieces.length });
   const lookCost = rules.isLocal ? 0 : provider.estimateCostUSD('look', endpoint);
   const canDress = rules.canDress;
+  const offerSaved = saved !== null && photo === null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -273,9 +299,21 @@ export function Studio({ title, pieces }: StudioProps) {
       </StepStatus>
 
       <StepStatus number={2} title="A full-body photo of you" state={photoState}>
+        {offerSaved && saved && (
+          <div className="flex items-center gap-3 rounded-md border border-input p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
+            <img src={saved.previewUrl} alt="Your saved photo" className="aspect-[3/4] w-16 rounded bg-tile object-contain" />
+            <div className="flex flex-col gap-1">
+              <p className="text-sm">Use the photo you added last time?</p>
+              <button type="button" className={`${primary} w-fit`} onClick={useSavedPhoto} disabled={busy}>
+                Use your saved photo
+              </button>
+            </div>
+          </div>
+        )}
         <div className="flex flex-col gap-1">
           <label htmlFor={`${uid}-photo`} className="text-sm font-medium">
-            Photo (JPEG, PNG or WebP)
+            {offerSaved ? 'Or choose another photo' : 'Photo'} (JPEG, PNG or WebP)
           </label>
           <p id={`${uid}-photo-hint`} className="text-xs text-muted-foreground">
             Standing, head to feet, in plain light. It is resized and its location and camera details are removed before it leaves this browser.
@@ -311,9 +349,7 @@ export function Studio({ title, pieces }: StudioProps) {
                 className="size-5 accent-primary"
               />
               On this computer
-              <span className="text-muted-foreground">
-                Free, a few minutes{local.untested ? ' · not yet tested on this kind of machine' : ''}
-              </span>
+              <span className="text-muted-foreground">Free, a few minutes{local.untested ? ' · not yet tested on this kind of machine' : ''}</span>
             </label>
           )}
           {LOOK_ENDPOINTS.map((option) => (
@@ -373,11 +409,7 @@ export function Studio({ title, pieces }: StudioProps) {
               : 'Stopping asks fal.ai to cancel. A run it has already started may still be charged.'}
           </p>
         )}
-        {!canDress && !busy && (
-          <p className="text-xs text-muted-foreground">
-            {rules.missing}
-          </p>
-        )}
+        {!canDress && !busy && rules.missing && <p className="text-xs text-muted-foreground">{rules.missing}</p>}
         {look.value && photo && (
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3 sm:max-w-2xl">
@@ -387,7 +419,7 @@ export function Studio({ title, pieces }: StudioProps) {
                 <figcaption className="text-xs text-muted-foreground">Your photo</figcaption>
               </figure>
               <figure className="flex flex-col gap-1">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the generated image is on fal.ai's host or this app's own */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- the generated image is a local or fal.ai URL */}
                 <img src={look.value} alt={`You wearing ${title}`} className="aspect-[3/4] w-full rounded-md bg-tile object-contain" />
                 <figcaption className="text-xs text-muted-foreground">Generated</figcaption>
               </figure>
@@ -451,6 +483,7 @@ export function Studio({ title, pieces }: StudioProps) {
             </a>
           )}
         </div>
+        {!hasKey && <p className="text-xs text-muted-foreground">The 3D step uses fal.ai, so it needs your key.</p>}
         <Viewport glbUrl={model.value} />
         <p className="text-xs text-muted-foreground">
           The 3D model is reconstructed from one generated image. The back is inferred and it is not a cloth simulation.

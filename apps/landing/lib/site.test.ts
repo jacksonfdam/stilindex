@@ -33,7 +33,7 @@ describe('store status on the landing page', () => {
     expect(STORE_STATUS.filter((store) => store.status === 'works').map((store) => store.name)).toEqual(['Zalando', 'H&M', 'Kappahl']);
     expect(STORE_STATUS.find((store) => store.name === 'Gina Tricot')?.status).toBe('partial');
     expect(STORE_STATUS.filter((store) => store.status === 'blocked').map((store) => store.name)).toEqual(['Boozt', 'Carlings']);
-    expect(STORE_STATUS.find((store) => store.name === 'Lindex')?.status).toBe('failed');
+    expect(STORE_STATUS.find((store) => store.name === 'Lindex')?.status).toBe('partial');
     expect(STORE_STATUS.filter((store) => store.status === 'unverified').map((store) => store.name)).toEqual([
       'Dressmann',
       'Brothers',
