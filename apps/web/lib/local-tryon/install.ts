@@ -128,10 +128,12 @@ export async function runInstall(plan: InstallPlan, deps: InstallDeps): Promise<
   const { paths } = deps;
   const previous = readInstalled(paths);
 
-  for (const file of plan.files) await deps.download(file, paths.root);
+  // The program comes first: if it cannot run here, nothing else (about 7 GB) is downloaded.
+  const [archive, ...models] = plan.files;
+  if (!archive) throw new Error('The install plan lists no files.');
+  await deps.download(archive, paths.root);
 
   // The archive holds the program and the libraries it loads from its own folder: unpack all of it.
-  const archive = plan.files[0]!;
   const unpacked = `${paths.bin}.new`;
   rmSync(unpacked, { recursive: true, force: true });
   await deps.unzip(join(paths.root, archive.path), unpacked);
@@ -148,6 +150,8 @@ export async function runInstall(plan: InstallPlan, deps: InstallDeps): Promise<
     throw new Error(`sd-cli could not be started: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (version.exitCode !== 0) throw new Error(`sd-cli could not be started: ${tail(version.stderr) || `exit code ${version.exitCode}`}`);
+
+  for (const file of models) await deps.download(file, paths.root);
 
   const record: InstalledRecord = {
     manifestVersion: plan.manifestVersion,

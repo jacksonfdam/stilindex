@@ -148,17 +148,17 @@ function fixture() {
 }
 
 describe('runInstall', () => {
-  it('downloads, unpacks, checks the program, then writes installed.json last', async () => {
+  it('checks the program runs before downloading the models, then writes installed.json last', async () => {
     const { paths, plan, calls, deps } = fixture();
     const result = await runInstall(plan, deps);
     expect(calls).toEqual([
       'download sd-cli-darwin-arm64',
-      'download diffusion-q8',
-      'download text-encoder',
-      'download vae',
       'unzip',
       'exec --version',
       'installed.json exists: false',
+      'download diffusion-q8',
+      'download text-encoder',
+      'download vae',
     ]);
     expect(readInstalled(paths)).toEqual(result);
     expect(result.files.map((entry) => entry.id)).toEqual(['sd-cli-darwin-arm64', 'diffusion-q8', 'text-encoder', 'vae']);
@@ -176,11 +176,12 @@ describe('runInstall', () => {
     expect(JSON.parse(readFileSync(paths.installed, 'utf8')).manifestVersion).toBe(0);
   });
 
-  it('writes nothing when the program does not run', async () => {
-    const { paths, plan, deps } = fixture();
+  it('downloads no model and writes nothing when the program does not run', async () => {
+    const { paths, plan, calls, deps } = fixture();
     deps.exec = (async () => ({ stdout: '', stderr: 'dyld: Library not loaded', exitCode: 1 })) as Exec;
     await expect(runInstall(plan, deps)).rejects.toThrow(/sd-cli/);
     expect(existsSync(paths.installed)).toBe(false);
+    expect(calls.filter((call) => call.startsWith('download'))).toEqual(['download sd-cli-darwin-arm64']);
   });
 
   it('removes files an older install had that the new one does not list', async () => {
