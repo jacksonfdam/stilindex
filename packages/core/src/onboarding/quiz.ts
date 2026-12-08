@@ -29,8 +29,8 @@ export function suggestProfileName(styleTags: string[]): string {
 
 /** Turns quiz answers into a validated-shape profile input for the existing profile API. */
 export function quizAnswersToProfileInput(answers: QuizAnswers): StyleProfileInput {
-  const budgetMinSEK = Math.min(answers.budgetMinSEK, answers.budgetMaxSEK);
-  const budgetMaxSEK = Math.max(answers.budgetMinSEK, answers.budgetMaxSEK);
+  const budgetMinSEK = Math.round(Math.min(answers.budgetMinSEK, answers.budgetMaxSEK));
+  const budgetMaxSEK = Math.round(Math.max(answers.budgetMinSEK, answers.budgetMaxSEK));
   const name = (answers.name?.trim() || suggestProfileName(answers.styleTags)).slice(0, NAME_MAX);
 
   return {

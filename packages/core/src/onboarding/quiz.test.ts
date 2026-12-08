@@ -45,6 +45,13 @@ describe('quizAnswersToProfileInput', () => {
     expect(profile.budgetMaxSEK).toBe(4000);
   });
 
+  it('rounds a fractional budget to whole kronor', () => {
+    const profile = quizAnswersToProfileInput({ ...base, budgetMinSEK: 500.5, budgetMaxSEK: 3000.9 });
+    expect(profile.budgetMinSEK).toBe(501);
+    expect(profile.budgetMaxSEK).toBe(3001);
+    expect(StyleProfileInputSchema.safeParse(profile).success).toBe(true);
+  });
+
   it('uses a given name, trimmed and clamped', () => {
     const profile = quizAnswersToProfileInput({ ...base, name: '  My Look  ' });
     expect(profile.name).toBe('My Look');
