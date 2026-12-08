@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { COLOR_VOCAB, type Department, type QuizAnswers } from '@stilindex/core';
 import { callApi } from '@/lib/api';
 import { ChoiceGroup } from '@/components/profile/ChoiceGroup';
@@ -14,7 +14,7 @@ const STEPS = ['Department', 'Style', 'Palette', 'Fits', 'Dealbreakers', 'Budget
 
 const button = 'min-h-11 rounded-md px-4 text-sm font-semibold';
 const secondary = `${button} border border-input hover:bg-secondary`;
-const primary = `${button} bg-primary text-primary-foreground hover:bg-primary/90 aria-disabled:opacity-60`;
+const primary = `${button} bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60`;
 
 interface StyleQuizProps {
   mode: 'onboarding' | 'new';
@@ -41,6 +41,9 @@ export function StyleQuiz({ mode, seededDefaultId, onDone }: StyleQuizProps) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
+  // Synchronous guard: state updates are async, so a fast double-click could
+  // otherwise fire a second create before `busy` re-renders the button.
+  const inFlight = useRef(false);
 
   const answers: QuizAnswers = useMemo(
     () => ({
@@ -58,18 +61,22 @@ export function StyleQuiz({ mode, seededDefaultId, onDone }: StyleQuizProps) {
   );
 
   const skip = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     await callApi('POST', '/api/onboarding/skip');
-    setBusy(false);
     router.refresh();
   };
 
   const finish = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setFailure('');
     const result = await commitQuiz(answers, { seededDefaultId: mode === 'onboarding' ? seededDefaultId : undefined });
-    setBusy(false);
     if (!result.ok) {
+      inFlight.current = false;
+      setBusy(false);
       setFailure(result.message);
       return;
     }
@@ -202,7 +209,7 @@ export function StyleQuiz({ mode, seededDefaultId, onDone }: StyleQuizProps) {
             Next
           </button>
         ) : (
-          <button type="button" className={primary} aria-disabled={busy} onClick={finish}>
+          <button type="button" className={primary} disabled={busy} onClick={finish}>
             {busy ? 'Saving…' : 'Use this profile'}
           </button>
         )}
