@@ -3,12 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useId, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { CATEGORY_LABEL } from '@/lib/labels';
-import { browserTryOnProvider } from '@/lib/tryon/browser-client';
+import type { LocalStatus } from '@/lib/local-tryon/status';
+import { browserLocalProvider, browserTryOnProvider } from '@/lib/tryon/browser-client';
 import type { PlannedPiece } from '@/lib/tryon/eligibility';
-import { DEFAULT_LOOK_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
+import { DEFAULT_LOOK_ENDPOINT, LOCAL_LOOK_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
 import { checkPhoto, reencodePhoto } from '@/lib/tryon/images';
 import { loadOwnedImage } from '@/lib/tryon/owned-image';
 import { createRunGuard } from '@/lib/tryon/run-guard';
+import { stepRules } from '@/lib/tryon/studio-rules';
 import { TryOnError, type ImageRef, type LookPieceInput } from '@/lib/tryon/provider';
 import { ConsentNotice } from './ConsentNotice';
 import { StepStatus, type StepState } from './StepStatus';
@@ -66,6 +68,17 @@ function writeConsent(agreed: boolean): void {
 const messageOf = (error: unknown): string =>
   error instanceof TryOnError || error instanceof Error ? error.message : 'Something went wrong.';
 
+/** Asks this app whether try-on can run on this computer. A failure counts as no. */
+async function readLocalStatus(): Promise<LocalStatus> {
+  try {
+    const response = await fetch('/api/tryon/local/status');
+    if (!response.ok) throw new Error(String(response.status));
+    return (await response.json()) as LocalStatus;
+  } catch {
+    return { usable: false, code: 'broken', message: 'Local try-on status could not be read.' };
+  }
+}
+
 async function measure(blob: Blob): Promise<{ width: number; height: number }> {
   const bitmap = await createImageBitmap(blob);
   const size = { width: bitmap.width, height: bitmap.height };
@@ -84,21 +97,36 @@ export function Studio({ title, pieces }: StudioProps) {
   const { state: keyState } = useFalKey();
   const hasKey = keyState === 'session' || keyState === 'unlocked';
   const provider = browserTryOnProvider();
+  const localProvider = browserLocalProvider();
+  const [local, setLocal] = useState<LocalStatus | null>(null);
 
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
   const [photoState, setPhotoState] = useState<StepState>({ kind: 'waiting' });
-  const [endpoint, setEndpoint] = useState(DEFAULT_LOOK_ENDPOINT);
+  // Until the user picks a model, the one on this computer is chosen whenever it can run.
+  const [chosenEndpoint, setEndpoint] = useState<string | null>(null);
+  const endpoint = chosenEndpoint ?? (local?.usable ? LOCAL_LOOK_ENDPOINT : DEFAULT_LOOK_ENDPOINT);
   // The agreement is remembered for the browser session; until the user changes it, the stored answer counts.
   const storedConsent = useSyncExternalStore(subscribeNever, readConsent, () => false);
   const [consentChoice, setAgreed] = useState<boolean | null>(null);
   const agreed = consentChoice ?? storedConsent;
   const [look, setLook] = useState<Result<string>>(idle);
+  // Whether the dressed image was made on this computer: it then has to be uploaded for the 3D step.
+  const [lookIsLocal, setLookIsLocal] = useState(false);
   const [model, setModel] = useState<Result<string>>(idle);
   // One paid run at a time, whatever else changes on the page meanwhile.
   const [guard] = useState(createRunGuard);
   const running = useSyncExternalStore(guard.subscribe, guard.isRunning, () => false);
 
   useEffect(() => () => guard.cancel(), [guard]);
+  useEffect(() => {
+    let current = true;
+    void readLocalStatus().then((status) => {
+      if (current) setLocal(status);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.previewUrl);
   }, [photo]);
@@ -137,7 +165,20 @@ export function Studio({ title, pieces }: StudioProps) {
     if (!signal) return;
     setModel(idle);
     setLook({ state: { kind: 'running', note: 'preparing the pieces' }, value: null });
+    const runLocally = endpoint === LOCAL_LOOK_ENDPOINT;
     try {
+      if (runLocally) {
+        setLook({ state: { kind: 'running', note: 'dressing the photo on this computer; this takes a few minutes' }, value: null });
+        const { imageUrl } = await localProvider.dressFromPlan({
+          person: photo.blob,
+          pieces,
+          signal,
+          onNote: (note) => setLook({ state: { kind: 'running', note }, value: null }),
+        });
+        setLookIsLocal(true);
+        setLook({ state: { kind: 'done' }, value: imageUrl });
+        return;
+      }
       const inputs: LookPieceInput[] = [];
       for (const piece of pieces) {
         const image: ImageRef =
@@ -153,8 +194,10 @@ export function Studio({ title, pieces }: StudioProps) {
         endpoint,
         signal,
       });
+      setLookIsLocal(false);
       setLook({ state: { kind: 'done' }, value: imageUrl });
     } catch (error) {
+      // A local failure is shown as it is: the photo is never sent to fal.ai instead.
       setLook({ state: { kind: 'failed', message: messageOf(error) }, value: null });
     } finally {
       guard.finish(signal);
@@ -167,7 +210,11 @@ export function Studio({ title, pieces }: StudioProps) {
     if (!signal) return;
     setModel({ state: { kind: 'running', note: 'fal.ai is building the model; this can take a minute or two' }, value: null });
     try {
-      const { glbUrl } = await provider.toModel({ image: { kind: 'url', url: look.value }, signal });
+      // An image made on this computer is not reachable from fal.ai, so it is uploaded first.
+      const image: ImageRef = lookIsLocal
+        ? { kind: 'blob', blob: await (await fetch(look.value)).blob(), name: 'look.png' }
+        : { kind: 'url', url: look.value };
+      const { glbUrl } = await provider.toModel({ image, signal });
       setModel({ state: { kind: 'done' }, value: glbUrl });
     } catch (error) {
       setModel({ state: { kind: 'failed', message: messageOf(error) }, value: null });
@@ -176,14 +223,16 @@ export function Studio({ title, pieces }: StudioProps) {
     }
   };
 
-  const lookCost = provider.estimateCostUSD('look', endpoint);
   const busy = running;
-  const canDress = hasKey && photo !== null && agreed && !busy;
+  const rules = stepRules({ endpoint, local, hasKey, agreed, hasPhoto: photo !== null, busy });
+  const lookCost = rules.isLocal ? 0 : provider.estimateCostUSD('look', endpoint);
+  const canDress = rules.canDress;
 
   return (
     <div className="flex flex-col gap-4">
-      <StepStatus number={1} title="Your fal.ai key" state={hasKey ? { kind: 'done' } : { kind: 'waiting' }}>
-        {!hasKey && (
+      <StepStatus number={1} title="Your fal.ai key" state={hasKey || !rules.needsKey ? { kind: 'done' } : { kind: 'waiting' }}>
+        {!rules.needsKey && !hasKey && <p className="text-sm text-muted-foreground">Not needed for the model on this computer.</p>}
+        {rules.needsKey && !hasKey && (
           <p className="text-sm text-muted-foreground">
             {keyState === 'locked' ? 'Unlock your saved key' : 'Add your key'} with the <strong>Try-on key</strong> button at the top of the page.
           </p>
@@ -218,6 +267,22 @@ export function Studio({ title, pieces }: StudioProps) {
       <StepStatus number={3} title="Image model" state={{ kind: 'done' }}>
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">Image model</legend>
+          {local?.usable && (
+            <label className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name={`${uid}-endpoint`}
+                value={LOCAL_LOOK_ENDPOINT}
+                checked={endpoint === LOCAL_LOOK_ENDPOINT}
+                onChange={() => setEndpoint(LOCAL_LOOK_ENDPOINT)}
+                className="size-5 accent-primary"
+              />
+              On this computer
+              <span className="text-muted-foreground">
+                Free, a few minutes{local.untested ? ' · not yet tested on this kind of machine' : ''}
+              </span>
+            </label>
+          )}
           {LOOK_ENDPOINTS.map((option) => (
             <label key={option.id} className="flex min-h-11 items-center gap-2 text-sm">
               <input
@@ -233,10 +298,15 @@ export function Studio({ title, pieces }: StudioProps) {
             </label>
           ))}
         </fieldset>
+        {local && !local.usable && (
+          <p className="text-xs text-muted-foreground">
+            {local.code === 'unsupported' ? `Local try-on is not available on this computer: ${local.message}` : local.message}
+          </p>
+        )}
       </StepStatus>
 
       <StepStatus number={4} title="Before anything is sent" state={agreed ? { kind: 'done' } : { kind: 'waiting' }}>
-        <ConsentNotice costUSD={lookCost} agreed={agreed} onAgree={agree} />
+        <ConsentNotice mode={rules.isLocal ? 'local' : 'fal'} costUSD={lookCost} agreed={agreed} onAgree={agree} />
       </StepStatus>
 
       <StepStatus number={5} title={`Dress the look: ${title}`} state={look.state}>
@@ -250,7 +320,7 @@ export function Studio({ title, pieces }: StudioProps) {
         <div className="flex flex-wrap gap-2">
           <button type="button" className={primary} onClick={() => void dress()} disabled={!canDress}>
             {look.state.kind === 'failed' ? 'Try again' : look.value ? 'Dress again' : 'Dress the look'}
-            <span className="price ml-2 font-normal">${lookCost.toFixed(2)}</span>
+            <span className="price ml-2 font-normal">{rules.costLabel}</span>
           </button>
           {busy && (
             <button type="button" className={button} onClick={cancel} aria-describedby={`${uid}-stop-note`}>
@@ -260,12 +330,12 @@ export function Studio({ title, pieces }: StudioProps) {
         </div>
         {busy && (
           <p id={`${uid}-stop-note`} className="text-xs text-muted-foreground">
-            Stopping asks fal.ai to cancel. A run it has already started may still be charged.
+            {rules.isLocal ? 'Stopping ends the run on this computer.' : 'Stopping asks fal.ai to cancel. A run it has already started may still be charged.'}
           </p>
         )}
         {!canDress && !busy && (
           <p className="text-xs text-muted-foreground">
-            {!hasKey ? 'Needs your key.' : !photo ? 'Needs a photo.' : !agreed ? 'Needs your agreement above.' : ''}
+            {rules.missing}
           </p>
         )}
         {look.value && photo && (
@@ -277,7 +347,7 @@ export function Studio({ title, pieces }: StudioProps) {
                 <figcaption className="text-xs text-muted-foreground">Your photo</figcaption>
               </figure>
               <figure className="flex flex-col gap-1">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the generated image stays on fal.ai's host */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- the generated image is on fal.ai's host or this app's own */}
                 <img src={look.value} alt={`You wearing ${title}`} className="aspect-[3/4] w-full rounded-md bg-tile object-contain" />
                 <figcaption className="text-xs text-muted-foreground">Generated</figcaption>
               </figure>
@@ -294,6 +364,7 @@ export function Studio({ title, pieces }: StudioProps) {
         <p className="text-sm text-muted-foreground">
           Turns the generated image into a 3D model with {MODEL_ENDPOINT.label}, as a separate step costing about{' '}
           <span className="price">${provider.estimateCostUSD('model').toFixed(2)}</span> on your fal.ai account.
+          {lookIsLocal && look.value && ' The generated image, which shows you, is uploaded to fal.ai to build the model.'}
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={primary} onClick={() => void buildModel()} disabled={!look.value || busy || !hasKey}>
