@@ -35,21 +35,14 @@ export class EngineError extends Error {
 }
 
 /**
- * A backend that can dress a look on this computer. STILINDEX ships two: one
- * that drives a local ComfyUI server, and one that runs a bundled
- * stable-diffusion.cpp build. The run manager and the studio talk only to
- * this seam, so the backend can change without either of them changing.
+ * A backend that can dress a look on this computer. STILINDEX ships one: the
+ * stable-diffusion.cpp build the installer pins. The run manager and the
+ * status route talk only to this seam, so the backend can change without
+ * either of them changing.
  */
 export interface LocalEngine {
   /** Whether this engine can run right now, and if not, why and what to do. */
   status(): Promise<LocalStatus>;
   /** Writes the finished image to `input.output`, or throws `EngineError`. */
   generate(input: GenerateInput): Promise<void>;
-}
-
-/** Which local engine the app runs. ComfyUI is the default; sd-cli is the bundled fallback. */
-export type EngineId = 'comfy' | 'sd-cli';
-
-export function selectedEngineId(env: NodeJS.ProcessEnv = process.env): EngineId {
-  return env.STILINDEX_LOCAL_ENGINE === 'sd-cli' ? 'sd-cli' : 'comfy';
 }
