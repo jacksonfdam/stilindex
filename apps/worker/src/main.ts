@@ -1,4 +1,5 @@
-import { beat, failStaleJobs, openDb, renewLease } from '@stilindex/db';
+import { join } from 'node:path';
+import { beat, failStaleJobs, openDb, renewLease, resolveDataDir } from '@stilindex/db';
 import { PARSERS, createRunners, detectRunners, realLoadRobots, type CrawlDeps } from '@stilindex/parsers';
 import type { RunnerStatus } from '@stilindex/core';
 import { readEnv } from './env';
@@ -6,6 +7,7 @@ import { log } from './log';
 import { runnerPaths } from './paths';
 import { createStopHandler } from './signals';
 import { processNextJob } from './loop';
+import { savePagesTo } from './save-pages';
 
 /** How often the worker says it is alive. The web app calls it offline after three missed beats. */
 const HEARTBEAT_MS = 5_000;
@@ -20,7 +22,9 @@ async function main(): Promise<void> {
   for (const warning of env.warnings) log('warn', warning);
 
   const db = openDb();
-  const runners = createRunners(env.values, runnerPaths());
+  const pagesDir = env.values.STILINDEX_SAVE_PAGES === '1' ? join(resolveDataDir(), 'pages') : null;
+  if (pagesDir) log('warn', 'saving every page the crawl reads, for studying store layouts', { folder: pagesDir });
+  const runners = createRunners(env.values, runnerPaths()).map((runner) => (pagesDir ? savePagesTo(runner, pagesDir, log) : runner));
 
   let statuses: RunnerStatus[] = await detectRunners(runners);
   for (const status of statuses) {

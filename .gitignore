@@ -10,4 +10,5 @@ data/*.db-*
 data/owned/
 data/.chrome-installed
 data/.web-build
+data/pages/
 apps/landing/out/
