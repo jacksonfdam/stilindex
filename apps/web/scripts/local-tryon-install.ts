@@ -8,7 +8,8 @@
  *
  * It always exits 0: STILINDEX starts whether or not local try-on is installed.
  */
-import { existsSync, mkdirSync, statfsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, statfsSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { realExec, RunnerError } from '@stilindex/parsers';
 import { downloadVerified } from '../lib/local-tryon/download';
@@ -75,6 +76,12 @@ async function main(): Promise<void> {
     interactive: Boolean(process.stdin.isTTY),
     freeBytes: stats.bavail * stats.bsize,
     manifest,
+    bytesOnDisk: (file) => {
+      for (const path of [join(paths.root, file.path), `${join(paths.root, file.path)}.part`]) {
+        if (existsSync(path)) return statSync(path).size;
+      }
+      return 0;
+    },
   });
 
   if (decision.action === 'skip') {

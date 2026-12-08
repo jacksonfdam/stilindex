@@ -84,6 +84,13 @@ describe('decideInstall', () => {
     expect(decision.action !== 'skip' && decision.untested).toBe(true);
   });
 
+  it('counts what is already downloaded, so an interrupted install can resume on a tight disk', () => {
+    const onDisk = (file: ManifestFile) => (file.id === 'diffusion-q8' ? file.bytes - 1000 : 0);
+    const remaining = totalBytes - (filesFor(manifest, 'darwin-arm64', 'q8')[1]!.bytes - 1000);
+    expect(decide({ answer: '1', freeBytes: remaining + GiB + 1, bytesOnDisk: onDisk }).action).toBe('install');
+    expect(decide({ answer: '1', freeBytes: remaining + GiB + 1 }).action).toBe('skip');
+  });
+
   it('refuses when the disk is too full, naming both sizes', () => {
     const decision = decide({ answer: '1', freeBytes: 2e9 });
     expect(decision.action).toBe('skip');

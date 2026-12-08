@@ -53,6 +53,8 @@ export function decideInstall(input: {
   interactive: boolean;
   freeBytes: number;
   manifest: Manifest;
+  /** Bytes of a file already in place or partly downloaded, so a resume needs only the rest. */
+  bytesOnDisk?: (file: ManifestFile) => number;
 }): InstallDecision {
   const { qualification, installed, manifest } = input;
   if (!qualification.ok) return { action: 'skip', message: qualification.reason };
@@ -70,10 +72,12 @@ export function decideInstall(input: {
     update: installed !== null,
   };
 
-  if (input.freeBytes < plan.bytes + HEADROOM_BYTES) {
+  const onDisk = input.bytesOnDisk ?? (() => 0);
+  const stillNeeded = files.reduce((sum, file) => sum + Math.max(0, file.bytes - Math.min(file.bytes, onDisk(file))), 0);
+  if (input.freeBytes < stillNeeded + HEADROOM_BYTES) {
     return {
       action: 'skip',
-      message: `Local try-on needs about ${gigabytes(plan.bytes + HEADROOM_BYTES)} of free disk space; there is ${gigabytes(input.freeBytes)} free.`,
+      message: `Local try-on needs about ${gigabytes(stillNeeded + HEADROOM_BYTES)} of free disk space; there is ${gigabytes(input.freeBytes)} free.`,
     };
   }
   if (input.answer === '1') return { action: 'install', plan, untested: qualification.untested };
