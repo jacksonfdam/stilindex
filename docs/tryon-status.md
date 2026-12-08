@@ -85,3 +85,23 @@ image) and `--model` for a Trellis 2 model ($0.30). Unlike the studio, the
 script sends the photo as it is, so use one without location data.
 
 Costs actually spent while building: $0.00.
+
+## Local 3D via ComfyUI (TRELLIS.2)
+
+The "View in 3D" step can run TRELLIS.2 in the user's own ComfyUI instead of the
+cloud (`STILINDEX_LOCAL_3D_ENGINE=comfy`; see
+[configuration](configuration.md#local-3d-engines)). What the tests cover,
+without a server:
+
+| Part | How it is checked |
+|---|---|
+| ComfyUI client | Unit tests with a stubbed `fetch`: the version read, a loader node's models listed, an upload, a queued prompt, history parsing that finds a `.glb` output under any output key, a file fetched as bytes, and an interrupt that swallows errors. `unreachable`/`http`/`bad-answer` are each raised. |
+| Engine | Unit tests with a stand-in client: `offline` when the server does not answer, `no-model` when the node offers none, `usable` otherwise; a run uploads, queues, polls, and writes the GLB; an aborted run calls `interrupt()` and fails with `timeout`; a run that finishes without a GLB, or writes an empty one, fails with `bad-answer`. |
+| Engine selection | Unit tests: `STILINDEX_LOCAL_3D_ENGINE=comfy` routes to the ComfyUI engine, the default to Modly. |
+
+Not verified: a real ComfyUI run. No server was contacted. The exact TRELLIS.2
+node class names, the output key, and the workflow graph
+(`apps/web/lib/local-3d/comfy-trellis-workflow.json`) are a starting point to
+adapt to the user's node pack, like the 2D ComfyUI workflow. A real build takes
+minutes, sometimes many on a 16 GB machine. Run one by hand against a configured
+ComfyUI before relying on it.

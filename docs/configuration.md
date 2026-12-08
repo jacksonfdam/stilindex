@@ -38,6 +38,11 @@ Other settings:
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
 | `STILINDEX_LOCAL_TRYON` | unset | `1` makes `./run.sh` install local try-on without asking, `0` never installs it. Unset, it asks once on a machine that can run it |
 | `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` (15 minutes) | How long one local try-on run may take before it is stopped |
+| `STILINDEX_LOCAL_3D_ENGINE` | `modly` | Which local 3D engine builds the model: `modly` or `comfy` (TRELLIS.2 in your ComfyUI). See below |
+| `STILINDEX_COMFY_URL` | `http://127.0.0.1:8188` | Your ComfyUI server's address (shared with the ComfyUI try-on engine) |
+| `STILINDEX_COMFY_3D_NODE` | `TrellisImageTo3D` | The ComfyUI image-to-3D node class the 3D workflow uses and checks for |
+| `STILINDEX_COMFY_3D_INPUT` | `model` | That node's model input, used to check a model is installed |
+| `STILINDEX_COMFY_3D_OUTPUT_EXT` | `.glb` | The extension of the file the workflow exports |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
 
 ## Saving pages to study a store's layout
@@ -55,6 +60,39 @@ to 80 pages, which can take tens of megabytes. `data/pages/` is git-ignored;
 delete it once you are done. Restart the worker after you change the setting.
 Only pages read as HTML are saved: a structured backend returns data, not a
 page.
+
+## Local 3D engines
+
+The "View in 3D" step turns a finished look into a 3D model. It runs in the
+cloud by default (fal.ai Trellis 2, paid), and can instead run on your own
+computer. Two local engines are available, picked with
+`STILINDEX_LOCAL_3D_ENGINE`:
+
+- **`modly`** (default) — drives your own [Modly](https://github.com/badgids/modly)
+  install. Set `STILINDEX_MODLY_DIR` to your checkout.
+- **`comfy`** — runs **TRELLIS.2** in your own [ComfyUI](https://www.comfy.org/)
+  server. STILINDEX installs and downloads nothing for this: your ComfyUI owns
+  Python, the weights, and any gated access (TRELLIS.2 uses Meta's DINOv3, which
+  you accept and download through ComfyUI once). STILINDEX only uploads the look
+  image, queues a workflow, and fetches the resulting `.glb`.
+
+To use the ComfyUI engine:
+
+1. Install a TRELLIS.2 image-to-3D node pack in ComfyUI. On Apple Silicon the
+   MLX packs (for example `ComfyUI-Trellis2Apple`) or ComfyUI's native trellis2
+   run without an NVIDIA card; on CUDA machines use the standard pack.
+2. Download the TRELLIS.2 weights through ComfyUI's model manager, accepting the
+   DINOv3 gate on Hugging Face when prompted.
+3. Start ComfyUI and set `STILINDEX_LOCAL_3D_ENGINE=comfy`. Point
+   `STILINDEX_COMFY_URL` at the server if it is not the default, and set
+   `STILINDEX_COMFY_3D_NODE`/`_INPUT` to the node pack's image-to-3D node and its
+   model input if they differ from the defaults.
+
+The committed workflow
+(`apps/web/lib/local-3d/comfy-trellis-workflow.json`) is a **starting point** to
+adapt to your node pack's exact class names, like the 2D ComfyUI workflow — there
+is no bundled server to verify it against. A build takes minutes (sometimes many,
+on a 16 GB machine), unlike the seconds-fast cloud call.
 
 ## Which backend needs what
 
