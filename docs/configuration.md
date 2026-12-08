@@ -56,7 +56,7 @@ Other settings:
 | `STILINDEX_COMFY_URL` | `http://127.0.0.1:8188` | The local ComfyUI server the `comfy` engine calls |
 | `STILINDEX_COMFY_MODEL` | `flux-2-klein-4b-Q8_0.gguf` | The diffusion model filename the workflow asks ComfyUI for |
 | `STILINDEX_COMFY_VAE` | `flux2-vae.safetensors` | The VAE filename the workflow asks ComfyUI for |
-| `STILINDEX_COMFY_CLIP` | `Qwen3-4B-Q4_K_M.gguf` | The text-encoder filename the workflow asks ComfyUI for |
+| `STILINDEX_COMFY_CLIP` | `qwen_3_4b.safetensors` | The text-encoder filename the workflow asks ComfyUI for |
 | `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` | How long one local run may take before it is stopped |
 
 ## Local try-on with ComfyUI
