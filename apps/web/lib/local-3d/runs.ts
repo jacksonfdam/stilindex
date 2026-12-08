@@ -109,7 +109,7 @@ export function createModel3dRunManager(deps: Model3dRunManagerDeps): Model3dRun
       if (error instanceof Model3dError) throw new RunFailure(error.code, error.message);
       throw new RunFailure('bad-answer', 'The 3D build on this computer could not be run.');
     }
-    if (!existsSync(output)) throw new RunFailure('bad-answer', 'Modly finished without a 3D model.');
+    if (!existsSync(output)) throw new RunFailure('bad-answer', 'The 3D build finished without a model.');
     return { id, status: 'done' };
   }
 
@@ -183,7 +183,7 @@ export function model3dRunManager(): Model3dRunManager {
       engine: realLocal3dEngine(),
       paths: local3dPaths(),
       now: Date.now,
-      timeoutMs: Number(process.env.STILINDEX_MODLY_TIMEOUT_MS) || 15 * 60_000,
+      timeoutMs: Number(process.env.STILINDEX_LOCAL_3D_TIMEOUT_MS || process.env.STILINDEX_MODLY_TIMEOUT_MS) || 15 * 60_000,
       abandonAfterMs: 60_000,
     });
     setInterval(() => manager.sweep(), SWEEP_EVERY_MS).unref();

@@ -1,6 +1,6 @@
 import { realLocal3dEngine } from './select-engine';
 
-/** Whether local 3D (Modly) can run on this computer right now, and if not, why and what to do. */
+/** Whether local 3D can run on this computer right now, and if not, why and what to do. */
 export type Local3dStatus =
   | { usable: true }
   | { usable: false; code: 'missing' | 'offline' | 'no-model'; message: string };
