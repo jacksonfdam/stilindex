@@ -24,13 +24,25 @@ import { STRUCTURED_PROMPT, withPageParam } from './shared';
 
 const BASE = 'https://www.zalando.se';
 
-/** Men's category pages seen in the store's navigation. Women's pages were not inspected. */
+/** Men's category pages seen in the store's navigation. */
 const MEN: Record<Category, string[]> = {
   top: [`${BASE}/man-klader-overdelar/`, `${BASE}/man-klader-trojor/`],
   outerwear: [`${BASE}/man-klader-jackor/`, `${BASE}/man-klader-rockar/`],
   bottom: [`${BASE}/man-klader-byxor/`, `${BASE}/man-klader-jeans/`],
   footwear: [`${BASE}/herrskor/`],
   accessory: [`${BASE}/man-accessoarer/`],
+};
+
+/**
+ * Women's category pages, from the women's menu on listing pages a women's
+ * crawl saved on 2026-12-08. Dresses have no category of their own here.
+ */
+const WOMEN: Record<Category, string[]> = {
+  top: [`${BASE}/damklader-toppar-t-shirts-kortarmade/`, `${BASE}/damklader-blusar-skjortor/`, `${BASE}/damklader-trojor-koftor/`],
+  outerwear: [`${BASE}/damklader-jackor/`, `${BASE}/damklader-kappor/`],
+  bottom: [`${BASE}/damklader-byxor/`, `${BASE}/damklader-jeans/`, `${BASE}/damklader-kjolar/`],
+  footwear: [`${BASE}/damskor/`],
+  accessory: [`${BASE}/dam-accessoarer/`],
 };
 
 /** A product page address and the product code in it, such as `…-sl122a00a-q11.html`. */
@@ -91,7 +103,7 @@ export const zalandoParser: RetailerParser = {
   // Backends that return the page come first, so this parser reads it; browser-use asks a paid model instead.
   preferredRunners: ['cloudflare', 'agent-browser', 'browser-use'],
 
-  listingUrls: (department, category) => (department === 'women' ? 'discover' : MEN[category]),
+  listingUrls: (department, category) => (department === 'women' ? WOMEN : MEN)[category],
 
   pageUrl: (listingUrl, page) => withPageParam(listingUrl, page, 'p'),
 
