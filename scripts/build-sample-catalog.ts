@@ -128,6 +128,20 @@ const GARMENTS: Garment[] = [
   g('bag', 'accessory', 'Gråzon Atelier', 'Leather Tote Bag', 'black', [], ['minimalist'], 499, ['ginatricot', 'lindex'], ANYONE),
   g('beanie', 'accessory', 'Midvinter Works', 'Big Logo Beanie', 'red', [], ['skate'], 129, ['kappahl', 'lindex'], ANYONE),
   g('belt', 'accessory', 'Skymning Lab', 'Canvas Belt', 'olive', [], ['workwear'], 99, ['boozt', 'ginatricot'], ANYONE),
+
+  // Menswear classics, sold across the newer stores (Dressmann, Brothers, Jack & Jones, Uniqlo)
+  g('tee', 'top', 'Nordvakt', 'Relaxed Pocket Tee', 'black', ['regular'], ['minimalist'], 259, ['dressmann', 'brothers', 'jackjones']),
+  g('jeans', 'bottom', 'Asfalt Studio', 'Regular Straight Jeans', 'blue', ['straight'], ['workwear'], 699, ['dressmann', 'brothers', 'uniqlo']),
+  g('jacket', 'outerwear', 'Midvinter Works', 'Padded Puffer Jacket', 'black', ['regular'], ['minimalist'], 1299, ['dressmann', 'jackjones', 'uniqlo']),
+  g('sneakers', 'footwear', 'Tunnelverk', 'Clean Court Sneakers', 'white', [], ['minimalist'], 899, ['brothers', 'jackjones', 'uniqlo']),
+  g('shirt', 'top', 'Midvinter Works', 'Oxford Button-Down', 'blue', ['slim'], ['minimalist'], 549, ['dressmann', 'brothers', 'jackjones']),
+  g('belt', 'accessory', 'Kolmörk', 'Leather Dress Belt', 'black', [], ['minimalist'], 299, ['dressmann', 'brothers', 'uniqlo'], ANYONE),
+  g('trousers', 'bottom', 'Gråzon Atelier', 'Slim Chinos', 'beige', ['slim'], ['workwear'], 599, ['dressmann', 'jackjones', 'uniqlo']),
+  g('knit', 'top', 'Skymning Lab', 'Merino Crew Knit', 'charcoal', ['regular'], ['minimalist'], 699, ['brothers', 'jackjones', 'uniqlo']),
+  g('coat', 'outerwear', 'Skymning Lab', 'Wool Overcoat', 'charcoal', ['regular'], ['minimalist'], 1999, ['dressmann', 'brothers', 'jackjones']),
+  g('boots', 'footwear', 'Fjällnatt', 'Leather Derby Boots', 'black', [], ['minimalist'], 1399, ['dressmann', 'brothers', 'uniqlo']),
+  g('bag', 'accessory', 'Tunnelverk', 'Canvas Holdall', 'olive', [], ['utility'], 499, ['dressmann', 'jackjones', 'uniqlo'], ANYONE),
+  g('cargo', 'bottom', 'Nordvakt', 'Relaxed Cargo Trousers', 'olive', ['loose'], ['utility', 'workwear'], 749, ['brothers', 'jackjones', 'uniqlo']),
 ];
 
 function buildCatalog(): ProductItem[] {

@@ -28,4 +28,8 @@ export const STORES: Record<StoreId, StoreInfo> = {
   kappahl: store('kappahl', 'Kappahl', 'https://www.kappahl.com/sv-se', ['www.kappahl.com']),
   // The entry URL for H&M was not given in the brief; the crawl plan confirms it against the live site.
   hm: store('hm', 'H&M', 'https://www2.hm.com/sv_se/', ['www2.hm.com', 'www.hm.com']),
+  dressmann: store('dressmann', 'Dressmann', 'https://dressmann.com/sv/', ['dressmann.com', 'www.dressmann.com']),
+  brothers: store('brothers', 'Brothers', 'https://www.brothers.se/', ['www.brothers.se', 'brothers.se']),
+  jackjones: store('jackjones', 'Jack & Jones', 'https://www.jackjones.com/sv-se/', ['www.jackjones.com', 'jackjones.com']),
+  uniqlo: store('uniqlo', 'Uniqlo', 'https://www.uniqlo.com/se/en/', ['www.uniqlo.com', 'uniqlo.com']),
 };

@@ -22,7 +22,7 @@ const profile = { ...DEFAULT_PROFILE, id: 'p' };
 describe('sample catalog', () => {
   it('is valid, clearly labelled sample data', () => {
     expect(catalog.length).toBeGreaterThanOrEqual(84);
-    expect(catalog.length).toBeLessThanOrEqual(120);
+    expect(catalog.length).toBeLessThanOrEqual(160);
     for (const product of catalog) {
       expect(ProductItemSchema.parse(product)).toEqual(product);
       expect(product.source).toBe('sample');

@@ -36,8 +36,8 @@ describe('schemas', () => {
     expect(ProductItemSchema.safeParse({ ...product, priceSEK: Number.NaN }).success).toBe(false);
   });
 
-  it('has seven stores, each with a home URL and hosts', () => {
-    expect(STORE_IDS).toHaveLength(7);
+  it('has eleven stores, each with a home URL and hosts', () => {
+    expect(STORE_IDS).toHaveLength(11);
     for (const id of STORE_IDS) {
       expect(new URL(STORES[id].homeUrl).protocol).toBe('https:');
       expect(STORES[id].hosts.length).toBeGreaterThan(0);

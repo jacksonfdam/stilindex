@@ -18,6 +18,10 @@ and reached all seven stores, mostly at depth "deep".
 | Boozt | generic, "not inspected" | **Nothing crawlable.** robots.txt disallows all 9 category pages, so none were read (Cloudflare, deep) | The store's own choice, and STILINDEX respects it. |
 | Carlings | generic, "not inspected" | **Blocked.** robots.txt answered 403, so nothing was requested (Obscura, deep) | Treated as a refusal, as designed. |
 | Lindex | generic, "not inspected" | **Failed.** The generic parser could not find the store's category pages on its home page (Obscura, deep) | Needs a store-specific parser. |
+| Dressmann | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
+| Brothers | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
+| Jack & Jones | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
+| Uniqlo | generic, "not inspected" | **Not verified.** Added but not yet crawled live | Runs on the generic parser until someone verifies a crawl. |
 
 With H&M and Zalando crawled, the catalog has shoes for men, so complete
 suggested looks across several stores are possible.

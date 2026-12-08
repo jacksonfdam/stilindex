@@ -2761,5 +2761,1064 @@
     "source": "sample",
     "fetchedAt": "2026-12-05T00:00:00.000Z",
     "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-93",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Relaxed Pocket Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 259,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-94",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Relaxed Pocket Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 309,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-95",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Relaxed Pocket Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 229,
+    "originalPriceSEK": 299,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-96",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Regular Straight Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-97",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Regular Straight Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-98",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Regular Straight Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 669,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-99",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Padded Puffer Jacket",
+    "brand": "Midvinter Works",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1299,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-100",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Padded Puffer Jacket",
+    "brand": "Midvinter Works",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1349,
+    "originalPriceSEK": 1749,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-101",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Padded Puffer Jacket",
+    "brand": "Midvinter Works",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1269,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#1c1c1f",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-102",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Clean Court Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 899,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-103",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Clean Court Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 949,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-104",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Clean Court Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 869,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-105",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Oxford Button-Down",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 549,
+    "originalPriceSEK": 709,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#4a6fa5",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-106",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Oxford Button-Down",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#4a6fa5",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-107",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Oxford Button-Down",
+    "brand": "Midvinter Works",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 519,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#4a6fa5",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-108",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Leather Dress Belt",
+    "brand": "Kolmörk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 299,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#1c1c1f",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-109",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Leather Dress Belt",
+    "brand": "Kolmörk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#1c1c1f",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-110",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Leather Dress Belt",
+    "brand": "Kolmörk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 269,
+    "originalPriceSEK": 349,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:belt:#1c1c1f",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-111",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Slim Chinos",
+    "brand": "Gråzon Atelier",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#cbb994",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-112",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Slim Chinos",
+    "brand": "Gråzon Atelier",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#cbb994",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-113",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Slim Chinos",
+    "brand": "Gråzon Atelier",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 569,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#cbb994",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-114",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Merino Crew Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#3a3a40",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-115",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Merino Crew Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": 969,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#3a3a40",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-116",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Merino Crew Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "men",
+    "priceSEK": 669,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#3a3a40",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-117",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Wool Overcoat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1999,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#3a3a40",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-118",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Wool Overcoat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 2049,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#3a3a40",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-119",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Wool Overcoat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "men",
+    "priceSEK": 1969,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#3a3a40",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-120",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Leather Derby Boots",
+    "brand": "Fjällnatt",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1399,
+    "originalPriceSEK": 1819,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-121",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Leather Derby Boots",
+    "brand": "Fjällnatt",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1449,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-122",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Leather Derby Boots",
+    "brand": "Fjällnatt",
+    "category": "footwear",
+    "department": "men",
+    "priceSEK": 1369,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "dressmann:sample-123",
+    "storeId": "dressmann",
+    "storeName": "Dressmann",
+    "storeLogo": "/monograms/dressmann.svg",
+    "title": "Canvas Holdall",
+    "brand": "Tunnelverk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 499,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#6b6b3a",
+    "productUrl": "https://dressmann.com/sv/",
+    "fitTags": [],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-124",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Canvas Holdall",
+    "brand": "Tunnelverk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 549,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#6b6b3a",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-125",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Canvas Holdall",
+    "brand": "Tunnelverk",
+    "category": "accessory",
+    "department": "all",
+    "priceSEK": 469,
+    "originalPriceSEK": 609,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#6b6b3a",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "brothers:sample-126",
+    "storeId": "brothers",
+    "storeName": "Brothers",
+    "storeLogo": "/monograms/brothers.svg",
+    "title": "Relaxed Cargo Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www.brothers.se/",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "jackjones:sample-127",
+    "storeId": "jackjones",
+    "storeName": "Jack & Jones",
+    "storeLogo": "/monograms/jackjones.svg",
+    "title": "Relaxed Cargo Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 799,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www.jackjones.com/sv-se/",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "uniqlo:sample-128",
+    "storeId": "uniqlo",
+    "storeName": "Uniqlo",
+    "storeLogo": "/monograms/uniqlo.svg",
+    "title": "Relaxed Cargo Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "men",
+    "priceSEK": 719,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www.uniqlo.com/se/en/",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
   }
 ]

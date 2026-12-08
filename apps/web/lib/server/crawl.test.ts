@@ -11,12 +11,12 @@ const NOW = new Date('2026-12-05T10:00:05.000Z');
 const agentBrowser = { id: 'agent-browser' as const, available: true, reason: '', version: '0.45.0' };
 const noObscura = { id: 'obscura' as const, available: false, reason: 'Not on PATH.', version: null };
 
-it('describes a fresh install: samples, worker offline, seven stores, no jobs', () => {
+it('describes a fresh install: samples, worker offline, eleven stores, no jobs', () => {
   const status = crawlStatus(getContext(), NOW);
   expect(status.mode).toBe('sample');
   expect(status.worker).toEqual({ online: false, runners: [] });
   expect(status.active).toBe(false);
-  expect(status.stores).toHaveLength(7);
+  expect(status.stores).toHaveLength(11);
   expect(status.stores.filter((store) => store.inspection === 'inspected').map((store) => store.storeId).sort()).toEqual(['ginatricot', 'hm', 'kappahl']);
   expect(status.stores.every((store) => store.job === null && store.runner === null && store.crawledCount === 0 && store.lastCrawledAt === null)).toBe(true);
   expect(status.stores.find((store) => store.storeId === 'hm')).toMatchObject({ name: 'H&M', preferredRunners: ['cloudflare', 'agent-browser', 'obscura'] });

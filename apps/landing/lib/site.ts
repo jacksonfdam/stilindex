@@ -21,4 +21,8 @@ export const STORE_STATUS: { name: string; status: StoreCheck; note: string }[] 
   { name: 'Boozt', status: 'blocked', note: 'robots.txt disallows its categories' },
   { name: 'Carlings', status: 'blocked', note: 'Refused the crawl' },
   { name: 'Lindex', status: 'failed', note: 'Parser needs work' },
+  { name: 'Dressmann', status: 'unverified', note: 'Not inspected yet' },
+  { name: 'Brothers', status: 'unverified', note: 'Not inspected yet' },
+  { name: 'Jack & Jones', status: 'unverified', note: 'Not inspected yet' },
+  { name: 'Uniqlo', status: 'unverified', note: 'Not inspected yet' },
 ];
