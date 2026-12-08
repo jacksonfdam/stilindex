@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,7 +56,6 @@ describe('comfy-trellis-engine generate', () => {
 
   beforeEach(() => {
     // a look image on disk for the engine to upload
-    const { writeFileSync } = require('node:fs');
     writeFileSync(join(dir, 'in.png'), new Uint8Array([9, 9]));
   });
 

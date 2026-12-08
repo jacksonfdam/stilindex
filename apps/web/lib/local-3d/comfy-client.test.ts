@@ -24,10 +24,10 @@ describe('comfy-client for local 3D', () => {
   });
 
   it('throws unreachable when the server does not answer', async () => {
-    const fetch = (async () => {
+    const badFetch = (async () => {
       throw new Error('ECONNREFUSED');
-    }) as typeof fetch;
-    const client = createComfyClient({ baseUrl: 'http://x:8188', fetch });
+    }) as unknown as typeof fetch;
+    const client = createComfyClient({ baseUrl: 'http://x:8188', fetch: badFetch });
     await expect(client.systemStats()).rejects.toMatchObject({ code: 'unreachable' });
   });
 
@@ -83,10 +83,10 @@ describe('comfy-client for local 3D', () => {
   });
 
   it('swallows errors when interrupting', async () => {
-    const fetch = vi.fn(async () => {
+    const downFetch = vi.fn(async () => {
       throw new Error('down');
     }) as unknown as typeof fetch;
-    const client = createComfyClient({ baseUrl: 'http://x:8188', fetch });
+    const client = createComfyClient({ baseUrl: 'http://x:8188', fetch: downFetch });
     await expect(client.interrupt()).resolves.toBeUndefined();
   });
 });
