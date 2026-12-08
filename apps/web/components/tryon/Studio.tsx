@@ -3,10 +3,11 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useId, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { CATEGORY_LABEL } from '@/lib/labels';
+import type { Local3dStatus } from '@/lib/local-3d/status';
 import type { LocalStatus } from '@/lib/local-tryon/status';
 import { browserLocalProvider, browserTryOnProvider } from '@/lib/tryon/browser-client';
 import type { PlannedPiece } from '@/lib/tryon/eligibility';
-import { DEFAULT_LOOK_ENDPOINT, LOCAL_LOOK_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
+import { DEFAULT_LOOK_ENDPOINT, LOCAL_LOOK_ENDPOINT, LOCAL_MODEL_ENDPOINT, LOOK_ENDPOINTS, MODEL_ENDPOINT } from '@/lib/tryon/endpoints';
 import { checkPhoto, reencodePhoto } from '@/lib/tryon/images';
 import { loadOwnedImage } from '@/lib/tryon/owned-image';
 import { createRunGuard } from '@/lib/tryon/run-guard';
@@ -78,6 +79,17 @@ async function readLocalStatus(): Promise<LocalStatus> {
   }
 }
 
+/** Asks this app whether a 3D model can be built on this computer. A failure counts as no. */
+async function readLocal3dStatus(): Promise<Local3dStatus> {
+  try {
+    const response = await fetch('/api/tryon/local/model/status');
+    if (!response.ok) throw new Error(String(response.status));
+    return (await response.json()) as Local3dStatus;
+  } catch {
+    return { usable: false, code: 'offline', message: 'Local 3D status could not be read.' };
+  }
+}
+
 async function measure(blob: Blob): Promise<{ width: number; height: number }> {
   const bitmap = await createImageBitmap(blob);
   const size = { width: bitmap.width, height: bitmap.height };
@@ -98,12 +110,17 @@ export function Studio({ title, pieces }: StudioProps) {
   const provider = browserTryOnProvider();
   const localProvider = browserLocalProvider();
   const [local, setLocal] = useState<LocalStatus | null>(null);
+  const [local3d, setLocal3d] = useState<Local3dStatus | null>(null);
 
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
   const [photoState, setPhotoState] = useState<StepState>({ kind: 'waiting' });
   // Until the user picks a model, the one on this computer is chosen whenever it can run.
   const [chosenEndpoint, setEndpoint] = useState<string | null>(null);
   const endpoint = chosenEndpoint ?? (local?.usable ? LOCAL_LOOK_ENDPOINT : DEFAULT_LOOK_ENDPOINT);
+  // Until the user picks a 3D engine, the one on this computer is chosen whenever it can run.
+  const [chosenModelEndpoint, setModelEndpoint] = useState<string | null>(null);
+  const modelEndpoint = chosenModelEndpoint ?? (local3d?.usable ? LOCAL_MODEL_ENDPOINT : MODEL_ENDPOINT.id);
+  const modelIsLocal = modelEndpoint === LOCAL_MODEL_ENDPOINT;
   // The agreement is given per kind of model, because the two promise different things ("stays on this
   // computer" against "sent to fal.ai"), and remembered for the browser session; until the user changes
   // it, the stored answer counts.
@@ -124,6 +141,9 @@ export function Studio({ title, pieces }: StudioProps) {
     let current = true;
     void readLocalStatus().then((status) => {
       if (current) setLocal(status);
+    });
+    void readLocal3dStatus().then((status) => {
+      if (current) setLocal3d(status);
     });
     return () => {
       current = false;
@@ -210,8 +230,19 @@ export function Studio({ title, pieces }: StudioProps) {
     if (!look.value) return;
     const signal = guard.start();
     if (!signal) return;
-    setModel({ state: { kind: 'running', note: 'fal.ai is building the model; this can take a minute or two' }, value: null });
     try {
+      if (modelIsLocal) {
+        setModel({ state: { kind: 'running', note: 'building the 3D model on this computer; this takes a minute or two' }, value: null });
+        // The look URL is passed as is; the server fetches its bytes, so a local failure stays local.
+        const { glbUrl } = await localProvider.buildModelFromLook({
+          imageUrl: look.value,
+          signal,
+          onNote: (note) => setModel({ state: { kind: 'running', note }, value: null }),
+        });
+        setModel({ state: { kind: 'done' }, value: glbUrl });
+        return;
+      }
+      setModel({ state: { kind: 'running', note: 'fal.ai is building the model; this can take a minute or two' }, value: null });
       // An image made on this computer is not reachable from fal.ai, so it is uploaded first.
       const image: ImageRef = lookIsLocal
         ? { kind: 'blob', blob: await (await fetch(look.value)).blob(), name: 'look.png' }
@@ -368,15 +399,49 @@ export function Studio({ title, pieces }: StudioProps) {
       </StepStatus>
 
       <StepStatus number={6} title="View in 3D (optional)" state={model.state}>
+        {local3d?.usable && (
+          <fieldset className="flex flex-wrap gap-4 text-sm">
+            <legend className="sr-only">3D engine</legend>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="model-engine"
+                checked={modelIsLocal}
+                onChange={() => setModelEndpoint(LOCAL_MODEL_ENDPOINT)}
+              />
+              On this computer <span className="price">Free</span>
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="model-engine"
+                checked={!modelIsLocal}
+                onChange={() => setModelEndpoint(MODEL_ENDPOINT.id)}
+              />
+              {MODEL_ENDPOINT.label} <span className="price">${provider.estimateCostUSD('model').toFixed(2)}</span>
+            </label>
+          </fieldset>
+        )}
         <p className="text-sm text-muted-foreground">
-          Turns the generated image into a 3D model with {MODEL_ENDPOINT.label}, as a separate step costing about{' '}
-          <span className="price">${provider.estimateCostUSD('model').toFixed(2)}</span> on your fal.ai account.
-          {lookIsLocal && look.value && ' The generated image, which shows you, is uploaded to fal.ai to build the model.'}
+          {modelIsLocal ? (
+            <>Turns the generated image into a 3D model on this computer, as a separate step, for free. It can take a few minutes.</>
+          ) : (
+            <>
+              Turns the generated image into a 3D model with {MODEL_ENDPOINT.label}, as a separate step costing about{' '}
+              <span className="price">${provider.estimateCostUSD('model').toFixed(2)}</span> on your fal.ai account.
+              {lookIsLocal && look.value && ' The generated image, which shows you, is uploaded to fal.ai to build the model.'}
+            </>
+          )}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={primary} onClick={() => void buildModel()} disabled={!look.value || busy || !hasKey}>
+          <button
+            type="button"
+            className={primary}
+            onClick={() => void buildModel()}
+            disabled={modelIsLocal ? !look.value || busy : !look.value || busy || !hasKey}
+          >
             {model.state.kind === 'failed' ? 'Try again' : 'Build the 3D model'}
-            <span className="price ml-2 font-normal">${provider.estimateCostUSD('model').toFixed(2)}</span>
+            <span className="price ml-2 font-normal">{modelIsLocal ? 'Free' : `$${provider.estimateCostUSD('model').toFixed(2)}`}</span>
           </button>
           {model.value && (
             <a href={model.value} target="_blank" rel="noopener noreferrer" className={button}>
