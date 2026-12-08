@@ -39,6 +39,28 @@ Other settings:
 | `STILINDEX_LOCAL_TRYON` | unset | `1` makes `./run.sh` install local try-on without asking, `0` never installs it. Unset, it asks once on a machine that can run it |
 | `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` (15 minutes) | How long one local try-on run may take before it is stopped |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
+| `STILINDEX_LOCAL_ENGINE` | `comfy` | Which backend dresses a look on this computer: `comfy` (a local ComfyUI server) or `sd-cli` (the bundled stable-diffusion.cpp build) |
+| `STILINDEX_COMFY_URL` | `http://127.0.0.1:8188` | The local ComfyUI server the `comfy` engine calls |
+| `STILINDEX_COMFY_MODEL` | `flux-2-klein-4b-Q8_0.gguf` | The diffusion model filename the workflow asks ComfyUI for |
+| `STILINDEX_COMFY_VAE` | `flux2-vae.safetensors` | The VAE filename the workflow asks ComfyUI for |
+| `STILINDEX_COMFY_CLIP` | `Qwen3-4B-Q4_K_M.gguf` | The text-encoder filename the workflow asks ComfyUI for |
+| `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` | How long one local run may take before it is stopped |
+
+## Local try-on with ComfyUI
+
+With `STILINDEX_LOCAL_ENGINE=comfy` (the default), the studio can dress a look
+on this computer by calling a local **ComfyUI** server instead of fal.ai. The
+photo never leaves the machine and there is no per-image cost.
+
+It needs ComfyUI already running with the FLUX.2 [klein] 4B model and its
+GGUF loader/text-encoder nodes installed, reachable at `STILINDEX_COMFY_URL`.
+The studio shows whether it is reachable and offers it first when it is. The
+LU Labs desktop app's macOS beta does **not** expose a ComfyUI API, so it
+cannot be driven this way — run ComfyUI itself (on macOS, Windows or Linux),
+or set `STILINDEX_LOCAL_ENGINE=sd-cli` to use the bundled engine instead.
+
+The workflow lives in `apps/web/lib/local-tryon/comfy-workflow.json` as a
+template to adapt to your own ComfyUI node and model names.
 
 ## Saving pages to study a store's layout
 
