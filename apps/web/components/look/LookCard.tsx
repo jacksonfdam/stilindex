@@ -6,7 +6,7 @@ import { PieceTile } from './PieceTile';
 import { TryOnLink } from './TryOnLink';
 
 /** A suggested look in the feed: its pieces, what it costs and whether that fits the budget. */
-export function LookCard({ look, position }: { look: OutfitLook; position: number }) {
+export function LookCard({ look }: { look: OutfitLook }) {
   const pieces = CATEGORIES.flatMap((category) => {
     const piece = look.pieces[category];
     return piece ? [piece] : [];

@@ -49,7 +49,7 @@ async function Feed() {
             {looks.map((look, index) => (
               <li key={look.id}>
                 <Reveal delay={Math.min(index, 5) * 0.04}>
-                  <LookCard look={look} position={index + 1} />
+                  <LookCard look={look} />
                 </Reveal>
               </li>
             ))}
