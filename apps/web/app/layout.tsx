@@ -11,8 +11,8 @@ const fraunces = Fraunces({
   display: 'swap',
 });
 import { BuilderTraySlot } from '@/components/builder/BuilderSlots';
-import { ProfileSidebar } from '@/components/profile/ProfileSlots';
 import { Header } from '@/components/shell/Header';
+import { ProfileBar } from '@/components/shell/ProfileBar';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -38,11 +38,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Skip to content
         </a>
           <Header />
-          <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6">
-            <Suspense fallback={<div className="hidden w-80 shrink-0 lg:block" />}>
-              <ProfileSidebar />
-            </Suspense>
-            <main className="min-w-0 flex-1">{children}</main>
+          <Suspense fallback={<div className="h-10 border-b bg-background" />}>
+            <ProfileBar />
+          </Suspense>
+          <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+            <main className="min-w-0">{children}</main>
           </div>
           <Suspense fallback={null}>
             <BuilderTraySlot />
