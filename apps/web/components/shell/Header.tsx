@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { KeyDrawer } from '@/components/tryon/KeyDrawer';
 import { CatalogBadge } from './CatalogBadge';
 import { MainNav } from './MainNav';
 import { TryOnStudioButton } from './TryOnStudioButton';
@@ -16,6 +17,7 @@ export function Header() {
           <Suspense fallback={<p className="price px-2 py-1 text-xs text-muted-foreground">Local · …</p>}>
             <CatalogBadge />
           </Suspense>
+          <KeyDrawer />
           <TryOnStudioButton />
         </div>
       </div>
