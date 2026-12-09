@@ -1,7 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useEffect, useId, useState, useSyncExternalStore, type ChangeEvent } from 'react';
+import { formatSEK } from '@stilindex/core';
 import { CATEGORY_LABEL } from '@/lib/labels';
 import type { Local3dStatus } from '@/lib/local-3d/status';
 import type { LocalStatus } from '@/lib/local-tryon/status';
@@ -15,7 +17,7 @@ import { createRunGuard } from '@/lib/tryon/run-guard';
 import { loadLastPhoto, saveLastPhoto, type SavedPhoto } from '@/lib/tryon/saved-photo';
 import { consentStorageKey, stepRules } from '@/lib/tryon/studio-rules';
 import { ConsentNotice } from './ConsentNotice';
-import { StepStatus, type StepState } from './StepStatus';
+import { type StepState } from './StepStatus';
 import { useFalKey } from './useFalKey';
 
 
@@ -46,6 +48,32 @@ const idle = <T,>(): Result<T> => ({ state: { kind: 'waiting' }, value: null });
 const button =
   'inline-flex min-h-11 items-center justify-center rounded-md border border-input px-4 text-sm hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50';
 const primary = `${button} border-primary text-primary font-semibold`;
+const primarySolid =
+  'inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50';
+const card = 'rounded-xl border bg-card p-5';
+const stepDot = 'flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary';
+
+/** The running note or failure for a step, shown inline without the old numbered chrome. */
+function StatusLine({ state }: { state: StepState }) {
+  if (state.kind === 'running') {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        <span aria-hidden="true">⏳ </span>
+        {state.note}
+      </p>
+    );
+  }
+  if (state.kind === 'failed') {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        <span aria-hidden="true">⚠ </span>
+        <span className="sr-only">Error: </span>
+        {state.message}
+      </p>
+    );
+  }
+  return null;
+}
 
 const subscribeNever = () => () => {};
 
@@ -101,11 +129,14 @@ async function measure(blob: Blob): Promise<{ width: number; height: number }> {
 interface StudioProps {
   title: string;
   pieces: PlannedPiece[];
+  totalSEK: number;
+  pieceIds: string[];
 }
 
 /** The try-on studio: key, photo, model, consent, the dressed image, then an optional 3D model. */
-export function Studio({ title, pieces }: StudioProps) {
+export function Studio({ title, pieces, totalSEK, pieceIds }: StudioProps) {
   const uid = useId();
+  const [view, setView] = useState<'2d' | '3d'>('2d');
   const { state: keyState } = useFalKey();
   const hasKey = keyState === 'session' || keyState === 'unlocked';
   const provider = browserTryOnProvider();
@@ -287,208 +318,295 @@ export function Studio({ title, pieces }: StudioProps) {
   const canDress = rules.canDress;
   const offerSaved = saved !== null && photo === null;
 
+  const modelCost = provider.estimateCostUSD('model');
+
   return (
-    <div className="flex flex-col gap-4">
-      <StepStatus number={1} title="Your fal.ai key" state={hasKey || !rules.needsKey ? { kind: 'done' } : { kind: 'waiting' }}>
-        {!rules.needsKey && !hasKey && <p className="text-sm text-muted-foreground">Not needed for the model on this computer.</p>}
-        {rules.needsKey && !hasKey && (
-          <p className="text-sm text-muted-foreground">
-            {keyState === 'locked' ? 'Unlock your saved key' : 'Add your key'} with the <strong>Try-on key</strong> button at the top of the page.
-          </p>
-        )}
-      </StepStatus>
-
-      <StepStatus number={2} title="A full-body photo of you" state={photoState}>
-        {offerSaved && saved && (
-          <div className="flex items-center gap-3 rounded-md border border-input p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
-            <img src={saved.previewUrl} alt="Your saved photo" className="aspect-[3/4] w-16 rounded bg-tile object-contain" />
-            <div className="flex flex-col gap-1">
-              <p className="text-sm">Use the photo you added last time?</p>
-              <button type="button" className={`${primary} w-fit`} onClick={useSavedPhoto} disabled={busy}>
-                Use your saved photo
-              </button>
-            </div>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_28rem]">
+      {/* Controls */}
+      <div className="flex flex-col gap-4">
+        {/* 1 · Photo */}
+        <section className={`${card} flex flex-col gap-3`}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <span className={stepDot}>1</span> Your full-body photo
+            </h2>
+            {photo ? (
+              <span className="inline-flex items-center rounded-full border border-primary/60 px-2.5 py-0.5 text-xs font-medium text-primary">
+                Ready · EXIF stripped
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">Waiting</span>
+            )}
           </div>
-        )}
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${uid}-photo`} className="text-sm font-medium">
-            {offerSaved ? 'Or choose another photo' : 'Photo'} (JPEG, PNG or WebP)
-          </label>
           <p id={`${uid}-photo-hint`} className="text-xs text-muted-foreground">
-            Standing, head to feet, in plain light. It is resized and its location and camera details are removed before it leaves this browser.
+            Standing, head to feet, in plain light. Location and camera metadata are removed automatically before it leaves this browser.
           </p>
-          <input
-            id={`${uid}-photo`}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            aria-describedby={`${uid}-photo-hint`}
-            onChange={choosePhoto}
-            disabled={busy}
-            className="min-h-11 w-full max-w-md rounded-md border border-input bg-background text-sm file:mr-3 file:min-h-11 file:border-0 file:bg-secondary file:px-3 file:text-foreground"
-          />
-        </div>
-        {photo && (
-          <p className="price text-xs text-muted-foreground">
-            Prepared: {photo.width}×{photo.height} px, {Math.round(photo.blob.size / 1024)} kB
-          </p>
-        )}
-      </StepStatus>
-
-      <StepStatus number={3} title="Image model" state={{ kind: 'done' }}>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">Image model</legend>
-          {local?.usable && (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name={`${uid}-endpoint`}
-                value={LOCAL_LOOK_ENDPOINT}
-                checked={endpoint === LOCAL_LOOK_ENDPOINT}
-                onChange={() => setEndpoint(LOCAL_LOOK_ENDPOINT)}
-                className="size-5 accent-primary"
-              />
-              On this computer
-              <span className="text-muted-foreground">Free, a few minutes{local.untested ? ' · not yet tested on this kind of machine' : ''}</span>
-            </label>
-          )}
-          {LOOK_ENDPOINTS.map((option) => (
-            <label key={option.id} className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name={`${uid}-endpoint`}
-                value={option.id}
-                checked={endpoint === option.id}
-                onChange={() => setEndpoint(option.id)}
-                className="size-5 accent-primary"
-              />
-              {option.label}
-              <span className="price text-muted-foreground">${option.pricePerImageUSD.toFixed(2)} per image</span>
-            </label>
-          ))}
-        </fieldset>
-        {rules.fullLookWarning && (
-          <p className="text-xs text-muted-foreground">
-            On this computer, looks of four or more pieces often come out with only one or two of them applied. A fal.ai model may do better.
-          </p>
-        )}
-        {local && !local.usable && (
-          <p className="text-xs text-muted-foreground">
-            {local.code === 'unsupported' ? `Local try-on is not available on this computer: ${local.message}` : local.message}
-          </p>
-        )}
-      </StepStatus>
-
-      <StepStatus number={4} title="Before anything is sent" state={agreed ? { kind: 'done' } : { kind: 'waiting' }}>
-        <ConsentNotice mode={rules.isLocal ? 'local' : 'fal'} costUSD={lookCost} agreed={agreed} onAgree={agree} />
-      </StepStatus>
-
-      <StepStatus number={5} title={`Dress the look: ${title}`} state={look.state}>
-        <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          {pieces.map((piece) => (
-            <li key={`${piece.category}-${piece.title}`}>
-              {CATEGORY_LABEL[piece.category]}: <span className="text-foreground">{piece.title}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={primary} onClick={() => void dress()} disabled={!canDress}>
-            {look.state.kind === 'failed' ? 'Try again' : look.value ? 'Dress again' : 'Dress the look'}
-            <span className="price ml-2 font-normal">{rules.costLabel}</span>
-          </button>
-          {busy && (
-            <button type="button" className={button} onClick={cancel} aria-describedby={`${uid}-stop-note`}>
-              Stop
-            </button>
-          )}
-        </div>
-        {busy && (
-          <p id={`${uid}-stop-note`} className="text-xs text-muted-foreground">
-            {(model.state.kind === 'running' ? modelIsLocal : rules.isLocal)
-              ? 'Stopping ends the run on this computer.'
-              : 'Stopping asks fal.ai to cancel. A run it has already started may still be charged.'}
-          </p>
-        )}
-        {!canDress && !busy && rules.missing && <p className="text-xs text-muted-foreground">{rules.missing}</p>}
-        {look.value && photo && (
-          <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-3 sm:max-w-2xl">
-              <figure className="flex flex-col gap-1">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
-                <img src={photo.previewUrl} alt="Your photo" className="aspect-[3/4] w-full rounded-md bg-tile object-contain" />
-                <figcaption className="text-xs text-muted-foreground">Your photo</figcaption>
-              </figure>
-              <figure className="flex flex-col gap-1">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the generated image is a local or fal.ai URL */}
-                <img src={look.value} alt={`You wearing ${title}`} className="aspect-[3/4] w-full rounded-md bg-tile object-contain" />
-                <figcaption className="text-xs text-muted-foreground">Generated</figcaption>
-              </figure>
+          {offerSaved && saved && (
+            <div className="flex items-center gap-3 rounded-md border border-input p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
+              <img src={saved.previewUrl} alt="Your saved photo" className="aspect-[3/4] w-16 rounded bg-tile object-contain" />
+              <div className="flex flex-col gap-1">
+                <p className="text-sm">Use the photo you added last time?</p>
+                <button type="button" className={`${primary} w-fit`} onClick={useSavedPhoto} disabled={busy}>
+                  Use your saved photo
+                </button>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground">The image is generated, so fit, length and colour are an impression, not a measurement.</p>
-            <a href={look.value} target="_blank" rel="noopener noreferrer" className={`${button} w-fit`}>
-              Open the image <span aria-hidden="true">&nbsp;↗</span>
-            </a>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <label
+              htmlFor={`${uid}-photo`}
+              className={`${button} cursor-pointer ${busy ? 'pointer-events-none opacity-50' : ''}`}
+            >
+              <span aria-hidden="true" className="mr-2">📷</span>
+              {photo ? 'Choose another photo' : 'Choose photo'} (JPEG, PNG, WebP)
+            </label>
+            <input
+              id={`${uid}-photo`}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby={`${uid}-photo-hint`}
+              onChange={choosePhoto}
+              disabled={busy}
+              className="sr-only"
+            />
+          </div>
+          {photo && (
+            <p className="price text-xs text-muted-foreground">
+              Prepared: {photo.width}×{photo.height} px, {Math.round(photo.blob.size / 1024)} kB
+            </p>
+          )}
+          <StatusLine state={photoState} />
+        </section>
+
+        {/* 2 · Model */}
+        <section className={`${card} flex flex-col gap-3`}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <span className={stepDot}>2</span> Choose rendering model
+            </h2>
+            <span className={`text-xs font-medium ${rules.isLocal ? 'text-primary' : 'text-muted-foreground'}`}>
+              {rules.isLocal ? 'Local mode active' : 'Cloud model active'}
+            </span>
+          </div>
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="sr-only">Rendering model</legend>
+            {local?.usable && (
+              <label
+                className={`flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm ${
+                  endpoint === LOCAL_LOOK_ENDPOINT ? 'border-primary bg-primary/5' : 'border-input'
+                }`}
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  <input
+                    type="radio"
+                    name={`${uid}-endpoint`}
+                    value={LOCAL_LOOK_ENDPOINT}
+                    checked={endpoint === LOCAL_LOOK_ENDPOINT}
+                    onChange={() => setEndpoint(LOCAL_LOOK_ENDPOINT)}
+                    className="size-4 accent-primary"
+                  />
+                  On this computer
+                </span>
+                <span className="price pl-6 text-xs text-primary">
+                  Free · Private · ~a few min{local.untested ? ' · untested machine' : ''}
+                </span>
+              </label>
+            )}
+            {LOOK_ENDPOINTS.map((option) => (
+              <label
+                key={option.id}
+                className={`flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm ${
+                  endpoint === option.id ? 'border-primary bg-primary/5' : 'border-input'
+                }`}
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  <input
+                    type="radio"
+                    name={`${uid}-endpoint`}
+                    value={option.id}
+                    checked={endpoint === option.id}
+                    onChange={() => setEndpoint(option.id)}
+                    className="size-4 accent-primary"
+                  />
+                  {option.label}
+                </span>
+                <span className="price pl-6 text-xs text-muted-foreground">${option.pricePerImageUSD.toFixed(2)} / image</span>
+              </label>
+            ))}
+          </fieldset>
+          {rules.fullLookWarning && (
+            <p className="text-xs text-muted-foreground">
+              On this computer, looks of four or more pieces often come out with only one or two of them applied. A fal.ai model may do better.
+            </p>
+          )}
+          {local && !local.usable && (
+            <p className="text-xs text-muted-foreground">
+              {local.code === 'unsupported' ? `Local try-on is not available on this computer: ${local.message}` : local.message}
+            </p>
+          )}
+          <div className="flex flex-col gap-1">
+            <p className="text-xs text-muted-foreground">fal.ai key (only needed for cloud models)</p>
+            <div className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-input px-3 text-sm">
+              <span className="price text-muted-foreground">
+                <span aria-hidden="true" className="mr-2">🔑</span>
+                {hasKey ? 'Key added for this session' : 'fal_key_••••••••••'}
+              </span>
+              {!hasKey && rules.needsKey && (
+                <span className="text-xs text-muted-foreground">
+                  {keyState === 'locked' ? 'Unlock' : 'Add'} with the <strong>Try-on key</strong> button above
+                </span>
+              )}
+              {hasKey && <span className="text-xs text-primary">✓</span>}
+            </div>
+          </div>
+          <ConsentNotice mode={rules.isLocal ? 'local' : 'fal'} costUSD={lookCost} agreed={agreed} onAgree={agree} />
+        </section>
+
+        {/* 3 · Dress */}
+        <section className={`${card} flex flex-col gap-3`}>
+          <h2 className="text-base font-semibold">
+            Dress: {title} <span className="font-normal text-muted-foreground">({pieces.length} pieces)</span>
+          </h2>
+          <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {pieces.map((piece) => (
+              <li key={`${piece.category}-${piece.title}`}>
+                {CATEGORY_LABEL[piece.category]}: <span className="text-foreground">{piece.title}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={primarySolid} onClick={() => void dress()} disabled={!canDress}>
+              <span aria-hidden="true" className="mr-2">✨</span>
+              {look.state.kind === 'failed' ? 'Try again' : look.value ? 'Dress again' : 'Dress this look'}
+              <span className="price ml-2 font-normal">{rules.costLabel}</span>
+            </button>
+            {busy && (
+              <button type="button" className={button} onClick={cancel} aria-describedby={`${uid}-stop-note`}>
+                Stop
+              </button>
+            )}
+          </div>
+          {busy && (
+            <p id={`${uid}-stop-note`} className="text-xs text-muted-foreground">
+              {(model.state.kind === 'running' ? modelIsLocal : rules.isLocal)
+                ? 'Stopping ends the run on this computer.'
+                : 'Stopping asks fal.ai to cancel. A run it has already started may still be charged.'}
+            </p>
+          )}
+          {!canDress && !busy && rules.missing && <p className="text-xs text-muted-foreground">{rules.missing}</p>}
+        </section>
+      </div>
+
+      {/* Preview */}
+      <aside className={`${card} flex h-fit flex-col gap-4 lg:sticky lg:top-4`}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="display text-xl">Preview</h2>
+          <div className="flex rounded-md border border-input p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setView('2d')}
+              className={`min-h-8 rounded px-2.5 font-medium ${view === '2d' ? 'bg-secondary text-foreground' : 'text-muted-foreground'}`}
+            >
+              2D Photo
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('3d')}
+              className={`price min-h-8 rounded px-2.5 ${view === '3d' ? 'bg-secondary text-foreground' : 'text-muted-foreground'}`}
+            >
+              3D {modelIsLocal ? '(Free)' : `($${modelCost.toFixed(2)})`}
+            </button>
+          </div>
+        </div>
+
+        {view === '2d' ? (
+          <div className="flex flex-col gap-3">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-tile">
+              {look.value ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the generated image is a local or fal.ai URL
+                <img src={look.value} alt={`You wearing ${title}`} className="size-full object-contain" />
+              ) : photo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a local object URL
+                <img src={photo.previewUrl} alt="Your photo" className="size-full object-contain opacity-60" />
+              ) : (
+                <div className="flex size-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+                  Add a photo and dress the look to see it here.
+                </div>
+              )}
+            </div>
+            <StatusLine state={look.state} />
+            {look.value && (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  The image is generated, so fit, length and colour are an impression, not a measurement.
+                </p>
+                <a href={look.value} target="_blank" rel="noopener noreferrer" className={`${button} w-fit`}>
+                  Open the image <span aria-hidden="true">&nbsp;↗</span>
+                </a>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Viewport glbUrl={model.value} />
+            {local3d?.usable && (
+              <fieldset className="flex flex-wrap gap-4 text-sm">
+                <legend className="sr-only">3D engine</legend>
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="model-engine" checked={modelIsLocal} onChange={() => setModelEndpoint(LOCAL_MODEL_ENDPOINT)} />
+                  On this computer <span className="price">Free</span>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="model-engine" checked={!modelIsLocal} onChange={() => setModelEndpoint(MODEL_ENDPOINT.id)} />
+                  {MODEL_ENDPOINT.label} <span className="price">${modelCost.toFixed(2)}</span>
+                </label>
+              </fieldset>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {modelIsLocal ? (
+                <>Turns the generated image into a 3D model on this computer, for free. It can take a few minutes.</>
+              ) : (
+                <>
+                  Turns the generated image into a 3D model with {MODEL_ENDPOINT.label}, costing about{' '}
+                  <span className="price">${modelCost.toFixed(2)}</span> on your fal.ai account.
+                  {lookIsLocal && look.value && ' The generated image, which shows you, is uploaded to fal.ai to build the model.'}
+                </>
+              )}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={primary}
+                onClick={() => void buildModel()}
+                disabled={modelIsLocal ? !look.value || busy : !look.value || busy || !hasKey}
+              >
+                {model.state.kind === 'failed' ? 'Try again' : 'Build the 3D model'}
+                <span className="price ml-2 font-normal">{modelIsLocal ? 'Free' : `$${modelCost.toFixed(2)}`}</span>
+              </button>
+              {model.value && (
+                <a href={model.value} target="_blank" rel="noopener noreferrer" className={button}>
+                  Download <span aria-hidden="true">&nbsp;↗</span>
+                </a>
+              )}
+            </div>
+            {!hasKey && !modelIsLocal && <p className="text-xs text-muted-foreground">The fal.ai 3D step needs your key.</p>}
+            <StatusLine state={model.state} />
+            <p className="text-xs text-muted-foreground">
+              The 3D model is reconstructed from one generated image. The back is inferred and it is not a cloth simulation.
+            </p>
           </div>
         )}
-      </StepStatus>
 
-      <StepStatus number={6} title="View in 3D (optional)" state={model.state}>
-        {local3d?.usable && (
-          <fieldset className="flex flex-wrap gap-4 text-sm">
-            <legend className="sr-only">3D engine</legend>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="model-engine"
-                checked={modelIsLocal}
-                onChange={() => setModelEndpoint(LOCAL_MODEL_ENDPOINT)}
-              />
-              On this computer <span className="price">Free</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="model-engine"
-                checked={!modelIsLocal}
-                onChange={() => setModelEndpoint(MODEL_ENDPOINT.id)}
-              />
-              {MODEL_ENDPOINT.label} <span className="price">${provider.estimateCostUSD('model').toFixed(2)}</span>
-            </label>
-          </fieldset>
-        )}
-        <p className="text-sm text-muted-foreground">
-          {modelIsLocal ? (
-            <>Turns the generated image into a 3D model on this computer, as a separate step, for free. It can take a few minutes.</>
-          ) : (
-            <>
-              Turns the generated image into a 3D model with {MODEL_ENDPOINT.label}, as a separate step costing about{' '}
-              <span className="price">${provider.estimateCostUSD('model').toFixed(2)}</span> on your fal.ai account.
-              {lookIsLocal && look.value && ' The generated image, which shows you, is uploaded to fal.ai to build the model.'}
-            </>
-          )}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className={primary}
-            onClick={() => void buildModel()}
-            disabled={modelIsLocal ? !look.value || busy : !look.value || busy || !hasKey}
-          >
-            {model.state.kind === 'failed' ? 'Try again' : 'Build the 3D model'}
-            <span className="price ml-2 font-normal">{modelIsLocal ? 'Free' : `$${provider.estimateCostUSD('model').toFixed(2)}`}</span>
-          </button>
-          {model.value && (
-            <a href={model.value} target="_blank" rel="noopener noreferrer" className={button}>
-              Download the 3D model <span aria-hidden="true">&nbsp;↗</span>
-            </a>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+          <p className="text-sm text-muted-foreground">
+            Total outfit cost: <span className="price font-semibold text-foreground">{formatSEK(totalSEK)}</span>
+          </p>
+          <Link href={`/stores?pieces=${encodeURIComponent(pieceIds.join(','))}`} className="text-sm font-medium text-primary hover:underline">
+            Buy these pieces <span aria-hidden="true">→</span>
+          </Link>
         </div>
-        {!hasKey && <p className="text-xs text-muted-foreground">The 3D step uses fal.ai, so it needs your key.</p>}
-        <Viewport glbUrl={model.value} />
-        <p className="text-xs text-muted-foreground">
-          The 3D model is reconstructed from one generated image. The back is inferred and it is not a cloth simulation.
-        </p>
-      </StepStatus>
+      </aside>
     </div>
   );
 }

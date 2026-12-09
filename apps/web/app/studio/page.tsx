@@ -12,9 +12,14 @@ export const metadata: Metadata = { title: 'Try-on studio' };
 export default function StudioPage({ searchParams }: PageProps<'/studio'>) {
   return (
     <div className="flex flex-col gap-5">
-      <h1 id="content" tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
-        Try-on studio
-      </h1>
+      <div className="flex flex-col gap-2">
+        <h1 id="content" tabIndex={-1} className="display text-3xl outline-none">
+          Try-on Studio
+        </h1>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          See your complete look on a photo of yourself. Everything runs locally unless you choose a fal.ai cloud model.
+        </p>
+      </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Loading the look…</p>}>
         <StudioForLook searchParams={searchParams} />
       </Suspense>
@@ -38,5 +43,5 @@ async function StudioForLook({ searchParams }: Pick<PageProps<'/studio'>, 'searc
     );
   }
 
-  return <Studio title={look.title} pieces={plan.pieces} />;
+  return <Studio title={look.title} pieces={plan.pieces} totalSEK={look.totalSEK} pieceIds={ids} />;
 }
