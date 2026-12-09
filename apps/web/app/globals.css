@@ -10,7 +10,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -97,6 +97,14 @@
   .price {
     font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Serif display headings (screen titles): the one new type face in the redesign. */
+  .display {
+    font-family: var(--font-heading);
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    line-height: 1.05;
   }
 }
 

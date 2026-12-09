@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import { Fraunces } from 'next/font/google';
 import { Suspense } from 'react';
+
+// Serif display face for screen titles; body and nav stay Geist sans.
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  display: 'swap',
+});
 import { BuilderTraySlot } from '@/components/builder/BuilderSlots';
 import { ProfileSidebar } from '@/components/profile/ProfileSlots';
 import { Header } from '@/components/shell/Header';
@@ -21,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`dark ${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`dark ${GeistSans.variable} ${GeistMono.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#content"
