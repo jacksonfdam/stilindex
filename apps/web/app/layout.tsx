@@ -10,7 +10,6 @@ const fraunces = Fraunces({
   variable: '--font-fraunces',
   display: 'swap',
 });
-import { BuilderTraySlot } from '@/components/builder/BuilderSlots';
 import { Header } from '@/components/shell/Header';
 import { ProfileBar } from '@/components/shell/ProfileBar';
 import './globals.css';
@@ -44,9 +43,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
             <main className="min-w-0">{children}</main>
           </div>
-          <Suspense fallback={null}>
-            <BuilderTraySlot />
-          </Suspense>
       </body>
     </html>
   );

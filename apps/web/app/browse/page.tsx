@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { AddToLookButton } from '@/components/builder/AddToLookButton';
+import { YourLookRailSlot } from '@/components/builder/BuilderSlots';
 import { BrowseFilters } from '@/components/product/BrowseFilters';
 import { ProductCard } from '@/components/product/ProductCard';
 import { ProductRow } from '@/components/product/ProductRow';
@@ -15,12 +16,17 @@ const EAGER_CARDS = 6;
 
 export default function BrowsePage({ searchParams }: PageProps<'/browse'>) {
   return (
-    <div className="flex flex-col gap-6">
-      <h1 id="content" tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
-        Browse
-      </h1>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading products…</p>}>
-        <Browse searchParams={searchParams} />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="flex min-w-0 flex-col gap-6 max-lg:pb-40">
+        <h1 id="content" tabIndex={-1} className="display text-3xl outline-none">
+          Browse Pieces
+        </h1>
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Loading products…</p>}>
+          <Browse searchParams={searchParams} />
+        </Suspense>
+      </div>
+      <Suspense fallback={<div className="hidden lg:block" />}>
+        <YourLookRailSlot />
       </Suspense>
     </div>
   );
