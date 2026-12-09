@@ -8,7 +8,15 @@ import { POST } from './route';
 const status = vi.hoisted(() => ({ current: { usable: true } as Local3dStatus }));
 const fetched = vi.hoisted(() => ({ urls: [] as string[] }));
 
+const catalog = vi.hoisted(() => ({
+  items: [
+    { id: 'ginatricot:306778592', category: 'top', imageUrl: 'https://cdn.example.com/sweater.jpg' },
+    { id: 'ginatricot:shoe-1', category: 'footwear', imageUrl: 'https://cdn.example.com/shoe.jpg' },
+  ] as Array<{ id: string; category: string; imageUrl: string }>,
+}));
+
 vi.mock('@/lib/local-3d/status', () => ({ local3dStatus: async () => status.current }));
+vi.mock('@/lib/server/request', () => ({ loadContext: async () => ({ catalog: catalog.items }) }));
 vi.mock('@/lib/local-tryon/fetch-image', async (original) => ({
   ...(await original<typeof import('@/lib/local-tryon/fetch-image')>()),
   fetchStoreImage: async (url: string) => {
@@ -29,14 +37,18 @@ function fakeManager(start: Model3dRunManager['start']): Model3dRunManager {
 
 const started = (id: string): Model3dRunState => ({ id, status: 'running', note: 'preparing the build' });
 
-function post(imageUrl: unknown) {
+function postBody(body: unknown) {
   return POST(
     new Request('http://127.0.0.1/api/tryon/local/model', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ imageUrl }),
+      body: JSON.stringify(body),
     }),
   );
+}
+
+function post(imageUrl: unknown) {
+  return postBody({ imageUrl });
 }
 
 beforeEach(() => {
@@ -68,6 +80,36 @@ describe('POST /api/tryon/local/model', () => {
 
   it('refuses an imageUrl that is neither a local look nor a fal.ai host', async () => {
     expect((await post('https://evil.example.com/look.png')).status).toBe(400);
+  });
+
+  it('builds a top as a garment, segmenting the upper band from the product picture', async () => {
+    let seen: { image: Uint8Array; segment?: string } | null = null;
+    useModel3dRunManager(
+      fakeManager((input) => {
+        seen = input;
+        return started('22222222-2222-4222-8222-222222222222');
+      }),
+    );
+    const response = await postBody({ pieceId: 'ginatricot:306778592' });
+    expect(response.status).toBe(202);
+    expect(fetched.urls).toEqual(['https://cdn.example.com/sweater.jpg']);
+    expect(seen!.segment).toBe('upper');
+  });
+
+  it('builds footwear without segmentation', async () => {
+    let seen: { image: Uint8Array; segment?: string } | null = null;
+    useModel3dRunManager(
+      fakeManager((input) => {
+        seen = input;
+        return started('33333333-3333-4333-8333-333333333333');
+      }),
+    );
+    await postBody({ pieceId: 'ginatricot:shoe-1' });
+    expect(seen!.segment).toBeUndefined();
+  });
+
+  it('answers 404 for a pieceId that is not in the catalogue', async () => {
+    expect((await postBody({ pieceId: 'ginatricot:nope' })).status).toBe(404);
   });
 });
 
