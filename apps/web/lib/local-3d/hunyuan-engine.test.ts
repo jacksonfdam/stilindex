@@ -57,6 +57,30 @@ describe('hunyuan engine generate', () => {
     await expect(createHunyuanEngine(deps(exec)).generate(input(out))).resolves.toBeUndefined();
   });
 
+  it('passes --texture to the driver when texturing is enabled', async () => {
+    const out = join(tmp(), 'out.glb');
+    let seen: readonly string[] = [];
+    const exec: Exec = async (_file, args) => {
+      seen = args;
+      writeFileSync(out, 'GLB');
+      return ok();
+    };
+    await createHunyuanEngine(deps(exec, { texture: true })).generate(input(out));
+    expect(seen).toContain('--texture');
+  });
+
+  it('omits --texture when texturing is off', async () => {
+    const out = join(tmp(), 'out.glb');
+    let seen: readonly string[] = [];
+    const exec: Exec = async (_file, args) => {
+      seen = args;
+      writeFileSync(out, 'GLB');
+      return ok();
+    };
+    await createHunyuanEngine(deps(exec)).generate(input(out));
+    expect(seen).not.toContain('--texture');
+  });
+
   it('maps an out-of-memory exit to local-memory', async () => {
     const exec: Exec = async () => ({ stdout: '', stderr: 'MPS backend out of memory', exitCode: 1 });
     await expect(createHunyuanEngine(deps(exec)).generate(input('/nope.glb'))).rejects.toMatchObject({ code: 'local-memory' });

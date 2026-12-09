@@ -5,16 +5,20 @@
  * (python, the Apple-Silicon port's `gradio_app`, and the shape weights) is the
  * user's, pointed at by `STILINDEX_HUNYUAN_DIR`.
  *
- * It reconstructs one look image into one shape-only `.glb` on Apple Silicon
- * (MPS), reusing the port's own backend/device setup and compatibility patches
- * by importing its `gradio_app` module (whose Gradio server only starts under
- * `__main__`, so importing it is side-effect-safe). Texturing is not attempted:
- * a shape-only install has no paint weights.
+ * It reconstructs one look image into one `.glb` on Apple Silicon (MPS),
+ * reusing the port's own backend/device setup and compatibility patches by
+ * importing its `gradio_app` module (whose Gradio server only starts under
+ * `__main__`, so importing it is side-effect-safe).
+ *
+ * With `--texture` it then runs the port's `hy3dpaint` pipeline over the shape
+ * mesh (`paint.texture_mesh`), replacing the output with a PBR-textured `.glb`.
+ * The engine passes `--texture` only when the paint weights are on disk; a
+ * shape-only install leaves it off and the output stays untextured.
  *
  * Arguments: `--image <png> --output <glb> --repo <dir> [--seed N] [--steps N]
- * [--octree N]`. On success it exits 0 after writing the `.glb`; on failure it
- * prints a short reason to stderr and exits non-zero, which the engine maps to a
- * studio error code.
+ * [--octree N] [--texture]`. On success it exits 0 after writing the `.glb`; on
+ * failure it prints a short reason to stderr and exits non-zero, which the
+ * engine maps to a studio error code.
  */
 export const HUNYUAN_DRIVER = String.raw`
 import argparse, os, sys
@@ -26,6 +30,7 @@ p.add_argument("--repo", required=True)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--steps", type=int, default=30)
 p.add_argument("--octree", type=int, default=192)
+p.add_argument("--texture", action="store_true")
 args = p.parse_args()
 
 if not os.path.isdir(args.repo):
@@ -63,4 +68,37 @@ except Exception as e:
 if not os.path.exists(args.output):
     sys.stderr.write("hunyuan: finished without writing a model\n")
     sys.exit(1)
+
+if args.texture:
+    try:
+        import tempfile, shutil
+        import backend as backend_mod
+        import paint
+        b = backend_mod.detect()
+        paint.apply_patches(b)
+        ok, reason = paint.availability()
+        if not ok:
+            sys.stderr.write("hunyuan: texturing unavailable: %s\n" % reason)
+            sys.exit(4)
+        preset = backend_mod.suggest_paint_preset(b)
+        tdir = tempfile.mkdtemp(prefix="hytex_")
+        saved = paint.texture_mesh(
+            mesh_path=args.output,
+            image=args.image,
+            b=b,
+            preset=preset,
+            use_remesh=True,
+            output_dir=tdir,
+            log=lambda m: sys.stderr.write("[paint] %s\n" % m),
+        )
+        glb = saved.get("glb") if isinstance(saved, dict) else None
+        if not glb or not os.path.exists(glb):
+            sys.stderr.write("hunyuan: texturing produced no model\n")
+            sys.exit(1)
+        shutil.copyfile(glb, args.output)
+    except SystemExit:
+        raise
+    except Exception as e:
+        sys.stderr.write("hunyuan: texturing failed: %s\n" % e)
+        sys.exit(1)
 `;

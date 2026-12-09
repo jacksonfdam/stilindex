@@ -11,10 +11,12 @@ export interface HunyuanGenerateInput {
   output: string;
   repo: string;
   seed?: number;
+  /** Run the paint pipeline after the shape build, for a PBR-textured mesh. */
+  texture?: boolean;
 }
 
 export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
-  return [
+  const args = [
     '--image',
     input.image,
     '--output',
@@ -24,6 +26,8 @@ export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
     '--seed',
     String(input.seed ?? 0),
   ];
+  if (input.texture) args.push('--texture');
+  return args;
 }
 
 export interface HunyuanFailure {
@@ -33,8 +37,8 @@ export interface HunyuanFailure {
 
 const OUT_OF_MEMORY = /out of memory|failed to allocate|MTLBuffer|insufficient memory|CUDA out of memory/i;
 
-/** The driver's own exit codes: a directory or import problem, not a run problem. */
-const INSTALL_BROKEN = new Set([2, 3]);
+/** The driver's own exit codes: a directory, import or missing-paint-weights problem, not a run problem. */
+const INSTALL_BROKEN = new Set([2, 3, 4]);
 
 /** What went wrong, from the driver's output, worded for the studio. */
 export function classifyHunyuanFailure(stdout: string, stderr: string, exitCode: number): HunyuanFailure {

@@ -12,6 +12,10 @@ const EXEC_BACKSTOP_MS = 30 * 60_000;
 /** The shape checkpoint a shape-only install downloads; its presence is what `no-model` checks for. */
 const SHAPE_CKPT = ['weights', 'Hunyuan3D-2.1', 'hunyuan3d-dit-v2-1', 'model.fp16.ckpt'];
 
+/** The paint UNet and the super-resolution checkpoint: both are needed before `--texture` is worth passing. */
+const PAINT_CKPT = ['weights', 'Hunyuan3D-2.1', 'hunyuan3d-paintpbr-v2-1', 'unet', 'diffusion_pytorch_model.bin'];
+const ESRGAN_CKPT = ['Hunyuan3D-2.1', 'hy3dpaint', 'ckpt', 'RealESRGAN_x4plus.pth'];
+
 export interface HunyuanEngineDeps {
   exec: Exec;
   /** The install's virtualenv python, or null when STILINDEX_HUNYUAN_DIR is unset or the venv is missing. */
@@ -20,6 +24,8 @@ export interface HunyuanEngineDeps {
   repo: string | null;
   /** Whether the shape weights are on disk. */
   weightsPresent: boolean;
+  /** Whether to run the paint pipeline for a PBR-textured mesh (paint weights present and not switched off). */
+  texture?: boolean;
   seed?: number;
 }
 
@@ -42,7 +48,7 @@ async function generate(deps: HunyuanEngineDeps, input: Model3dInput): Promise<v
   try {
     result = await deps.exec(
       deps.python,
-      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed })],
+      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: deps.texture })],
       { timeoutMs: EXEC_BACKSTOP_MS, maxBytes: 8_000_000, signal: input.signal },
     );
   } catch (error) {
@@ -75,11 +81,15 @@ export function realHunyuanEngine(): Local3dEngine {
     const repo = process.env.STILINDEX_HUNYUAN_DIR || null;
     const pythonPath = process.env.STILINDEX_HUNYUAN_PYTHON || (repo ? join(repo, 'venv', 'bin', 'python') : null);
     const python = pythonPath && existsSync(pythonPath) ? pythonPath : null;
+    const paintPresent = repo ? existsSync(join(repo, ...PAINT_CKPT)) && existsSync(join(repo, ...ESRGAN_CKPT)) : false;
+    // Texturing is on whenever its weights are installed, unless switched off with STILINDEX_HUNYUAN_TEXTURE=0.
+    const texture = paintPresent && process.env.STILINDEX_HUNYUAN_TEXTURE !== '0';
     return {
       exec: realExec,
       python,
       repo: repo && existsSync(repo) ? repo : null,
       weightsPresent: repo ? existsSync(join(repo, ...SHAPE_CKPT)) : false,
+      texture,
       seed: process.env.STILINDEX_HUNYUAN_SEED ? Number(process.env.STILINDEX_HUNYUAN_SEED) : undefined,
     };
   };
