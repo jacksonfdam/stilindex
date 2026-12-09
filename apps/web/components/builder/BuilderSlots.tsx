@@ -1,13 +1,13 @@
 import { loadContext } from '@/lib/server/request';
-import { BuilderTray } from './BuilderTray';
 import { OwnedPanel } from './OwnedPanel';
+import { YourLookRail } from './YourLookRail';
 
-/** The builder tray with the active profile's budget and the user's owned items. */
-export async function BuilderTraySlot() {
+/** The "Your Look" rail with the active profile's budget and the user's owned items. */
+export async function YourLookRailSlot() {
   const { profile, owned } = await loadContext();
   return (
-    <BuilderTray budget={{ minSEK: profile.budgetMinSEK, maxSEK: profile.budgetMaxSEK }}>
+    <YourLookRail budget={{ minSEK: profile.budgetMinSEK, maxSEK: profile.budgetMaxSEK }}>
       <OwnedPanel items={owned} />
-    </BuilderTray>
+    </YourLookRail>
   );
 }
