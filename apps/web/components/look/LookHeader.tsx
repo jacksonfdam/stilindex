@@ -14,7 +14,7 @@ export function LookHeader({ look, missing, actions }: LookHeaderProps) {
   return (
     <header className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <h1 id="content" tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+        <h1 id="content" tabIndex={-1} className="display text-3xl outline-none">
           {look.title}
         </h1>
         <div className="flex flex-wrap items-center gap-3">

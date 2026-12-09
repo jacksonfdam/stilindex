@@ -31,7 +31,7 @@ async function Look({ searchParams }: Pick<PageProps<'/look'>, 'searchParams'>) 
   if (!look) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <h1 id="content" tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+        <h1 id="content" tabIndex={-1} className="display text-3xl outline-none">
           This look is empty
         </h1>
         <p className="text-muted-foreground">
