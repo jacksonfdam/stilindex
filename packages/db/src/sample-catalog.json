@@ -3820,5 +3820,941 @@
     "source": "sample",
     "fetchedAt": "2026-12-05T00:00:00.000Z",
     "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-129",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Fitted Rib Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 399,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#ececec",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-130",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Fitted Rib Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 449,
+    "originalPriceSEK": 579,
+    "discountPercent": 22,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#ececec",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-131",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Fitted Rib Knit",
+    "brand": "Skymning Lab",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 369,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#ececec",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "slim"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-132",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Boxy Crop Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 279,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "boxy",
+      "cropped"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-133",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Boxy Crop Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 329,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "boxy",
+      "cropped"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-134",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Boxy Crop Tee",
+    "brand": "Nordvakt",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 249,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:tee:#1c1c1f",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "boxy",
+      "cropped"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-135",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Oversized Poplin Shirt",
+    "brand": "Gråzon Atelier",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 549,
+    "originalPriceSEK": 709,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#ececec",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist",
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-136",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Oversized Poplin Shirt",
+    "brand": "Gråzon Atelier",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:shirt:#ececec",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "oversized"
+    ],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist",
+      "utility"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-137",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Regular Wool Jumper",
+    "brand": "Kolmörk",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#3a3a40",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-138",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Regular Wool Jumper",
+    "brand": "Kolmörk",
+    "category": "top",
+    "department": "women",
+    "priceSEK": 649,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:knit:#3a3a40",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "charcoal"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-139",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Straight Leg Jeans",
+    "brand": "Fjällnatt",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-140",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Straight Leg Jeans",
+    "brand": "Fjällnatt",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 749,
+    "originalPriceSEK": 969,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-141",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Straight Leg Jeans",
+    "brand": "Fjällnatt",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 669,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#4a6fa5",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "straight"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "minimalist",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-142",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Wide Tailored Trousers",
+    "brand": "Tunnelverk",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-143",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Wide Tailored Trousers",
+    "brand": "Tunnelverk",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 799,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:trousers:#1c1c1f",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "wide-leg"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "carlings:sample-144",
+    "storeId": "carlings",
+    "storeName": "Carlings",
+    "storeLogo": "/monograms/carlings.svg",
+    "title": "Skinny Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://carlings.com/se",
+    "fitTags": [
+      "skinny"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "grunge",
+      "rock"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-145",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Skinny Jeans",
+    "brand": "Asfalt Studio",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 649,
+    "originalPriceSEK": 839,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jeans:#1c1c1f",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [
+      "skinny"
+    ],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "grunge",
+      "rock"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-146",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Relaxed Cargo Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 699,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-147",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Relaxed Cargo Trousers",
+    "brand": "Nordvakt",
+    "category": "bottom",
+    "department": "women",
+    "priceSEK": 749,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:cargo:#6b6b3a",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "loose"
+    ],
+    "colorTags": [
+      "olive"
+    ],
+    "styleTags": [
+      "utility",
+      "workwear"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-148",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Chelsea Ankle Boots",
+    "brand": "Kolmörk",
+    "category": "footwear",
+    "department": "women",
+    "priceSEK": 1299,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "boozt:sample-149",
+    "storeId": "boozt",
+    "storeName": "Boozt",
+    "storeLogo": "/monograms/boozt.svg",
+    "title": "Chelsea Ankle Boots",
+    "brand": "Kolmörk",
+    "category": "footwear",
+    "department": "women",
+    "priceSEK": 1349,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.boozt.com/se/en",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-150",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Chelsea Ankle Boots",
+    "brand": "Kolmörk",
+    "category": "footwear",
+    "department": "women",
+    "priceSEK": 1269,
+    "originalPriceSEK": 1649,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:boots:#1c1c1f",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist",
+      "post-punk"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-151",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Clean Low Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "women",
+    "priceSEK": 899,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-152",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Clean Low Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "women",
+    "priceSEK": 949,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-153",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Clean Low Sneakers",
+    "brand": "Tunnelverk",
+    "category": "footwear",
+    "department": "women",
+    "priceSEK": 869,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:sneakers:#ececec",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "white"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-154",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Longline Wool Coat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "women",
+    "priceSEK": 1899,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#cbb994",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "kappahl:sample-155",
+    "storeId": "kappahl",
+    "storeName": "Kappahl",
+    "storeLogo": "/monograms/kappahl.svg",
+    "title": "Longline Wool Coat",
+    "brand": "Skymning Lab",
+    "category": "outerwear",
+    "department": "women",
+    "priceSEK": 1949,
+    "originalPriceSEK": 2529,
+    "discountPercent": 23,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:coat:#cbb994",
+    "productUrl": "https://www.kappahl.com/sv-se",
+    "fitTags": [
+      "regular"
+    ],
+    "colorTags": [
+      "beige"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "ginatricot:sample-156",
+    "storeId": "ginatricot",
+    "storeName": "Gina Tricot",
+    "storeLogo": "/monograms/ginatricot.svg",
+    "title": "Boxy Denim Jacket",
+    "brand": "Fjällnatt",
+    "category": "outerwear",
+    "department": "women",
+    "priceSEK": 899,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#4a6fa5",
+    "productUrl": "https://www.ginatricot.com/se",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "hm:sample-157",
+    "storeId": "hm",
+    "storeName": "H&M",
+    "storeLogo": "/monograms/hm.svg",
+    "title": "Boxy Denim Jacket",
+    "brand": "Fjällnatt",
+    "category": "outerwear",
+    "department": "women",
+    "priceSEK": 949,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:jacket:#4a6fa5",
+    "productUrl": "https://www2.hm.com/sv_se/",
+    "fitTags": [
+      "boxy"
+    ],
+    "colorTags": [
+      "blue"
+    ],
+    "styleTags": [
+      "workwear",
+      "grunge"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "zalando:sample-158",
+    "storeId": "zalando",
+    "storeName": "Zalando",
+    "storeLogo": "/monograms/zalando.svg",
+    "title": "Structured Shoulder Bag",
+    "brand": "Gråzon Atelier",
+    "category": "accessory",
+    "department": "women",
+    "priceSEK": 549,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www.zalando.se/man-home/",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
+  },
+  {
+    "id": "lindex:sample-159",
+    "storeId": "lindex",
+    "storeName": "Lindex",
+    "storeLogo": "/monograms/lindex.svg",
+    "title": "Structured Shoulder Bag",
+    "brand": "Gråzon Atelier",
+    "category": "accessory",
+    "department": "women",
+    "priceSEK": 599,
+    "originalPriceSEK": null,
+    "discountPercent": null,
+    "inStock": true,
+    "sizes": [],
+    "imageUrl": "sample:bag:#1c1c1f",
+    "productUrl": "https://www.lindex.com/se",
+    "fitTags": [],
+    "colorTags": [
+      "black"
+    ],
+    "styleTags": [
+      "minimalist"
+    ],
+    "gtin": null,
+    "source": "sample",
+    "fetchedAt": "2026-12-05T00:00:00.000Z",
+    "detailFetchedAt": null
   }
 ]

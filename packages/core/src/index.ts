@@ -12,3 +12,5 @@ export * from './engine/assemble';
 export * from './engine/swap';
 export * from './engine/offers';
 export * from './crawl-schema';
+export * from './onboarding/profile-match';
+export * from './onboarding/quiz';
