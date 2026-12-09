@@ -34,7 +34,10 @@ export type Get = (url: string, options: { headers: Record<string, string>; look
 const MAX_REDIRECTS = 3;
 const DEFAULT_MAX_BYTES = 15 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 30_000;
-const HEADERS = { 'user-agent': 'STILINDEX (local try-on)', accept: 'image/avif,image/webp,image/png,image/jpeg,image/*' };
+// AVIF is left out on purpose: `sniffImageType` reads only JPEG, PNG and WebP, so a
+// content-negotiating CDN (imgix, for one) must not answer with AVIF, which would then be
+// refused as `not-image`. WebP is the smallest format we can still decode.
+const HEADERS = { 'user-agent': 'STILINDEX (local try-on)', accept: 'image/webp,image/png,image/jpeg,image/*' };
 
 const blocked = new BlockList();
 for (const [network, prefix] of [
