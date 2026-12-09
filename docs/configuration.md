@@ -36,7 +36,79 @@ Other settings:
 | `OBSCURA_BIN` | `obscura` | Path of the Obscura binary, if it is not on `PATH` |
 | `UV_BIN` | `uv` | Path of `uv`, used to run the browser-use script |
 | `STILINDEX_LLM_MODEL` | the provider's documented default | Model id for the browser-use backend |
+| `STILINDEX_LOCAL_TRYON` | unset | `1` makes `./run.sh` install local try-on without asking, `0` never installs it. Unset, it asks once on a machine that can run it |
+| `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` (15 minutes) | How long one local try-on run may take before it is stopped |
+| `STILINDEX_LOCAL_3D_ENGINE` | `modly` | Which local 3D engine builds the model: `modly`, `hunyuan` (Hunyuan3D-2.1), or `comfy` (TRELLIS.2 in your ComfyUI). See below |
+| `STILINDEX_MODLY_DIR` | unset | Path of your installed [Modly](https://github.com/lightningpixel/modly) checkout. Setting it enables the on-this-computer 3D build in step 6 of the studio. Without it, only the fal.ai Trellis path is offered |
+| `STILINDEX_MODLY_MODEL` | `auto` | Which Modly image-to-3D model to use. `auto` lets Modly pick an installed one |
+| `STILINDEX_MODLY_PYTHON` | `python3` | Python used to run Modly's `agent.py` |
+| `STILINDEX_MODLY_URL` | `http://127.0.0.1:8765` | Where Modly's backend is reachable |
+| `STILINDEX_MODLY_TIMEOUT_MS` | `900000` (15 minutes) | How long one local 3D build may take before it is stopped (Modly). `STILINDEX_LOCAL_3D_TIMEOUT_MS` overrides it for any engine |
+| `STILINDEX_HUNYUAN_DIR` | unset | Path of your Hunyuan3D-2.1 install (Apple-Silicon port). Used when `STILINDEX_LOCAL_3D_ENGINE=hunyuan`; enables the on-this-computer 3D build from that install |
+| `STILINDEX_HUNYUAN_PYTHON` | `<dir>/venv/bin/python` | Python used to run the Hunyuan3D build |
+| `STILINDEX_HUNYUAN_SEED` | `0` | Seed for the Hunyuan3D shape build, for repeatable output |
+| `STILINDEX_COMFY_URL` | `http://127.0.0.1:8188` | Your ComfyUI server's address (shared with the ComfyUI try-on engine) |
+| `STILINDEX_COMFY_3D_NODE` | `TrellisImageTo3D` | The ComfyUI image-to-3D node class the 3D workflow uses and checks for |
+| `STILINDEX_COMFY_3D_INPUT` | `model` | That node's model input, used to check a model is installed |
+| `STILINDEX_COMFY_3D_OUTPUT_EXT` | `.glb` | The extension of the file the workflow exports |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
+| `STILINDEX_LOCAL_ENGINE` | `comfy` | Which backend dresses a look on this computer: `comfy` (a local ComfyUI server) or `sd-cli` (the bundled stable-diffusion.cpp build) |
+| `STILINDEX_COMFY_URL` | `http://127.0.0.1:8188` | The local ComfyUI server the `comfy` engine calls |
+| `STILINDEX_COMFY_MODEL` | `flux-2-klein-4b-Q8_0.gguf` | The diffusion model filename the workflow asks ComfyUI for |
+| `STILINDEX_COMFY_VAE` | `flux2-vae.safetensors` | The VAE filename the workflow asks ComfyUI for |
+| `STILINDEX_COMFY_CLIP` | `qwen_3_4b.safetensors` | The text-encoder filename the workflow asks ComfyUI for |
+| `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` | How long one local run may take before it is stopped |
+
+## Local try-on with ComfyUI
+
+With `STILINDEX_LOCAL_ENGINE=comfy` (the default), the studio can dress a look
+on this computer by calling a local **ComfyUI** server instead of fal.ai. The
+photo never leaves the machine and there is no per-image cost.
+
+It needs ComfyUI already running with the FLUX.2 [klein] 4B model and its
+GGUF loader/text-encoder nodes installed, reachable at `STILINDEX_COMFY_URL`.
+The studio shows whether it is reachable and offers it first when it is. The
+LU Labs desktop app's macOS beta does **not** expose a ComfyUI API, so it
+cannot be driven this way — run ComfyUI itself (on macOS, Windows or Linux),
+or set `STILINDEX_LOCAL_ENGINE=sd-cli` to use the bundled engine instead.
+
+The workflow lives in `apps/web/lib/local-tryon/comfy-workflow.json` as a
+template to adapt to your own ComfyUI node and model names.
+
+## The on-this-computer 3D build
+
+Step 6 of the studio ("View in 3D") can build the `.glb` either on your
+fal.ai account (Trellis 2, about $0.30) or on this computer, free. The local
+backend is chosen with `STILINDEX_LOCAL_3D_ENGINE`: `modly` (the default) or
+`hunyuan`. STILINDEX installs or launches neither; you own the install and
+point STILINDEX at it. The studio shows the "On this computer" choice only
+while the chosen engine can run, and the local build needs no fal.ai key.
+
+### Modly
+
+With `STILINDEX_LOCAL_3D_ENGINE=modly`, STILINDEX drives
+[Modly](https://github.com/lightningpixel/modly). You install it yourself, start
+its backend, and point STILINDEX at it with `STILINDEX_MODLY_DIR`.
+
+Start Modly's backend from your Modly checkout before using the local option:
+
+```bash
+python tools/modly-cli/agent.py dev serve-api --detach
+```
+
+The studio offers this choice only while Modly is installed, its backend
+answers, and at least one image-to-3D model is available.
+
+### Hunyuan3D-2.1
+
+With `STILINDEX_LOCAL_3D_ENGINE=hunyuan`, STILINDEX drives a local
+[Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) install
+(the Apple-Silicon/MPS port) that you set up yourself, pointed at with
+`STILINDEX_HUNYUAN_DIR`. It runs the install's own virtualenv python on the
+look image and writes a shape-only `.glb` — no server to start, no fal.ai key.
+A shape-only install produces a grey, untextured mesh; a build takes a few
+minutes. The studio offers this choice only while the install directory and the
+shape weights are present.
 
 ## Saving pages to study a store's layout
 
@@ -53,6 +125,39 @@ to 80 pages, which can take tens of megabytes. `data/pages/` is git-ignored;
 delete it once you are done. Restart the worker after you change the setting.
 Only pages read as HTML are saved: a structured backend returns data, not a
 page.
+
+## Local 3D engines
+
+The "View in 3D" step turns a finished look into a 3D model. It runs in the
+cloud by default (fal.ai Trellis 2, paid), and can instead run on your own
+computer. Two local engines are available, picked with
+`STILINDEX_LOCAL_3D_ENGINE`:
+
+- **`modly`** (default) — drives your own [Modly](https://github.com/badgids/modly)
+  install. Set `STILINDEX_MODLY_DIR` to your checkout.
+- **`comfy`** — runs **TRELLIS.2** in your own [ComfyUI](https://www.comfy.org/)
+  server. STILINDEX installs and downloads nothing for this: your ComfyUI owns
+  Python, the weights, and any gated access (TRELLIS.2 uses Meta's DINOv3, which
+  you accept and download through ComfyUI once). STILINDEX only uploads the look
+  image, queues a workflow, and fetches the resulting `.glb`.
+
+To use the ComfyUI engine:
+
+1. Install a TRELLIS.2 image-to-3D node pack in ComfyUI. On Apple Silicon the
+   MLX packs (for example `ComfyUI-Trellis2Apple`) or ComfyUI's native trellis2
+   run without an NVIDIA card; on CUDA machines use the standard pack.
+2. Download the TRELLIS.2 weights through ComfyUI's model manager, accepting the
+   DINOv3 gate on Hugging Face when prompted.
+3. Start ComfyUI and set `STILINDEX_LOCAL_3D_ENGINE=comfy`. Point
+   `STILINDEX_COMFY_URL` at the server if it is not the default, and set
+   `STILINDEX_COMFY_3D_NODE`/`_INPUT` to the node pack's image-to-3D node and its
+   model input if they differ from the defaults.
+
+The committed workflow
+(`apps/web/lib/local-3d/comfy-trellis-workflow.json`) is a **starting point** to
+adapt to your node pack's exact class names, like the 2D ComfyUI workflow — there
+is no bundled server to verify it against. A build takes minutes (sometimes many,
+on a 16 GB machine), unlike the seconds-fast cloud call.
 
 ## Which backend needs what
 

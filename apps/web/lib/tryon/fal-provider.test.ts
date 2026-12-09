@@ -180,7 +180,7 @@ describe('stopping a run', () => {
     const { client, cancelled } = slowFal();
     client.queue = { cancel: async (endpoint, { requestId }) => { cancelled.push({ endpoint, requestId }); throw new Error('already running'); } };
     const controller = new AbortController();
-    const run = createFalProvider(client).toModel({ imageUrl: 'https://v3.fal.media/files/result.png', signal: controller.signal });
+    const run = createFalProvider(client).toModel({ image: { kind: 'url', url: 'https://v3.fal.media/files/result.png' }, signal: controller.signal });
     await new Promise((resolve) => setTimeout(resolve, 0));
     controller.abort();
     await expect(run).rejects.toMatchObject({ step: 'model', code: 'timeout' });
@@ -189,15 +189,23 @@ describe('stopping a run', () => {
 });
 
 describe('toModel and costs', () => {
+  it('uploads an image made on this computer before building the model', async () => {
+    const uploads: Blob[] = [];
+    const { client, calls } = fakeFal(() => ({ model_glb: { url: 'https://v3.fal.media/files/model.glb' } }), uploads);
+    await createFalProvider(client).toModel({ image: { kind: 'blob', blob: new Blob(['look']), name: 'look.png' } });
+    expect(uploads).toHaveLength(1);
+    expect(calls[0]?.input.image_url).toBe('https://v3.fal.media/files/upload-1.jpg');
+  });
+
   it('returns the GLB link', async () => {
     const { client, calls } = fakeFal(() => ({ model_glb: { url: 'https://v3.fal.media/files/model.glb' } }));
-    expect(await createFalProvider(client).toModel({ imageUrl: 'https://v3.fal.media/files/result.png' })).toEqual({ glbUrl: 'https://v3.fal.media/files/model.glb' });
+    expect(await createFalProvider(client).toModel({ image: { kind: 'url', url: 'https://v3.fal.media/files/result.png' } })).toEqual({ glbUrl: 'https://v3.fal.media/files/model.glb' });
     expect(calls[0]).toMatchObject({ endpoint: 'fal-ai/trellis-2', input: { image_url: 'https://v3.fal.media/files/result.png' } });
   });
 
   it('rejects a model answer without a GLB', async () => {
     const { client } = fakeFal(() => ({ model_mesh: { url: 'https://v3.fal.media/files/model.obj' } }));
-    await expect(createFalProvider(client).toModel({ imageUrl: 'https://v3.fal.media/files/result.png' })).rejects.toMatchObject({ step: 'model', code: 'bad-answer' });
+    await expect(createFalProvider(client).toModel({ image: { kind: 'url', url: 'https://v3.fal.media/files/result.png' } })).rejects.toMatchObject({ step: 'model', code: 'bad-answer' });
   });
 
   it('estimates each step', () => {

@@ -12,6 +12,8 @@ export interface ExecOptions {
   maxBytes: number;
   /** Extra environment variables for the child, on top of this process's own. */
   env?: Record<string, string>;
+  /** Aborting it stops the program; the call then rejects with `cancelled`. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -50,11 +52,13 @@ export const realExec: Exec = (file, args, options) =>
         env: childEnvironment(options.env),
         windowsHide: true,
         encoding: 'utf8',
+        signal: options.signal,
       },
       (error, stdout, stderr) => {
         if (!error) return resolve({ stdout, stderr, exitCode: 0 });
 
         const failure = error as NodeJS.ErrnoException & { killed?: boolean; code?: string | number };
+        if (options.signal?.aborted) return reject(new RunnerError('cancelled', `${file} was stopped.`));
         if (failure.code === 'ENOENT') return reject(new RunnerError('missing', `${file} was not found.`));
         if (failure.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
           return reject(new RunnerError('bad-output', `${file} produced more output than expected.`));

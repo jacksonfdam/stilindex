@@ -78,7 +78,7 @@ async function main(): Promise<void> {
     if (!source) return fail(`${MODEL_ENDPOINT.label} skipped: no image was made.`);
     const start = performance.now();
     try {
-      const { glbUrl } = await provider.toModel({ imageUrl: source.url });
+      const { glbUrl } = await provider.toModel({ image: { kind: 'url', url: source.url } });
       say(`${MODEL_ENDPOINT.label} from ${lookEndpoint(source.endpoint)!.label}: ${glbUrl} (${seconds(start)})`);
     } catch (error) {
       say(`${MODEL_ENDPOINT.label} failed after ${seconds(start)}: ${describe(error)}`);

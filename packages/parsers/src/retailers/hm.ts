@@ -13,14 +13,29 @@ import { STRUCTURED_PROMPT, dig, isNode, number, text, withPageParam } from './s
  */
 
 const BASE = 'https://www2.hm.com/sv_se/herr';
+const WOMEN_BASE = 'https://www2.hm.com/sv_se/dam';
 
-/** Men's category pages seen in the store's navigation. Women's pages were not inspected. */
+/** Men's category pages seen in the store's navigation. */
 const MEN: Record<Category, string[]> = {
   top: [`${BASE}/produkter/t-shirts-linnen.html`],
   outerwear: [`${BASE}/produkter/ytterplagg.html`],
   bottom: [`${BASE}/produkter/jeans.html`, `${BASE}/produkter/byxor.html`],
   footwear: [`${BASE}/skor/visa-alla.html`],
   accessory: [`${BASE}/accessoarer/visa-alla.html`],
+};
+
+/**
+ * Women's category pages, from the full menu embedded in the men's listing
+ * pages a crawl saved on 2026-12-08. Knowing them means a women's crawl never
+ * asks for the home page, which H&M answered with a challenge page that day.
+ * Dresses have no category of their own here.
+ */
+const WOMEN: Record<Category, string[]> = {
+  top: [`${WOMEN_BASE}/produkter/toppar.html`, `${WOMEN_BASE}/produkter/skjortor-blusar.html`, `${WOMEN_BASE}/produkter/koftor-trojor.html`],
+  outerwear: [`${WOMEN_BASE}/produkter/jackor-kappor.html`],
+  bottom: [`${WOMEN_BASE}/produkter/byxor.html`, `${WOMEN_BASE}/produkter/jeans.html`, `${WOMEN_BASE}/produkter/kjolar.html`],
+  footwear: [`${WOMEN_BASE}/skor/visa-alla.html`],
+  accessory: [`${WOMEN_BASE}/accessoarer/visa-alla.html`],
 };
 
 const HITS_PATH = ['props', 'pageProps', 'plpProps', 'productListingSectionProps', 'productListingData', 'hits'];
@@ -65,7 +80,7 @@ export const hmParser: RetailerParser = {
   inspection: 'inspected',
   preferredRunners: ['cloudflare', 'agent-browser', 'obscura'],
 
-  listingUrls: (department, category) => (department === 'women' ? 'discover' : MEN[category]),
+  listingUrls: (department, category) => (department === 'women' ? WOMEN : MEN)[category],
 
   pageUrl: (listingUrl, page) => withPageParam(listingUrl, page),
 

@@ -93,7 +93,7 @@ export interface RetailerParser {
   toOutboundUrl?(productUrl: string): string;
 }
 
-export type RunnerErrorCode = 'missing' | 'timeout' | 'exit' | 'bad-output' | 'http' | 'config';
+export type RunnerErrorCode = 'missing' | 'timeout' | 'exit' | 'bad-output' | 'http' | 'config' | 'cancelled';
 
 /** A backend failed. `message` is written for the user and never contains a credential. */
 export class RunnerError extends Error {

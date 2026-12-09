@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "sdCli": {
+    "darwin-arm64": {
+      "id": "sd-cli-darwin-arm64",
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1204-682da3a/sd-master-682da3a-bin-Darwin-macOS-26.7.2-arm64.zip",
+      "bytes": 48041162,
+      "sha256": "a027e005cf2991ebe67d9f801cc07b30c078a5340b572b88ad7c19d1fae586da",
+      "path": "downloads/sd-master-682da3a-bin-Darwin-macOS-26.7.2-arm64.zip",
+      "binaryInArchive": "sd-cli",
+      "minMacOS": "26.0"
+    },
+    "linux-x64-vulkan": {
+      "id": "sd-cli-linux-x64-vulkan",
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1204-682da3a/sd-master-682da3a-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip",
+      "bytes": 50894652,
+      "sha256": "df4a88cf81f4c749ec50f67e4d5ba4ded4a66d25793d231236b3375e0fc44a07",
+      "path": "downloads/sd-master-682da3a-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip",
+      "binaryInArchive": "sd-cli"
+    }
+  },
+  "diffusion": {
+    "q8": {
+      "id": "diffusion-q8",
+      "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q8_0.gguf",
+      "bytes": 4300629440,
+      "sha256": "0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28",
+      "path": "models/flux-2-klein-4b-Q8_0.gguf"
+    },
+    "q4": {
+      "id": "diffusion-q4",
+      "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q4_0.gguf",
+      "bytes": 2460378560,
+      "sha256": "d1023499ef3f2f82ff7c50e6778495195c1b6cc34835741778868428111f9ff4",
+      "path": "models/flux-2-klein-4b-Q4_0.gguf"
+    }
+  },
+  "textEncoder": {
+    "id": "text-encoder",
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q4_K_M.gguf",
+    "bytes": 2497281312,
+    "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+    "path": "models/Qwen3-4B-Q4_K_M.gguf"
+  },
+  "vae": {
+    "id": "vae",
+    "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors",
+    "bytes": 336211292,
+    "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+    "path": "models/flux2-vae.safetensors"
+  }
+}

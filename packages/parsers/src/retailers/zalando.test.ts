@@ -45,17 +45,33 @@ describe('Zalando parser', () => {
     expect(zalandoParser.pageUrl(`${URL_1}?p=2`, 3, page)).toBe(`${URL_1}?p=3`);
   });
 
-  it('knows the men’s category pages, trousers and jackets included, and discovers the women’s', () => {
-    for (const category of CATEGORIES) {
-      const urls = zalandoParser.listingUrls('men', category);
-      if (urls === 'discover') throw new Error('expected known pages');
-      expect(urls.length).toBeGreaterThan(0);
-      for (const url of urls) expect(() => assertAllowedUrl('zalando', url)).not.toThrow();
+  it('knows the category pages of both departments, every category included, all on its own host', () => {
+    for (const department of ['men', 'women'] as const) {
+      for (const category of CATEGORIES) {
+        const urls = zalandoParser.listingUrls(department, category);
+        if (urls === 'discover') throw new Error(`expected known ${department}'s pages`);
+        expect(urls.length).toBeGreaterThan(0);
+        for (const url of urls) expect(() => assertAllowedUrl('zalando', url)).not.toThrow();
+      }
     }
     expect(zalandoParser.listingUrls('men', 'bottom')).toContain('https://www.zalando.se/man-klader-byxor/');
     expect(zalandoParser.listingUrls('men', 'outerwear')).toContain('https://www.zalando.se/man-klader-jackor/');
-    expect(zalandoParser.listingUrls('women', 'top')).toBe('discover');
     expect(zalandoParser.inspection).toBe('inspected');
+  });
+
+  it('reads the women’s pages from the women’s menu, never a filtered or search page', () => {
+    expect(zalandoParser.listingUrls('women', 'bottom')).toEqual([
+      'https://www.zalando.se/damklader-byxor/',
+      'https://www.zalando.se/damklader-jeans/',
+      'https://www.zalando.se/damklader-kjolar/',
+    ]);
+    expect(zalandoParser.listingUrls('women', 'outerwear')).toEqual(['https://www.zalando.se/damklader-jackor/', 'https://www.zalando.se/damklader-kappor/']);
+    expect(zalandoParser.listingUrls('women', 'footwear')).toEqual(['https://www.zalando.se/damskor/']);
+    expect(zalandoParser.listingUrls('women', 'accessory')).toEqual(['https://www.zalando.se/dam-accessoarer/']);
+    for (const category of CATEGORIES) {
+      const urls = zalandoParser.listingUrls('women', category);
+      if (urls !== 'discover') for (const url of urls) expect(new URL(url).search).toBe('');
+    }
   });
 
   it('prefers backends that return the page, so this parser reads it, and keeps the paid model backend last', () => {

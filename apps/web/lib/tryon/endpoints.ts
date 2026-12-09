@@ -20,7 +20,13 @@ export const LOOK_ENDPOINTS: readonly LookEndpoint[] = [
 
 export const DEFAULT_LOOK_ENDPOINT = 'fal-ai/bytedance/seedream/v4/edit';
 
+/** The model on this computer. It is never a fal.ai endpoint, so the proxy never forwards it. */
+export const LOCAL_LOOK_ENDPOINT = 'local:flux2-klein-4b';
+
 export const MODEL_ENDPOINT = { id: 'fal-ai/trellis-2', label: 'Trellis 2', priceUSD: 0.3 } as const;
+
+/** The 3D model built on this computer (Modly). Never a fal.ai endpoint, so the proxy never forwards it. */
+export const LOCAL_MODEL_ENDPOINT = 'local:modly';
 
 /** Everything the local proxy forwards. Any other endpoint is refused. */
 export const ALLOWED_ENDPOINTS: string[] = [...LOOK_ENDPOINTS.map((endpoint) => endpoint.id), MODEL_ENDPOINT.id];

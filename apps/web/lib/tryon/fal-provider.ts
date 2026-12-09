@@ -144,7 +144,8 @@ export function createFalProvider(client: FalLike): TryOnProvider {
       return { imageUrl: url };
     },
 
-    async toModel({ imageUrl, signal }) {
+    async toModel({ image, signal }) {
+      const imageUrl = await resolve(image, signal);
       let data: unknown;
       try {
         ({ data } = await run(MODEL_ENDPOINT.id, { image_url: imageUrl }, signal));
