@@ -97,8 +97,8 @@ What was checked against the live stores (details in
 
 | Store | Status |
 |---|---|
-| H&M | Works through Cloudflare Browser Run: about 1 600 products, shoes included. agent-browser was refused |
-| Zalando | Works through Cloudflare Browser Run: about 700 products at depth "normal", every category, brands included |
+| H&M | Works through Cloudflare Browser Run: about 1 600 men's and 960 women's products, shoes included. agent-browser was refused |
+| Zalando | Works through Cloudflare Browser Run: about 700 men's and 860 women's products at depth "normal", every category, brands included |
 | Kappahl | Works with agent-browser and Obscura: about 100 products, also from Docker |
 | Gina Tricot | Works for knitwear (womenswear only) |
 | Boozt | Nothing crawlable: its robots.txt disallows the category pages |
