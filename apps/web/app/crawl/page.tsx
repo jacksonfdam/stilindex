@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Stores' };
 export default function CrawlPage() {
   return (
     <div className="flex flex-col gap-5">
-      <h1 id="content" tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+      <h1 id="content" tabIndex={-1} className="display text-3xl outline-none">
         Stores
       </h1>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Checking the crawl worker…</p>}>
