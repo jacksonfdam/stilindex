@@ -26,6 +26,11 @@ export interface HunyuanEngineDeps {
   weightsPresent: boolean;
   /** Whether to run the paint pipeline for a PBR-textured mesh (paint weights present and not switched off). */
   texture?: boolean;
+  /** Paint memory preset ('safe' default; 'low'/'normal' = cleaner but slower, via the port's chunked-attention path). */
+  paintPreset?: string;
+  /** Paint bake overrides that do not change attention cost. */
+  renderSize?: number;
+  textureSize?: number;
   seed?: number;
 }
 
@@ -48,7 +53,7 @@ async function generate(deps: HunyuanEngineDeps, input: Model3dInput): Promise<v
   try {
     result = await deps.exec(
       deps.python,
-      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: deps.texture })],
+      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: deps.texture, paintPreset: deps.paintPreset, renderSize: deps.renderSize, textureSize: deps.textureSize })],
       { timeoutMs: EXEC_BACKSTOP_MS, maxBytes: 8_000_000, signal: input.signal },
     );
   } catch (error) {
@@ -90,6 +95,11 @@ export function realHunyuanEngine(): Local3dEngine {
       repo: repo && existsSync(repo) ? repo : null,
       weightsPresent: repo ? existsSync(join(repo, ...SHAPE_CKPT)) : false,
       texture,
+      // Default preset is the driver's own choice (safe on MPS); STILINDEX_HUNYUAN_PAINT_PRESET=low opts into
+      // the cleaner, slower chunked path. The two sizes raise bake resolution without changing attention cost.
+      paintPreset: process.env.STILINDEX_HUNYUAN_PAINT_PRESET || undefined,
+      renderSize: process.env.STILINDEX_HUNYUAN_RENDER_SIZE ? Number(process.env.STILINDEX_HUNYUAN_RENDER_SIZE) : undefined,
+      textureSize: process.env.STILINDEX_HUNYUAN_TEXTURE_SIZE ? Number(process.env.STILINDEX_HUNYUAN_TEXTURE_SIZE) : undefined,
       seed: process.env.STILINDEX_HUNYUAN_SEED ? Number(process.env.STILINDEX_HUNYUAN_SEED) : undefined,
     };
   };

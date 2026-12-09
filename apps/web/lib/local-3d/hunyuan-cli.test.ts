@@ -17,6 +17,14 @@ describe('hunyuanArgs', () => {
     expect(hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy', texture: true })).toContain('--texture');
   });
 
+  it('passes the paint preset and bake sizes only when set', () => {
+    const base = hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy' });
+    expect(base).not.toContain('--paint-preset');
+    expect(base).not.toContain('--render-size');
+    expect(base).not.toContain('--texture-size');
+    const tuned = hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy', paintPreset: 'low', renderSize: 2048, textureSize: 4096 });
+    expect(tuned).toEqual(expect.arrayContaining(['--paint-preset', 'low', '--render-size', '2048', '--texture-size', '4096']));
+  });
 });
 
 describe('classifyHunyuanFailure', () => {

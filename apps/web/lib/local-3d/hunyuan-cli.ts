@@ -13,6 +13,12 @@ export interface HunyuanGenerateInput {
   seed?: number;
   /** Run the paint pipeline after the shape build, for a PBR-textured mesh. */
   texture?: boolean;
+  /** Paint memory preset: 'safe' (default on MPS), or 'low'/'normal' for a cleaner but slower texture. */
+  paintPreset?: string;
+  /** Raise the paint bake's render resolution without changing attention cost. */
+  renderSize?: number;
+  /** Raise the baked texture atlas resolution without changing attention cost. */
+  textureSize?: number;
 }
 
 export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
@@ -27,6 +33,9 @@ export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
     String(input.seed ?? 0),
   ];
   if (input.texture) args.push('--texture');
+  if (input.paintPreset) args.push('--paint-preset', input.paintPreset);
+  if (input.renderSize) args.push('--render-size', String(input.renderSize));
+  if (input.textureSize) args.push('--texture-size', String(input.textureSize));
   return args;
 }
 
