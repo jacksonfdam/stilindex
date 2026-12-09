@@ -53,7 +53,7 @@ async function generate(deps: HunyuanEngineDeps, input: Model3dInput): Promise<v
   try {
     result = await deps.exec(
       deps.python,
-      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: deps.texture, paintPreset: deps.paintPreset, renderSize: deps.renderSize, textureSize: deps.textureSize })],
+      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: deps.texture, paintPreset: deps.paintPreset, renderSize: deps.renderSize, textureSize: deps.textureSize, segment: input.segment })],
       { timeoutMs: EXEC_BACKSTOP_MS, maxBytes: 8_000_000, signal: input.signal },
     );
   } catch (error) {

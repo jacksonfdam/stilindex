@@ -19,6 +19,8 @@ export interface HunyuanGenerateInput {
   renderSize?: number;
   /** Raise the baked texture atlas resolution without changing attention cost. */
   textureSize?: number;
+  /** Isolate this garment category from the image before the build (product photo worn by a model). */
+  segment?: 'upper' | 'lower' | 'full';
 }
 
 export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
@@ -36,6 +38,7 @@ export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
   if (input.paintPreset) args.push('--paint-preset', input.paintPreset);
   if (input.renderSize) args.push('--render-size', String(input.renderSize));
   if (input.textureSize) args.push('--texture-size', String(input.textureSize));
+  if (input.segment) args.push('--segment', input.segment);
   return args;
 }
 

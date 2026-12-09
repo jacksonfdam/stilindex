@@ -13,6 +13,8 @@ export interface Model3dInput {
   output: string;
   /** The run folder, for any scratch files the engine needs. */
   dir: string;
+  /** When set, isolate this garment category from the image before building (a product photo worn by a model). */
+  segment?: 'upper' | 'lower' | 'full';
   signal: AbortSignal;
 }
 
