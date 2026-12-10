@@ -56,4 +56,19 @@ describe('deriveOccasionProfiles', () => {
       expect(StyleProfileInputSchema.safeParse(profile).success).toBe(true);
     }
   });
+
+  it('keeps exclusions within the profile limits for verbose model output', () => {
+    const verbose: StyleReport = {
+      ...report,
+      accessories: {
+        recommended: [],
+        avoid: Array.from({ length: 40 }, (_, i) => ({ label: `avoid item number ${i} with a very long descriptive phrase`, note: '' })),
+      },
+    };
+    for (const profile of deriveOccasionProfiles(verbose, opts)) {
+      expect(profile.exclusions.length).toBeLessThanOrEqual(30);
+      expect(profile.exclusions.every((phrase) => phrase.length <= 40)).toBe(true);
+      expect(StyleProfileInputSchema.safeParse(profile).success).toBe(true);
+    }
+  });
 });

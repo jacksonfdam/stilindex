@@ -39,9 +39,13 @@ export function deriveOccasionProfiles(
     COLOR_VOCAB,
   );
   const fits = canonical(report.silhouettes.recommended.map((advice) => advice.label), FIT_VOCAB);
+  // Avoid labels are free model text, so cap length and count to the profile's
+  // exclusion limits (<=40 chars, <=30 entries) or createProfile would reject them.
   const exclusions = [
     ...new Set([...report.silhouettes.avoid, ...report.accessories.avoid].map((advice) => advice.label.trim().toLowerCase())),
-  ].filter((phrase) => phrase !== '');
+  ]
+    .filter((phrase) => phrase !== '' && phrase.length <= 40)
+    .slice(0, 30);
 
   return OCCASIONS.map((occasion) => ({
     name: occasion.label,
