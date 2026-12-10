@@ -43,9 +43,11 @@ export function createAnalysisRunManager(deps: AnalysisRunManagerDeps): Analysis
       states.set(id, { status: 'running' });
 
       void (async () => {
+        const base64 = photo.toString('base64');
         try {
-          const raw = await deps.ollama.analyze(photo.toString('base64'));
-          const parsed = parseReport(raw);
+          // Vision models sometimes wrap or truncate the JSON; give it one more try before failing.
+          let parsed = parseReport(await deps.ollama.analyze(base64));
+          if (!parsed.ok) parsed = parseReport(await deps.ollama.analyze(base64));
           if (!parsed.ok) {
             states.set(id, { status: 'failed', message: 'The model did not return a usable report. Try another photo.' });
             return;

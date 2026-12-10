@@ -43,7 +43,15 @@ describe('createAnalysisRunManager', () => {
     expect(saved).toHaveLength(1);
   });
 
-  it('fails when the model output cannot be parsed', async () => {
+  it('retries once when the first output is unparseable, then succeeds', async () => {
+    const outputs = ['not json', JSON.stringify(report)];
+    const ollama: Ollama = { analyze: async () => outputs.shift()!, listModels: async () => [] };
+    const manager = createAnalysisRunManager({ ollama, save: () => 'run-2' });
+    const id = manager.start(Buffer.from('jpeg'));
+    expect(await settle(manager, id)).toEqual({ status: 'done', runId: 'run-2' });
+  });
+
+  it('fails when the model output cannot be parsed twice', async () => {
     const manager = createAnalysisRunManager({ ollama: ollamaReturning('not json'), save: () => 'x' });
     const id = manager.start(Buffer.from('jpeg'));
     expect((await settle(manager, id)).status).toBe('failed');
