@@ -61,6 +61,15 @@ const MIGRATIONS: string[] = [
   CREATE TRIGGER products_deleted AFTER DELETE ON products BEGIN UPDATE catalog_version SET version = version + 1; END;
   CREATE INDEX crawl_jobs_by_store ON crawl_jobs (store_id, kind, created_at);
   `,
+  `
+  -- One row per photo analysis: the structured style report as JSON. The photo
+  -- itself is never stored. The newest row is the report shown back to the shopper.
+  CREATE TABLE analysis_runs (
+    id TEXT PRIMARY KEY,
+    report TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  `,
 ];
 
 /**

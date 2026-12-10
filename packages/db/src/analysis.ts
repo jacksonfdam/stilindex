@@ -1,0 +1,29 @@
+import { randomUUID } from 'node:crypto';
+import { StyleReportSchema, type StyleReport } from '@stilindex/core';
+import type { Db } from './connection';
+
+export interface AnalysisRun {
+  id: string;
+  report: StyleReport;
+  createdAt: string;
+}
+
+/** Stores one photo analysis report and returns its id. The photo is never stored. */
+export function saveAnalysisRun(db: Db, report: StyleReport): string {
+  const id = randomUUID();
+  db.prepare('INSERT INTO analysis_runs (id, report, created_at) VALUES (?, ?, ?)').run(
+    id,
+    JSON.stringify(StyleReportSchema.parse(report)),
+    new Date().toISOString(),
+  );
+  return id;
+}
+
+/** The most recent analysis run, re-parsed, or null when none has been saved. */
+export function latestAnalysisRun(db: Db): AnalysisRun | null {
+  const row = db
+    .prepare('SELECT id, report, created_at FROM analysis_runs ORDER BY rowid DESC LIMIT 1')
+    .get() as { id: string; report: string; created_at: string } | undefined;
+  if (!row) return null;
+  return { id: row.id, report: StyleReportSchema.parse(JSON.parse(row.report)), createdAt: row.created_at };
+}
