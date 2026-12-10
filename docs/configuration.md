@@ -58,6 +58,26 @@ Other settings:
 | `STILINDEX_COMFY_VAE` | `flux2-vae.safetensors` | The VAE filename the workflow asks ComfyUI for |
 | `STILINDEX_COMFY_CLIP` | `qwen_3_4b.safetensors` | The text-encoder filename the workflow asks ComfyUI for |
 | `STILINDEX_LOCAL_TRYON_TIMEOUT_MS` | `900000` | How long one local run may take before it is stopped |
+| `STILINDEX_ANALYSIS_MODEL` | `llama3.2-vision` | The local [Ollama](https://ollama.com) vision model used for the onboarding photo style report |
+
+## Onboarding photo analysis with Ollama
+
+Onboarding can read a photo of yourself and produce a style report — hair,
+grooming, silhouettes, colour palette and accessories — then build the five
+occasion profiles (Business/Office, Smart Casual, Date Night, Weekend/Casual,
+Formal/Events) from it. The analysis runs entirely on this computer through a
+local [Ollama](https://ollama.com) vision model, reachable at its default
+`http://127.0.0.1:11434`; **the photo is never uploaded.**
+
+Install Ollama and pull a vision model, for example:
+
+```bash
+ollama pull llama3.2-vision
+```
+
+Point `STILINDEX_ANALYSIS_MODEL` at another model to use it instead. When
+Ollama or the model is missing, onboarding simply falls back to the text style
+quiz — nothing breaks.
 
 ## Local try-on with ComfyUI
 
