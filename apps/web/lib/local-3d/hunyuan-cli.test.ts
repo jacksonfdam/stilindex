@@ -25,6 +25,13 @@ describe('hunyuanArgs', () => {
     const tuned = hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy', paintPreset: 'low', renderSize: 2048, textureSize: 4096 });
     expect(tuned).toEqual(expect.arrayContaining(['--paint-preset', 'low', '--render-size', '2048', '--texture-size', '4096']));
   });
+
+  it('adds --segment only when a garment band is given', () => {
+    expect(hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy' })).not.toContain('--segment');
+    expect(hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy', segment: 'upper' })).toEqual(
+      expect.arrayContaining(['--segment', 'upper']),
+    );
+  });
 });
 
 describe('classifyHunyuanFailure', () => {

@@ -24,7 +24,7 @@ export interface Model3dRunManagerDeps {
 }
 
 export interface Model3dRunManager {
-  start(input: { image: Uint8Array }): Model3dRunState | { busy: string };
+  start(input: { image: Uint8Array; segment?: 'upper' | 'lower' | 'full' }): Model3dRunState | { busy: string };
   get(id: string): Model3dRunState | null;
   cancel(id: string): boolean;
   glbPath(id: string): string | null;
@@ -94,7 +94,7 @@ export function createModel3dRunManager(deps: Model3dRunManagerDeps): Model3dRun
       ? new RunFailure('timeout', `The build took longer than ${Math.max(1, Math.round(deps.timeoutMs / 60_000))} minutes and was stopped.`)
       : new RunFailure('timeout', 'The build was stopped.');
 
-  async function execute(id: string, signal: AbortSignal): Promise<Model3dRunState> {
+  async function execute(id: string, signal: AbortSignal, segment?: 'upper' | 'lower' | 'full'): Promise<Model3dRunState> {
     const dir = runDir(id);
     const status = await deps.engine.status();
     if (!status.usable) throw new RunFailure('local-missing', status.message);
@@ -103,7 +103,7 @@ export function createModel3dRunManager(deps: Model3dRunManagerDeps): Model3dRun
     setNote(id, 'building the 3D model on this computer; this takes a minute or two');
     const output = join(dir, OUTPUT);
     try {
-      await deps.engine.generate({ image: join(dir, INPUT), output, dir, signal });
+      await deps.engine.generate({ image: join(dir, INPUT), output, dir, segment, signal });
     } catch (error) {
       if (signal.aborted) throw stoppedFailure(signal);
       if (error instanceof Model3dError) throw new RunFailure(error.code, error.message);
@@ -121,7 +121,7 @@ export function createModel3dRunManager(deps: Model3dRunManagerDeps): Model3dRun
   };
 
   return {
-    start({ image }) {
+    start({ image, segment }) {
       if (current) return { busy: current.id };
       const id = randomUUID();
       const controller = new AbortController();
@@ -135,7 +135,7 @@ export function createModel3dRunManager(deps: Model3dRunManagerDeps): Model3dRun
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, INPUT), image);
 
-      void execute(id, controller.signal)
+      void execute(id, controller.signal, segment)
         .catch((error: unknown): Model3dRunState => {
           if (error instanceof RunFailure) return { id, status: 'failed', code: error.code, message: error.message };
           return { id, status: 'failed', code: 'bad-answer', message: 'The 3D build on this computer failed.' };

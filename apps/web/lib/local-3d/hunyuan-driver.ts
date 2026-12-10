@@ -23,11 +23,17 @@
  * `--render-size` and `--texture-size` raise the bake resolution without changing
  * the attention cost (they do not touch view count or diffusion resolution).
  *
+ * `--segment upper|lower|full` isolates the garment before the build: it runs the
+ * `u2net_cloth_seg` cloth matte (via `rembg`) over the input, keeps the chosen
+ * category, trims it and lays it on white, so a product photo worn by a model
+ * reconstructs as the garment alone instead of the model. The matte model is
+ * fetched on first use.
+ *
  * Arguments: `--image <png> --output <glb> --repo <dir> [--seed N] [--steps N]
  * [--octree N] [--texture] [--paint-preset safe|low|normal] [--render-size N]
- * [--texture-size N]`. On success it exits 0 after writing the `.glb`; on
- * failure it prints a short reason to stderr and exits non-zero, which the
- * engine maps to a studio error code.
+ * [--texture-size N] [--segment upper|lower|full]`. On success it exits 0 after
+ * writing the `.glb`; on failure it prints a short reason to stderr and exits
+ * non-zero, which the engine maps to a studio error code.
  */
 export const HUNYUAN_DRIVER = String.raw`
 import argparse, os, sys
@@ -43,6 +49,7 @@ p.add_argument("--texture", action="store_true")
 p.add_argument("--paint-preset", dest="paint_preset", default="")
 p.add_argument("--render-size", dest="render_size", type=int, default=0)
 p.add_argument("--texture-size", dest="texture_size", type=int, default=0)
+p.add_argument("--segment", default="")
 args = p.parse_args()
 
 if not os.path.isdir(args.repo):
@@ -57,6 +64,40 @@ try:
 except Exception as e:
     sys.stderr.write("hunyuan: cannot import the Hunyuan3D install: %s\n" % e)
     sys.exit(3)
+
+if args.segment:
+    _parts = {"upper": 0, "lower": 1, "full": 2}
+    if args.segment not in _parts:
+        sys.stderr.write("hunyuan: unknown --segment %r\n" % args.segment)
+        sys.exit(1)
+    try:
+        import tempfile
+        from rembg import remove, new_session
+        cut = remove(
+            Image.open(args.image).convert("RGB"),
+            session=new_session("u2net_cloth_seg"),
+            post_process_mask=True,
+        )
+        # The cloth matte stacks three category mattes vertically (upper, lower, full).
+        band_h = cut.size[1] // 3
+        top = _parts[args.segment] * band_h
+        part = cut.crop((0, top, cut.size[0], top + band_h))
+        box = part.getbbox()
+        if box is None:
+            sys.stderr.write("hunyuan: no %s garment found in the image\n" % args.segment)
+            sys.exit(1)
+        part = part.crop(box)
+        flat = Image.new("RGBA", part.size, (255, 255, 255, 255))
+        flat.alpha_composite(part)
+        fd, seg_path = tempfile.mkstemp(prefix="hyseg_", suffix=".png")
+        os.close(fd)
+        flat.convert("RGB").save(seg_path)
+        args.image = seg_path
+    except SystemExit:
+        raise
+    except Exception as e:
+        sys.stderr.write("hunyuan: segmentation failed: %s\n" % e)
+        sys.exit(1)
 
 try:
     img = app.preprocess_image(Image.open(args.image), remove_bg=True)

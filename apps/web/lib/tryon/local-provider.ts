@@ -29,6 +29,8 @@ export interface LocalProvider {
   dressFromPlan(input: { person: Blob; pieces: PlannedPiece[]; signal?: AbortSignal; onNote?: (note: string) => void }): Promise<{ imageUrl: string }>;
   /** Builds a 3D model on this computer from a finished look image (a local-look or fal.ai URL). */
   buildModelFromLook(input: { imageUrl: string; signal?: AbortSignal; onNote?: (note: string) => void }): Promise<{ glbUrl: string }>;
+  /** Builds the garment of one catalogue piece as a 3D model, from the product's own picture. */
+  buildModelFromPiece(input: { pieceId: string; signal?: AbortSignal; onNote?: (note: string) => void }): Promise<{ glbUrl: string }>;
   estimateCostUSD(step: 'look' | 'model'): number;
 }
 
@@ -68,6 +70,43 @@ export function createLocalProvider(deps: LocalDeps = {}): LocalProvider {
     }
   };
 
+  /** Starts a 3D build (from a look URL or a piece id) and polls it to its finished `.glb`. */
+  async function runModelBuild(
+    body: { imageUrl: string } | { pieceId: string },
+    signal?: AbortSignal,
+    onNote?: (note: string) => void,
+  ): Promise<{ glbUrl: string }> {
+    const started = await request(MODEL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (started.status === 409) throw new TryOnError('model', 'busy', await errorMessage(started, 'Another 3D build is running on this computer.'));
+    if (started.status === 503) throw new TryOnError('model', 'local-missing', await errorMessage(started, 'Local 3D is not available.'));
+    if (started.status === 502) throw new TryOnError('model', 'unreachable-image', await errorMessage(started, 'The picture could not be downloaded.'));
+    if (started.status === 404) throw new TryOnError('model', 'bad-answer', await errorMessage(started, 'That piece is no longer in the catalogue.'));
+    if (!started.ok) throw new TryOnError('model', 'bad-answer', await errorMessage(started, `The build could not start (${started.status}).`));
+    const { id } = (await started.json()) as { id: string };
+
+    const stop = async () => {
+      await request(`${MODEL}/${id}`, { method: 'DELETE' }).catch(() => undefined);
+      return stopped('model');
+    };
+
+    for (;;) {
+      if (signal?.aborted) throw await stop();
+      await sleep(pollMs, signal);
+      if (signal?.aborted) throw await stop();
+      const polled = await request(`${MODEL}/${id}`);
+      if (!polled.ok) throw new TryOnError('model', 'bad-answer', 'The build on this computer was lost. Try again.');
+      const state = (await polled.json()) as ModelAnswer;
+      if (signal?.aborted) throw await stop();
+      if (state.status === 'done') return { glbUrl: `${MODEL}/${id}/glb` };
+      if (state.status === 'failed') throw new TryOnError('model', state.code, state.message);
+      onNote?.(state.note);
+    }
+  }
+
   return {
     id: 'local',
 
@@ -101,36 +140,9 @@ export function createLocalProvider(deps: LocalDeps = {}): LocalProvider {
       }
     },
 
-    async buildModelFromLook({ imageUrl, signal, onNote }) {
-      const started = await request(MODEL, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ imageUrl }),
-      });
-      if (started.status === 409) throw new TryOnError('model', 'busy', await errorMessage(started, 'Another 3D build is running on this computer.'));
-      if (started.status === 503) throw new TryOnError('model', 'local-missing', await errorMessage(started, 'Local 3D is not available.'));
-      if (started.status === 502) throw new TryOnError('model', 'unreachable-image', await errorMessage(started, 'The look image could not be downloaded.'));
-      if (!started.ok) throw new TryOnError('model', 'bad-answer', await errorMessage(started, `The build could not start (${started.status}).`));
-      const { id } = (await started.json()) as { id: string };
+    buildModelFromLook: ({ imageUrl, signal, onNote }) => runModelBuild({ imageUrl }, signal, onNote),
 
-      const stop = async () => {
-        await request(`${MODEL}/${id}`, { method: 'DELETE' }).catch(() => undefined);
-        return stopped('model');
-      };
-
-      for (;;) {
-        if (signal?.aborted) throw await stop();
-        await sleep(pollMs, signal);
-        if (signal?.aborted) throw await stop();
-        const polled = await request(`${MODEL}/${id}`);
-        if (!polled.ok) throw new TryOnError('model', 'bad-answer', 'The build on this computer was lost. Try again.');
-        const state = (await polled.json()) as ModelAnswer;
-        if (signal?.aborted) throw await stop();
-        if (state.status === 'done') return { glbUrl: `${MODEL}/${id}/glb` };
-        if (state.status === 'failed') throw new TryOnError('model', state.code, state.message);
-        onNote?.(state.note);
-      }
-    },
+    buildModelFromPiece: ({ pieceId, signal, onNote }) => runModelBuild({ pieceId }, signal, onNote),
 
     estimateCostUSD: () => 0,
   };

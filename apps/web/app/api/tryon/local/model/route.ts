@@ -1,14 +1,37 @@
 import { readFileSync } from 'node:fs';
+import { PRODUCT_ID } from '@stilindex/core';
 import { z } from 'zod';
+import { type GarmentPart, segmentForCategory } from '@/lib/local-3d/segment';
 import { model3dRunManager } from '@/lib/local-3d/runs';
 import { local3dStatus } from '@/lib/local-3d/status';
 import { fetchStoreImage } from '@/lib/local-tryon/fetch-image';
 import { RUN_ID as LOOK_RUN_ID, runManager } from '@/lib/local-tryon/runs';
+import { loadContext } from '@/lib/server/request';
 import { jsonError, parseBody } from '@/lib/server/http';
 import { sniffImageType } from '@/lib/server/owned-files';
 
-/** The look image is named by URL; its bytes are fetched on the server, never posted from the browser. */
-const BodySchema = z.object({ imageUrl: z.string().min(1) });
+/**
+ * Two ways to start a build. `imageUrl` builds from a finished look (the dressed
+ * photo). `pieceId` builds the garment alone: the server reads the product's own
+ * picture from the catalog and isolates the garment from it.
+ */
+const BodySchema = z.union([
+  z.object({ imageUrl: z.string().min(1) }),
+  z.object({ pieceId: z.string().regex(PRODUCT_ID) }),
+]);
+
+/** The product's own picture, plus which garment band to isolate from it (none for footwear/accessories). */
+async function readPiece(pieceId: string): Promise<BuildSource> {
+  const ctx = await loadContext();
+  const product = ctx.catalog.find((item) => item.id === pieceId);
+  if (!product) return { error: jsonError(404, 'not_found', 'pieceId: no such product in the catalogue') };
+  try {
+    const { bytes } = await fetchStoreImage(product.imageUrl);
+    return { bytes, segment: segmentForCategory(product.category) };
+  } catch {
+    return { error: jsonError(502, 'fetch_failed', 'The product picture could not be downloaded.') };
+  }
+}
 
 /** This app's own local-look image: `/api/tryon/local/runs/<id>/image`. */
 const LOCAL_LOOK = /^\/api\/tryon\/local\/runs\/([0-9a-f-]{36})\/image$/;
@@ -24,9 +47,10 @@ function isFalHost(host: string): boolean {
   );
 }
 
-type Look = { bytes: Uint8Array } | { error: Response };
+/** A build source: the image bytes, and the garment band to isolate (never set for a dressed look). */
+type BuildSource = { bytes: Uint8Array; segment?: GarmentPart } | { error: Response };
 
-async function readLook(imageUrl: string): Promise<Look> {
+async function readLook(imageUrl: string): Promise<BuildSource> {
   const local = LOCAL_LOOK.exec(imageUrl);
   if (local) {
     const id = local[1] as string;
@@ -66,10 +90,10 @@ export async function POST(req: Request): Promise<Response> {
   const body = await parseBody(req, BodySchema);
   if (!body.ok) return body.response;
 
-  const look = await readLook(body.data.imageUrl);
-  if ('error' in look) return look.error;
+  const source = 'pieceId' in body.data ? await readPiece(body.data.pieceId) : await readLook(body.data.imageUrl);
+  if ('error' in source) return source.error;
 
-  const started = model3dRunManager().start({ image: look.bytes });
+  const started = model3dRunManager().start({ image: source.bytes, segment: source.segment });
   if ('busy' in started) return jsonError(409, 'busy', 'Another 3D build is running on this computer.');
   return Response.json({ id: started.id }, { status: 202 });
 }

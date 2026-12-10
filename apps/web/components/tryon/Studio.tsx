@@ -166,6 +166,8 @@ export function Studio({ title, pieces, totalSEK, pieceIds }: StudioProps) {
   // Whether the dressed image was made on this computer: it then has to be uploaded for the 3D step.
   const [lookIsLocal, setLookIsLocal] = useState(false);
   const [model, setModel] = useState<Result<string>>(idle);
+  // The garment-only 3D build for one piece: its id, and the state/glb of that build.
+  const [piece3d, setPiece3d] = useState<{ id: string; result: Result<string> } | null>(null);
   // One run at a time, whatever else changes on the page meanwhile.
   const [guard] = useState(createRunGuard);
   const running = useSyncExternalStore(guard.subscribe, guard.isRunning, () => false);
@@ -307,6 +309,24 @@ export function Studio({ title, pieces, totalSEK, pieceIds }: StudioProps) {
       setModel({ state: { kind: 'done' }, value: glbUrl });
     } catch (error) {
       setModel({ state: { kind: 'failed', message: messageOf(error) }, value: null });
+    } finally {
+      guard.finish(signal);
+    }
+  };
+
+  const buildPiece = async (pieceId: string) => {
+    const signal = guard.start();
+    if (!signal) return;
+    setPiece3d({ id: pieceId, result: { state: { kind: 'running', note: 'isolating the garment and building it on this computer' }, value: null } });
+    try {
+      const { glbUrl } = await localProvider.buildModelFromPiece({
+        pieceId,
+        signal,
+        onNote: (note) => setPiece3d({ id: pieceId, result: { state: { kind: 'running', note }, value: null } }),
+      });
+      setPiece3d({ id: pieceId, result: { state: { kind: 'done' }, value: glbUrl } });
+    } catch (error) {
+      setPiece3d({ id: pieceId, result: { state: { kind: 'failed', message: messageOf(error) }, value: null } });
     } finally {
       guard.finish(signal);
     }
@@ -468,13 +488,43 @@ export function Studio({ title, pieces, totalSEK, pieceIds }: StudioProps) {
           <h2 className="text-base font-semibold">
             Dress: {title} <span className="font-normal text-muted-foreground">({pieces.length} pieces)</span>
           </h2>
-          <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <ul role="list" className="flex flex-col gap-1 text-sm text-muted-foreground">
             {pieces.map((piece) => (
-              <li key={`${piece.category}-${piece.title}`}>
-                {CATEGORY_LABEL[piece.category]}: <span className="text-foreground">{piece.title}</span>
+              <li key={`${piece.category}-${piece.title}`} className="flex items-center gap-2">
+                <span>
+                  {CATEGORY_LABEL[piece.category]}: <span className="text-foreground">{piece.title}</span>
+                </span>
+                {local3d?.usable && piece.image.kind === 'product' && (
+                  <button
+                    type="button"
+                    className={`${button} px-2 py-0.5 text-xs`}
+                    onClick={() => void buildPiece((piece.image as { kind: 'product'; id: string }).id)}
+                    disabled={busy}
+                    title="Build a 3D model of this garment alone, on this computer"
+                  >
+                    3D <span className="price ml-1 font-normal">Free</span>
+                  </button>
+                )}
               </li>
             ))}
           </ul>
+          {piece3d && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-muted-foreground">
+                {piece3d.result.state.kind === 'running'
+                  ? piece3d.result.state.note
+                  : piece3d.result.state.kind === 'failed'
+                    ? piece3d.result.state.message
+                    : 'Garment 3D — the person is removed, then the garment alone is reconstructed. Drag to turn it.'}
+              </p>
+              <Viewport glbUrl={piece3d.result.value} />
+              {piece3d.result.value && (
+                <a href={piece3d.result.value} target="_blank" rel="noopener noreferrer" className={`${button} w-fit`}>
+                  Download the garment model <span aria-hidden="true">&nbsp;↗</span>
+                </a>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={primarySolid} onClick={() => void dress()} disabled={!canDress}>
               <span aria-hidden="true" className="mr-2">✨</span>
