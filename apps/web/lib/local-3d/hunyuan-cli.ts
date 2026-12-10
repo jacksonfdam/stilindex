@@ -21,6 +21,8 @@ export interface HunyuanGenerateInput {
   textureSize?: number;
   /** Isolate this garment category from the image before the build (product photo worn by a model). */
   segment?: 'upper' | 'lower' | 'full';
+  /** Paint the shape one solid colour (the garment's mean colour) instead of texturing it. */
+  flatColor?: boolean;
 }
 
 export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
@@ -39,6 +41,7 @@ export function hunyuanArgs(input: HunyuanGenerateInput): string[] {
   if (input.renderSize) args.push('--render-size', String(input.renderSize));
   if (input.textureSize) args.push('--texture-size', String(input.textureSize));
   if (input.segment) args.push('--segment', input.segment);
+  if (input.flatColor) args.push('--flat-color');
   return args;
 }
 

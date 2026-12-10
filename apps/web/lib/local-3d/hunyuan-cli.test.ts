@@ -32,6 +32,11 @@ describe('hunyuanArgs', () => {
       expect.arrayContaining(['--segment', 'upper']),
     );
   });
+
+  it('adds --flat-color only when a solid colour is asked for', () => {
+    expect(hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy' })).not.toContain('--flat-color');
+    expect(hunyuanArgs({ image: '/in.png', output: '/out.glb', repo: '/hy', flatColor: true })).toContain('--flat-color');
+  });
 });
 
 describe('classifyHunyuanFailure', () => {

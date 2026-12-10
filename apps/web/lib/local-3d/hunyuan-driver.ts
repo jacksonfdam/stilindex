@@ -29,9 +29,16 @@
  * reconstructs as the garment alone instead of the model. The matte model is
  * fetched on first use.
  *
+ * `--flat-color` paints the shape one solid colour — the mean colour of the
+ * segmented garment — as a plain lit PBR material, instead of running the paint
+ * pipeline. An isolated garment textures as multiview noise on MPS, so the app
+ * uses this for a per-piece build and keeps `--texture` for the dressed look. It
+ * needs `--segment` for the colour; with both flags `--flat-color` wins and the
+ * paint pipeline is skipped.
+ *
  * Arguments: `--image <png> --output <glb> --repo <dir> [--seed N] [--steps N]
  * [--octree N] [--texture] [--paint-preset safe|low|normal] [--render-size N]
- * [--texture-size N] [--segment upper|lower|full]`. On success it exits 0 after
+ * [--texture-size N] [--segment upper|lower|full] [--flat-color]`. On success it exits 0 after
  * writing the `.glb`; on failure it prints a short reason to stderr and exits
  * non-zero, which the engine maps to a studio error code.
  */
@@ -50,7 +57,10 @@ p.add_argument("--paint-preset", dest="paint_preset", default="")
 p.add_argument("--render-size", dest="render_size", type=int, default=0)
 p.add_argument("--texture-size", dest="texture_size", type=int, default=0)
 p.add_argument("--segment", default="")
+p.add_argument("--flat-color", dest="flat_color", action="store_true")
 args = p.parse_args()
+
+flat_rgb = None
 
 if not os.path.isdir(args.repo):
     sys.stderr.write("hunyuan: STILINDEX_HUNYUAN_DIR is not a directory\n")
@@ -87,6 +97,11 @@ if args.segment:
             sys.stderr.write("hunyuan: no %s garment found in the image\n" % args.segment)
             sys.exit(1)
         part = part.crop(box)
+        import numpy as _np
+        _arr = _np.asarray(part)
+        _mask = _arr[:, :, 3] > 16
+        if _mask.any():
+            flat_rgb = tuple(int(v) for v in _arr[:, :, :3][_mask].mean(axis=0))
         flat = Image.new("RGBA", part.size, (255, 255, 255, 255))
         flat.alpha_composite(part)
         fd, seg_path = tempfile.mkstemp(prefix="hyseg_", suffix=".png")
@@ -122,7 +137,25 @@ if not os.path.exists(args.output):
     sys.stderr.write("hunyuan: finished without writing a model\n")
     sys.exit(1)
 
-if args.texture:
+if args.flat_color:
+    # An isolated garment textures as noise on MPS (the multiview stage has too few
+    # cues from a cut-out on a flat field), so paint it one solid colour instead: the
+    # mean colour of the segmented garment, as a plain lit PBR material.
+    try:
+        import trimesh
+        rgb = flat_rgb if flat_rgb is not None else (200, 200, 200)
+        mat = trimesh.visual.material.PBRMaterial(
+            baseColorFactor=[rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0, 1.0],
+            metallicFactor=0.0,
+            roughnessFactor=0.85,
+        )
+        mesh.visual = trimesh.visual.TextureVisuals(material=mat)
+        mesh.export(args.output)
+    except Exception as e:
+        sys.stderr.write("hunyuan: flat-color failed: %s\n" % e)
+        sys.exit(1)
+
+if args.texture and not args.flat_color:
     try:
         import tempfile, shutil
         import backend as backend_mod
