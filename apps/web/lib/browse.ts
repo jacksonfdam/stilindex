@@ -50,9 +50,20 @@ export interface BrowseRow {
   items: ProductItem[];
 }
 
-/** Products grouped into one row per category, best match for the profile first. */
+/**
+ * Products grouped into one row per category, best match for the profile first.
+ *
+ * The active profile's department (its gender section) and stock always apply:
+ * Browse never shows the other department or sold-out items. The "match my
+ * profile" toggle (`fit`) adds the profile's exclusions on top.
+ */
 export function browseRows(catalog: ProductItem[], profile: StyleProfile, query: BrowseQuery): BrowseRow[] {
-  const pool = (query.fit === 'profile' ? filterCandidates(catalog, profile) : catalog).filter(
+  const inDepartment = catalog.filter(
+    (item) =>
+      item.inStock &&
+      (profile.department === 'all' || item.department === 'all' || item.department === profile.department),
+  );
+  const pool = (query.fit === 'profile' ? filterCandidates(catalog, profile) : inDepartment).filter(
     (item) =>
       (query.store === undefined || item.storeId === query.store) &&
       (query.max === undefined || item.priceSEK <= query.max),
