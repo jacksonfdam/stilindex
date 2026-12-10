@@ -1,6 +1,6 @@
 import type { StyleReport } from '@stilindex/core';
 import { expect, it } from 'vitest';
-import { saveAnalysisRun, latestAnalysisRun } from './analysis';
+import { getAnalysisRun, saveAnalysisRun, latestAnalysisRun } from './analysis';
 import { openDb } from './connection';
 
 const report = (score: number): StyleReport => ({
@@ -27,6 +27,13 @@ it('saves a run and reads it back parsed', () => {
   const latest = latestAnalysisRun(db);
   expect(latest?.id).toBe(id);
   expect(latest?.report).toEqual(report(80));
+});
+
+it('reads a run back by id', () => {
+  const db = openDb(':memory:');
+  const id = saveAnalysisRun(db, report(85));
+  expect(getAnalysisRun(db, id)?.report.scoreOutof100).toBe(85);
+  expect(getAnalysisRun(db, 'missing')).toBeNull();
 });
 
 it('returns the newest run', () => {
