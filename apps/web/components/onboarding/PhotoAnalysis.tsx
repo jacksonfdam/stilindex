@@ -97,6 +97,7 @@ export function PhotoAnalysis({ seededDefaultId }: { seededDefaultId: string }) 
     const result = await callApi<{ activeId: string }>('POST', '/api/analysis/local/profiles', {
       department,
       budget: { minSEK: budgetMin, maxSEK: budgetMax },
+      seededDefaultId,
     });
     setSaving(false);
     if (!result.ok) {

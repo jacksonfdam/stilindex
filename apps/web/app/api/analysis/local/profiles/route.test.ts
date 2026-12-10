@@ -1,4 +1,5 @@
-import { getActiveProfile, listProfiles, saveAnalysisRun } from '@stilindex/db';
+import { createProfile, getActiveProfile, listProfiles, saveAnalysisRun } from '@stilindex/db';
+import { DEFAULT_PROFILE } from '@stilindex/core';
 import type { StyleReport } from '@stilindex/core';
 import { describe, expect, it } from 'vitest';
 import { getContext } from '@/lib/server/context';
@@ -40,5 +41,14 @@ describe('POST /api/analysis/local/profiles', () => {
     expect(body.count).toBe(OCCASIONS.length);
     expect(listProfiles(getContext().db).length).toBe(before + OCCASIONS.length);
     expect(getActiveProfile(getContext().db)?.id).toBe(body.activeId);
+  });
+
+  it('removes the seeded default profile it is given', async () => {
+    const seeded = createProfile(getContext().db, DEFAULT_PROFILE);
+    saveAnalysisRun(getContext().db, report);
+
+    await POST(jsonRequest('POST', { department: 'men', budget: { minSEK: 500, maxSEK: 3000 }, seededDefaultId: seeded.id }));
+
+    expect(listProfiles(getContext().db).some((p) => p.id === seeded.id)).toBe(false);
   });
 });

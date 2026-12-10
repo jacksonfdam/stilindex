@@ -1,5 +1,5 @@
 import { DepartmentSchema, deriveOccasionProfiles } from '@stilindex/core';
-import { createProfile, latestAnalysisRun, setActiveProfile } from '@stilindex/db';
+import { createProfile, deleteProfile, latestAnalysisRun, setActiveProfile } from '@stilindex/db';
 import { z } from 'zod';
 import { getContext } from '@/lib/server/context';
 import { jsonError, parseWith } from '@/lib/server/http';
@@ -10,6 +10,8 @@ const BodySchema = z.object({
     message: 'Minimum budget cannot exceed maximum budget',
     path: ['minSEK'],
   }),
+  /** The seeded first-run profile to remove once the real ones exist. */
+  seededDefaultId: z.string().optional(),
 });
 
 /**
@@ -33,5 +35,12 @@ export async function POST(req: Request): Promise<Response> {
   const profiles = deriveOccasionProfiles(run.report, { department: body.data.department, budget: body.data.budget });
   const created = profiles.map((input) => createProfile(db, input));
   setActiveProfile(db, created[0]!.id);
+
+  // Remove the seeded first-run profile now that real ones exist (mirrors the quiz path).
+  const { seededDefaultId } = body.data;
+  if (seededDefaultId && !created.some((profile) => profile.id === seededDefaultId)) {
+    deleteProfile(db, seededDefaultId);
+  }
+
   return Response.json({ activeId: created[0]!.id, count: created.length }, { status: 201 });
 }
