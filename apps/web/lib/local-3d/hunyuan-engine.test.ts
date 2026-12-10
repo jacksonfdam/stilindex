@@ -81,6 +81,19 @@ describe('hunyuan engine generate', () => {
     expect(seen).not.toContain('--texture');
   });
 
+  it('paints a segmented garment flat instead of texturing it, even when texturing is on', async () => {
+    const out = join(tmp(), 'out.glb');
+    let seen: readonly string[] = [];
+    const exec: Exec = async (_file, args) => {
+      seen = args;
+      writeFileSync(out, 'GLB');
+      return ok();
+    };
+    await createHunyuanEngine(deps(exec, { texture: true })).generate({ ...input(out), segment: 'upper' });
+    expect(seen).toContain('--flat-color');
+    expect(seen).not.toContain('--texture');
+  });
+
   it('maps an out-of-memory exit to local-memory', async () => {
     const exec: Exec = async () => ({ stdout: '', stderr: 'MPS backend out of memory', exitCode: 1 });
     await expect(createHunyuanEngine(deps(exec)).generate(input('/nope.glb'))).rejects.toMatchObject({ code: 'local-memory' });

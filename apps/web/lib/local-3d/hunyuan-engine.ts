@@ -49,11 +49,15 @@ async function generate(deps: HunyuanEngineDeps, input: Model3dInput): Promise<v
     throw new Model3dError('local-missing', 'Set STILINDEX_HUNYUAN_DIR to your Hunyuan3D-2.1 install.');
   }
 
+  // An isolated garment (a per-piece build, which sets segment) textures as noise on MPS,
+  // so paint it one solid colour instead; the dressed look (no segment) keeps the paint pipeline.
+  const garmentOnly = Boolean(input.segment);
+
   let result: { stdout: string; stderr: string; exitCode: number };
   try {
     result = await deps.exec(
       deps.python,
-      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: deps.texture, paintPreset: deps.paintPreset, renderSize: deps.renderSize, textureSize: deps.textureSize, segment: input.segment })],
+      ['-c', HUNYUAN_DRIVER, ...hunyuanArgs({ image: input.image, output: input.output, repo: deps.repo, seed: deps.seed, texture: garmentOnly ? false : deps.texture, paintPreset: deps.paintPreset, renderSize: deps.renderSize, textureSize: deps.textureSize, segment: input.segment, flatColor: garmentOnly })],
       { timeoutMs: EXEC_BACKSTOP_MS, maxBytes: 8_000_000, signal: input.signal },
     );
   } catch (error) {
