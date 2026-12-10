@@ -5,7 +5,7 @@ import { YourLookRailSlot } from '@/components/builder/BuilderSlots';
 import { EmptyFeed } from '@/components/look/EmptyFeed';
 import { LookCard } from '@/components/look/LookCard';
 import { Reveal } from '@/components/motion/Reveal';
-import { StyleQuiz } from '@/components/onboarding/StyleQuiz';
+import { PhotoAnalysis } from '@/components/onboarding/PhotoAnalysis';
 import { loadContext } from '@/lib/server/request';
 import { hasSkippedOnboarding } from '@/lib/server/onboarding';
 
@@ -24,7 +24,7 @@ async function Feed() {
 
   const [profileCount, skipped] = [listProfiles(db).length, await hasSkippedOnboarding()];
   if (shouldShowOnboarding({ active: profile, profileCount, skipped })) {
-    return <StyleQuiz mode="onboarding" seededDefaultId={profile.id} />;
+    return <PhotoAnalysis seededDefaultId={profile.id} />;
   }
 
   const looks = suggestLooks({ candidates, profile, limit: LOOKS_SHOWN });

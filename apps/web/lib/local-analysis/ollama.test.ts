@@ -6,7 +6,7 @@ const jsonResponse = (body: unknown) =>
 
 describe('createOllama', () => {
   it('sends the photo and model and returns the response text', async () => {
-    const fetch = vi.fn(async () => jsonResponse({ response: '{"ok":true}' }));
+    const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse({ response: '{"ok":true}' }));
     const ollama = createOllama({ fetch: fetch as unknown as typeof globalThis.fetch, model: 'llama3.2-vision' });
 
     const text = await ollama.analyze('BASE64DATA');
@@ -22,7 +22,9 @@ describe('createOllama', () => {
   });
 
   it('lists the installed model names', async () => {
-    const fetch = vi.fn(async () => jsonResponse({ models: [{ name: 'llama3.2-vision:latest' }, { name: 'llava' }] }));
+    const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      jsonResponse({ models: [{ name: 'llama3.2-vision:latest' }, { name: 'llava' }] }),
+    );
     const ollama = createOllama({ fetch: fetch as unknown as typeof globalThis.fetch });
 
     expect(await ollama.listModels()).toEqual(['llama3.2-vision:latest', 'llava']);

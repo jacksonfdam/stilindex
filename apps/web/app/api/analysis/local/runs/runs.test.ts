@@ -20,7 +20,7 @@ const stubManager = (onStart: (photo: Buffer) => void = () => {}): AnalysisRunMa
 
 const photoForm = (bytes: Uint8Array, type = 'image/jpeg') => {
   const form = new FormData();
-  form.set('photo', new File([bytes], 'me.jpg', { type }));
+  form.set('photo', new File([bytes.buffer as ArrayBuffer], 'me.jpg', { type }));
   return new Request('http://127.0.0.1/api/analysis/local/runs', { method: 'POST', body: form });
 };
 
