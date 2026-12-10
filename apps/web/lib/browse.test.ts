@@ -39,6 +39,24 @@ describe('browseRows', () => {
     expect(browseRows(items, profile, { fit: 'all', max: 100 })).toEqual([]);
   });
 
+  it('always hides the other department, even when not matching the profile', () => {
+    const items = [
+      makeProduct({ id: 'hm:men', category: 'top', department: 'men' }),
+      makeProduct({ id: 'hm:women', category: 'top', department: 'women' }),
+      makeProduct({ id: 'hm:all', category: 'top', department: 'all' }),
+    ];
+    // `profile` is a men profile: the women item never shows, the shared one does.
+    expect(browseRows(items, profile, { fit: 'all' })[0]?.items.map((i) => i.id).sort()).toEqual(['hm:all', 'hm:men']);
+  });
+
+  it('always hides out-of-stock items', () => {
+    const items = [
+      makeProduct({ id: 'hm:in', category: 'top', inStock: true }),
+      makeProduct({ id: 'hm:out', category: 'top', inStock: false }),
+    ];
+    expect(browseRows(items, profile, { fit: 'all' })[0]?.items.map((i) => i.id)).toEqual(['hm:in']);
+  });
+
   it('can apply the profile exclusions', () => {
     const items = [
       makeProduct({ id: 'hm:a', storeId: 'hm', category: 'bottom', title: 'Wide jeans', priceSEK: 400 }),
