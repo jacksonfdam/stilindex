@@ -108,11 +108,12 @@ them (Seedream 4 $0.03, Nano Banana 2 $0.08, Nano Banana Pro $0.15 per
 image) and `--model` for a Trellis 2 model ($0.30). Unlike the studio, the
 script sends the photo as it is, so use one without location data.
 
-## Local try-on with ComfyUI (the default engine)
+## Local try-on with ComfyUI (opt-in engine)
 
-Added 2026-12-08. With `STILINDEX_LOCAL_ENGINE=comfy` the studio dresses a
-look by calling a local **ComfyUI** server (FLUX.2 [klein] 4B) instead of
-fal.ai: the photo stays on the machine and there is no per-image cost.
+Added 2026-12-08. Opt-in: the default engine is the bundled `sd-cli`. With
+`STILINDEX_LOCAL_ENGINE=comfy` the studio dresses a look by calling a local
+**ComfyUI** server (FLUX.2 [klein] 4B) instead of fal.ai: the photo stays on
+the machine and there is no per-image cost.
 
 **Verified without a server (unit tests, mocked ComfyUI):** the HTTP client
 (system stats, model listing, upload, queue, history, view, interrupt, and

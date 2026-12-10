@@ -6,13 +6,13 @@ const holder = globalThis as typeof globalThis & { __stilindexEngine?: LocalEngi
 
 /**
  * The one local engine this process uses, chosen by STILINDEX_LOCAL_ENGINE:
- * a local ComfyUI server by default, or the bundled stable-diffusion.cpp
- * build when set to `sd-cli`. Kept on globalThis so the status route and the
+ * the bundled stable-diffusion.cpp build by default, or a local ComfyUI
+ * server when set to `comfy`. Kept on globalThis so the status route and the
  * run manager share it.
  */
 export function realLocalEngine(): LocalEngine {
   if (!holder.__stilindexEngine) {
-    holder.__stilindexEngine = selectedEngineId() === 'sd-cli' ? realSdCliEngine() : realComfyEngine();
+    holder.__stilindexEngine = selectedEngineId() === 'comfy' ? realComfyEngine() : realSdCliEngine();
   }
   return holder.__stilindexEngine;
 }

@@ -52,7 +52,7 @@ Other settings:
 | `STILINDEX_COMFY_3D_INPUT` | `model` | That node's model input, used to check a model is installed |
 | `STILINDEX_COMFY_3D_OUTPUT_EXT` | `.glb` | The extension of the file the workflow exports |
 | `STILINDEX_SAVE_PAGES` | unset | `1` makes the worker save every page a crawl reads (see below) |
-| `STILINDEX_LOCAL_ENGINE` | `comfy` | Which backend dresses a look on this computer: `comfy` (a local ComfyUI server) or `sd-cli` (the bundled stable-diffusion.cpp build) |
+| `STILINDEX_LOCAL_ENGINE` | `sd-cli` | Which backend dresses a look on this computer: `sd-cli` (the bundled stable-diffusion.cpp build that `./run.sh` installs) or `comfy` (a local ComfyUI server) |
 | `STILINDEX_COMFY_URL` | `http://127.0.0.1:8188` | The local ComfyUI server the `comfy` engine calls |
 | `STILINDEX_COMFY_MODEL` | `flux-2-klein-4b-Q8_0.gguf` | The diffusion model filename the workflow asks ComfyUI for |
 | `STILINDEX_COMFY_VAE` | `flux2-vae.safetensors` | The VAE filename the workflow asks ComfyUI for |
@@ -61,16 +61,17 @@ Other settings:
 
 ## Local try-on with ComfyUI
 
-With `STILINDEX_LOCAL_ENGINE=comfy` (the default), the studio can dress a look
-on this computer by calling a local **ComfyUI** server instead of fal.ai. The
-photo never leaves the machine and there is no per-image cost.
+With `STILINDEX_LOCAL_ENGINE=comfy` (opt-in; the default is `sd-cli`), the
+studio can dress a look on this computer by calling a local **ComfyUI**
+server instead of fal.ai. The photo never leaves the machine and there is no
+per-image cost.
 
 It needs ComfyUI already running with the FLUX.2 [klein] 4B model and its
 GGUF loader/text-encoder nodes installed, reachable at `STILINDEX_COMFY_URL`.
 The studio shows whether it is reachable and offers it first when it is. The
 LU Labs desktop app's macOS beta does **not** expose a ComfyUI API, so it
 cannot be driven this way — run ComfyUI itself (on macOS, Windows or Linux),
-or set `STILINDEX_LOCAL_ENGINE=sd-cli` to use the bundled engine instead.
+or leave `STILINDEX_LOCAL_ENGINE` unset to use the bundled engine instead.
 
 The workflow lives in `apps/web/lib/local-tryon/comfy-workflow.json` as a
 template to adapt to your own ComfyUI node and model names.
