@@ -4,11 +4,14 @@ import { refusalFor } from './guard';
 const request = (method: string, headers: Record<string, string>) => ({ method, headers: new Headers(headers) });
 
 describe('refusalFor', () => {
-  it.each(['127.0.0.1:3000', 'localhost:3000', '[::1]:3000', '127.0.0.1', 'LOCALHOST:8080'])('serves the local host %s', (host) => {
-    expect(refusalFor(request('GET', { host }))).toBeNull();
-  });
+  it.each(['127.0.0.1:3000', 'localhost:3000', '[::1]:3000', '127.0.0.1', 'LOCALHOST:8080', 'stilindex.test', 'stilindex.test:3110', 'app.stilindex.localhost:3000'])(
+    'serves the local host %s',
+    (host) => {
+      expect(refusalFor(request('GET', { host }))).toBeNull();
+    },
+  );
 
-  it.each(['evil.example', '127.0.0.1.evil.example:3000', 'localhost.evil.example', '192.168.0.30:3000', ''])(
+  it.each(['evil.example', '127.0.0.1.evil.example:3000', 'localhost.evil.example', 'stilindex.test.evil.example:3000', 'testing.example', '192.168.0.30:3000', ''])(
     'refuses the host "%s", which a rebinding attack would use',
     (host) => {
       expect(refusalFor(request('GET', { host }))).toMatchObject({ status: 403, code: 'forbidden_host' });
