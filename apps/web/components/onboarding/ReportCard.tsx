@@ -70,6 +70,31 @@ export function ReportCard({ report }: { report: StyleReport }) {
         ))}
       </div>
 
+      {(report.strengths.length > 0 || report.focusAreas.length > 0) && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {report.strengths.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-semibold tracking-tight">Strengths</h3>
+              <ul role="list" className="flex flex-col gap-1 text-sm">
+                {report.strengths.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {report.focusAreas.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-semibold tracking-tight">Focus areas</h3>
+              <ul role="list" className="flex flex-col gap-1 text-sm">
+                {report.focusAreas.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+
       {report.goldenRule && (
         <p className="rounded-md bg-secondary/40 p-3 text-sm italic">“{report.goldenRule}”</p>
       )}
