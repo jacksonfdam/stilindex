@@ -515,7 +515,7 @@ export function Studio({ title, pieces, totalSEK, pieceIds }: StudioProps) {
                   ? piece3d.result.state.note
                   : piece3d.result.state.kind === 'failed'
                     ? piece3d.result.state.message
-                    : 'Garment 3D — the person is removed, then the garment alone is reconstructed. Drag to turn it.'}
+                    : 'Garment 3D — the person is removed and the garment alone is reconstructed, in one solid colour. Drag to turn it.'}
               </p>
               <Viewport glbUrl={piece3d.result.value} />
               {piece3d.result.value && (
