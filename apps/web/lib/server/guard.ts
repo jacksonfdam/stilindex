@@ -19,7 +19,14 @@ export interface Refusal {
   message: string;
 }
 
-const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$/i;
+/**
+ * Hosts that name this machine. The loopback literals, plus any `.test` or
+ * `.localhost` name: both TLDs are reserved for local use (RFC 6761), never
+ * resolve on the public internet, and so cannot be pointed at a victim by a
+ * DNS-rebinding attack the way a registrable domain can. This lets a local
+ * reverse proxy (e.g. `stilindex.test` forwarding to the app's port) through.
+ */
+const LOCAL_HOST = /^(127\.0\.0\.1|localhost|\[::1\]|[a-z0-9-]+(\.[a-z0-9-]+)*\.(test|localhost))(:\d{1,5})?$/i;
 
 /** Methods that only read. Anything else can change data. */
 const READ_ONLY = new Set(['GET', 'HEAD', 'OPTIONS']);
