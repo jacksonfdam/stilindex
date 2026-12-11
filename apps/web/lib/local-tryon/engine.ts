@@ -50,6 +50,6 @@ export interface LocalEngine {
 /** Which local engine the app runs. The bundled sd-cli is the default; ComfyUI is opt-in. */
 export type EngineId = 'comfy' | 'sd-cli';
 
-export function selectedEngineId(env: NodeJS.ProcessEnv = process.env): EngineId {
+export function selectedEngineId(env: Partial<NodeJS.ProcessEnv> = process.env): EngineId {
   return env.STILINDEX_LOCAL_ENGINE === 'comfy' ? 'comfy' : 'sd-cli';
 }
