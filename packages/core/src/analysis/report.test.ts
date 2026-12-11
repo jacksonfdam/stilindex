@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { StyleReportSchema, type StyleReport } from './report';
+import { StyleReportSchema, coerceStyleReport, type StyleReport } from './report';
 
 const valid: StyleReport = {
   scoreOutof100: 87,
@@ -42,5 +42,61 @@ describe('StyleReportSchema', () => {
 
   it('rejects a score above 100', () => {
     expect(StyleReportSchema.safeParse({ ...valid, scoreOutof100: 140 }).success).toBe(false);
+  });
+});
+
+describe('coerceStyleReport', () => {
+  it('fills missing sections of a partial report', () => {
+    // A small model that stops after palette, like gemma4:12b does.
+    const partial = {
+      scoreOutof100: 85,
+      styleDirection: { title: 'minimalist', summary: 'Clean lines.' },
+      facePresence: ['eye-focused'],
+      hair: { recommended: [{ label: 'textured crop', note: 'Adds volume.' }], avoid: [] },
+      grooming: [],
+      silhouettes: { recommended: [{ label: 'relaxed', note: 'Comfortable.' }], avoid: [{ label: 'skinny', note: 'Too tight.' }] },
+      palette: { neutrals: [{ name: 'Navy', hex: '#000080', vocab: 'navy' }], accents: [] },
+      // accessories, strengths, focusAreas, goldenRule all missing
+    };
+    const report = coerceStyleReport(partial);
+    expect(report).not.toBeNull();
+    expect(report!.accessories).toEqual({ recommended: [], avoid: [] });
+    expect(report!.strengths).toEqual([]);
+    expect(report!.focusAreas).toEqual([]);
+    expect(report!.goldenRule).toBe('');
+    expect(report!.styleDirection.title).toBe('minimalist');
+    expect(StyleReportSchema.safeParse(report).success).toBe(true);
+  });
+
+  it('drops malformed swatches and advice instead of failing the whole report', () => {
+    const messy = {
+      ...valid,
+      scoreOutof100: 150, // out of range -> clamped
+      palette: {
+        neutrals: [
+          { name: 'Navy', hex: '#000080', vocab: 'navy' },
+          { name: 'Bad', hex: 'not-a-hex', vocab: 'navy' }, // dropped
+          { name: 'Silver', hex: '#C0C0C0' }, // missing vocab -> null
+        ],
+        accents: [],
+      },
+      silhouettes: {
+        recommended: [{ label: 'slim', note: 'Good.' }, { label: '', note: 'no label' }], // second dropped
+        avoid: [],
+      },
+    };
+    const report = coerceStyleReport(messy);
+    expect(report).not.toBeNull();
+    expect(report!.scoreOutof100).toBe(100);
+    expect(report!.palette.neutrals).toHaveLength(2);
+    expect(report!.palette.neutrals[1]).toEqual({ name: 'Silver', hex: '#C0C0C0', vocab: null });
+    expect(report!.silhouettes.recommended).toHaveLength(1);
+    expect(StyleReportSchema.safeParse(report).success).toBe(true);
+  });
+
+  it('returns null when there is no usable style direction', () => {
+    expect(coerceStyleReport({ palette: { neutrals: [], accents: [] } })).toBeNull();
+    expect(coerceStyleReport('nope')).toBeNull();
+    expect(coerceStyleReport(null)).toBeNull();
   });
 });

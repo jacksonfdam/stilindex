@@ -36,3 +36,81 @@ export const StyleReportSchema = z.object({
 });
 
 export type StyleReport = z.infer<typeof StyleReportSchema>;
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
+function dig(value: unknown, ...path: string[]): unknown {
+  return path.reduce<unknown>((acc, key) => asRecord(acc)[key], value);
+}
+
+function cleanString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(cleanString).filter((s) => s !== '') : [];
+}
+
+/** Keeps only well-formed advice entries; drops anything without a label. */
+function adviceList(value: unknown): { label: string; note: string }[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => ({ label: cleanString(asRecord(entry).label), note: cleanString(asRecord(entry).note) }))
+    .filter((a) => a.label !== '');
+}
+
+/** Keeps only swatches with a name and a valid hex; a missing/blank vocab becomes null. */
+function swatchList(value: unknown): ColorSwatch[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => {
+      const r = asRecord(entry);
+      const vocab = cleanString(r.vocab);
+      return { name: cleanString(r.name), hex: cleanString(r.hex), vocab: vocab === '' ? null : vocab };
+    })
+    .filter((s) => s.name !== '' && HEX.test(s.hex));
+}
+
+function clampScore(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : 50;
+}
+
+/**
+ * Builds a strict {@link StyleReport} from a model's loosely-shaped object,
+ * filling missing sections with safe defaults and dropping malformed palette
+ * swatches or advice entries rather than rejecting the whole report. Returns
+ * null only when there is no usable style direction (the one field a real
+ * report must carry). The result is re-validated against
+ * {@link StyleReportSchema}, so what callers store is always strict.
+ */
+export function coerceStyleReport(value: unknown): StyleReport | null {
+  const title = cleanString(dig(value, 'styleDirection', 'title'));
+  if (title === '') return null;
+
+  const candidate = {
+    scoreOutof100: clampScore(asRecord(value).scoreOutof100),
+    styleDirection: { title, summary: cleanString(dig(value, 'styleDirection', 'summary')) },
+    facePresence: stringList(asRecord(value).facePresence),
+    hair: { recommended: adviceList(dig(value, 'hair', 'recommended')), avoid: adviceList(dig(value, 'hair', 'avoid')) },
+    grooming: adviceList(asRecord(value).grooming),
+    silhouettes: {
+      recommended: adviceList(dig(value, 'silhouettes', 'recommended')),
+      avoid: adviceList(dig(value, 'silhouettes', 'avoid')),
+    },
+    palette: { neutrals: swatchList(dig(value, 'palette', 'neutrals')), accents: swatchList(dig(value, 'palette', 'accents')) },
+    accessories: {
+      recommended: adviceList(dig(value, 'accessories', 'recommended')),
+      avoid: adviceList(dig(value, 'accessories', 'avoid')),
+    },
+    strengths: stringList(asRecord(value).strengths),
+    focusAreas: stringList(asRecord(value).focusAreas),
+    goldenRule: cleanString(asRecord(value).goldenRule),
+  };
+
+  const parsed = StyleReportSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : null;
+}
