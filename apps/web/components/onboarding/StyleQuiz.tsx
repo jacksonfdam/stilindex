@@ -99,7 +99,7 @@ export function StyleQuiz({ mode, seededDefaultId, onDone }: StyleQuizProps) {
   const backLabel = ['', 'Back to Budget', 'Back to Fit & Exclusions', 'Back to Palette & Style'][step];
 
   return (
-    <section aria-labelledby={`${uid}-title`} className="flex flex-col gap-6">
+    <section aria-labelledby={`${uid}-title`} className="@container flex flex-col gap-6">
       <ol className="flex flex-wrap gap-2" aria-label="Setup steps">
         {STEPS.map((label, index) => {
           const done = index < step;
@@ -129,7 +129,7 @@ export function StyleQuiz({ mode, seededDefaultId, onDone }: StyleQuizProps) {
         })}
       </ol>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-6 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-5">
           <h2 id={`${uid}-title`} className="display text-3xl">
             {['What is your budget?', 'How do you like your clothes to fit?', 'Your palette and style', 'Try-on privacy'][step]}
