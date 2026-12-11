@@ -14,3 +14,5 @@ export * from './engine/offers';
 export * from './crawl-schema';
 export * from './onboarding/profile-match';
 export * from './onboarding/quiz';
+export * from './analysis/report';
+export * from './analysis/occasions';
