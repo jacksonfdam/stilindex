@@ -195,7 +195,7 @@ pnpm --filter @stilindex/worker backends || true
 # The onboarding photo report is optional: it needs a local Ollama vision model.
 # Missing it just keeps the text style quiz, so this is a note, never an error.
 if ! curl -fsS "http://127.0.0.1:11434/api/tags" >/dev/null 2>&1; then
-  echo "Note: onboarding's photo style report needs Ollama with a vision model (e.g. 'ollama pull llama3.2-vision'). Without it, onboarding uses the text quiz. See docs/configuration.md."
+  echo "Note: onboarding's photo style report needs Ollama with a vision model (recommended: 'ollama pull gemma4:12b', then set STILINDEX_ANALYSIS_MODEL=gemma4:12b). Without it, onboarding uses the text quiz. See docs/configuration.md."
 fi
 
 trap on_signal INT TERM
