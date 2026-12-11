@@ -19,7 +19,7 @@ export function StyleIndexPanel({ answers }: { answers: QuizAnswers }) {
   const profileName = answers.name?.trim() || [deptLabel, style].filter(Boolean).join(' ') || 'Your profile';
 
   return (
-    <aside aria-label="Your style index" className="rounded-xl border bg-card p-5 lg:sticky lg:top-4">
+    <aside aria-label="Your style index" className="rounded-xl border bg-card p-5 @2xl:sticky @2xl:top-4">
       <h2 className="price mb-4 text-sm font-bold tracking-[0.15em]">YOUR STYLE INDEX</h2>
       <Row label="Profile">{profileName}</Row>
       <Row label="Outfit budget">
