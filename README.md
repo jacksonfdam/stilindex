@@ -1,19 +1,57 @@
 # STILINDEX
 
+**Dress a complete look, see what it costs, and buy each piece for less — all from one place.**
+
 [stilindex.vercel.app](https://stilindex.vercel.app)
 
-STILINDEX is a shopping tool for Swedish fashion. You describe your style
-once: fit, aesthetic, palette, the things you refuse to wear and a budget in
-SEK. It then shows products and complete looks from seven Swedish stores, says
-what each look costs and whether it fits your budget, shows where each piece is
-sold and what the alternatives cost elsewhere, and lets you mix freely:
-trousers from one store, a shirt from another. You can see a whole look, shoes
-and bag included, on a photo of yourself: on your own computer when it can run
-the model, or with your own fal.ai key.
+STILINDEX is a personal shopping tool for Swedish fashion. You describe your
+style once — fit, aesthetic, palette, the things you refuse to wear and a
+budget in SEK — and it builds complete, head-to-toe looks from eleven Swedish
+stores that stay inside your budget and your taste. Mix freely: trousers from
+one store, a shirt from another. See every look on a photo of yourself. And
+before you check out, compare the exact price of each piece across every store
+and swap any garment for a cheaper one.
 
-It runs on your own computer. Crawling stores needs real browsers and
-long-running processes, and keeping it local means your photo, your key and
-your profile never leave your machine.
+![Curated looks inside your budget](docs/images/looks.jpg)
+
+## What you get
+
+- **Looks that fit you, not the mannequin.** One style profile — fit, cut,
+  palette, no-go list, budget — drives every suggestion. Each look is complete,
+  priced, and marked in-budget or over.
+- **One wardrobe, eleven stores.** H&M, Zalando, Kappahl, Gina Tricot, Boozt,
+  Carlings, Lindex and more, mixed into a single look.
+- **Always the lowest price.** For every piece, STILINDEX finds lower-priced
+  alternatives across all retailers and can swap your whole look to the
+  cheapest matching set in one click.
+- **Try it on yourself.** See a full look — shoes and bag included — on your own
+  photo, and turn the result into a 3D model you can spin around.
+- **Private by design.** It runs on your own computer. Your photo, your keys and
+  your profile never leave your machine.
+
+## See it
+
+**Build a look and stay in budget** — every piece priced, the total checked
+against your range.
+
+**Browse 111+ pieces across eleven stores** and drop any garment straight into
+your look.
+
+![Browse pieces from eleven Swedish stores](docs/images/browse.jpg)
+
+**Compare the exact price of each piece across every retailer** — lowest price
+highlighted, swap all to the cheapest set in one tap.
+
+![Where to buy: price comparison across stores](docs/images/compare-stores.jpg)
+
+**One style profile drives everything** — department, budget, cut and fit.
+
+![Style profile](docs/images/style-profile.jpg)
+
+## Why it runs locally
+
+Crawling stores needs real browsers and long-running processes, and keeping it
+on your machine means your photo, your key and your profile never leave it.
 
 ## Quick start
 
@@ -186,53 +224,6 @@ and how to check it yourself with `pnpm verify:tryon`.
 Nothing needs configuring to open the app. Optional settings (crawl pause,
 backend credentials, data folder) are described in
 [docs/configuration.md](docs/configuration.md).
-
-## Development
-
-```bash
-pnpm install
-```
-
-```bash
-pnpm dev:all
-```
-
-`pnpm dev:all` runs the app in development mode and the worker together.
-Other commands:
-
-| Command | What it does |
-|---|---|
-| `pnpm test` | All tests |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | TypeScript in every package |
-| `pnpm db:init` | Creates the database and adds the samples if it is empty |
-| `pnpm --filter @stilindex/worker backends` | Lists the crawl backends this machine has |
-| `pnpm verify:tryon` | Runs try-on against fal.ai with `FAL_KEY` from `.env` (paid) |
-
-```
-apps/
-  web/        the app (Next.js), local only
-  worker/     the crawl worker
-  landing/    the landing page (Vercel)
-packages/
-  core/       schemas, price and tag rules, the outfit engine
-  db/         SQLite access
-  parsers/    crawl backends and the seven store modules
-workers/
-  browser-use/  the Python script behind the browser-use backend
-docker/       Dockerfile and the full Compose variant
-run.sh        the start script
-```
-
-## Landing page
-
-`apps/landing` is a single static page that explains STILINDEX and links here,
-live at [stilindex.vercel.app](https://stilindex.vercel.app). Its repository
-link is `REPO_URL` in `apps/landing/lib/site.ts`.
-
-It is a Vercel project connected to this repository, with `apps/landing` as
-its root directory: every push to `main` deploys it to production, and other
-branches get preview deployments.
 
 ## Licence
 
