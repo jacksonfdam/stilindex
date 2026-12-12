@@ -1,4 +1,4 @@
-import { DEFAULT_PROFILE, ProductItemSchema, type ProductItem } from '@stilindex/core';
+import { PRESET_PROFILES, ProductItemSchema, type ProductItem } from '@stilindex/core';
 import type { Db } from './connection';
 import { countProducts, upsertProducts } from './products';
 import { createProfile, listProfiles } from './profiles';
@@ -14,13 +14,15 @@ export const SAMPLE_CATALOG: ProductItem[] = ProductItemSchema.array().parse(sam
 export interface SeedResult {
   /** How many sample products this call inserted. */
   products: number;
-  profileCreated: boolean;
+  /** How many preset profiles this call inserted. */
+  profilesCreated: number;
 }
 
 /**
  * Makes a fresh database usable: adds the sample products when there are
- * none and the example profile when there is no profile. Safe to call on
- * every start; it never touches existing rows.
+ * none and the preset profiles when there is no profile. The first preset
+ * ({@link PRESET_PROFILES}[0], dark streetwear) becomes active. Safe to call
+ * on every start; it never touches existing rows.
  */
 export function seedIfEmpty(db: Db, opts: { catalog?: ProductItem[] } = {}): SeedResult {
   const catalog = opts.catalog ?? SAMPLE_CATALOG;
@@ -31,11 +33,11 @@ export function seedIfEmpty(db: Db, opts: { catalog?: ProductItem[] } = {}): See
     products = catalog.length;
   }
 
-  let profileCreated = false;
+  let profilesCreated = 0;
   if (listProfiles(db).length === 0) {
-    createProfile(db, DEFAULT_PROFILE);
-    profileCreated = true;
+    for (const preset of PRESET_PROFILES) createProfile(db, preset);
+    profilesCreated = PRESET_PROFILES.length;
   }
 
-  return { products, profileCreated };
+  return { products, profilesCreated };
 }

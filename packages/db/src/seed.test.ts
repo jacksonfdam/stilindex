@@ -1,6 +1,7 @@
 import {
   CATEGORIES,
   DEFAULT_PROFILE,
+  PRESET_PROFILES,
   ProductItemSchema,
   STORES,
   STORE_IDS,
@@ -82,13 +83,13 @@ describe('sample catalog', () => {
 });
 
 describe('seedIfEmpty', () => {
-  it('inserts the samples and the default profile once', () => {
+  it('inserts the samples and the preset profiles once', () => {
     const db = openDb(':memory:');
-    expect(seedIfEmpty(db)).toEqual({ products: catalog.length, profileCreated: true });
-    expect(seedIfEmpty(db)).toEqual({ products: 0, profileCreated: false });
+    expect(seedIfEmpty(db)).toEqual({ products: catalog.length, profilesCreated: PRESET_PROFILES.length });
+    expect(seedIfEmpty(db)).toEqual({ products: 0, profilesCreated: 0 });
     expect(catalogMode(db)).toBe('sample');
     expect(activeCatalog(db)).toHaveLength(catalog.length);
     expect(getActiveProfile(db)?.name).toBe('Dark streetwear');
-    expect(listProfiles(db)).toHaveLength(1);
+    expect(listProfiles(db)).toHaveLength(PRESET_PROFILES.length);
   });
 });
