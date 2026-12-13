@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { backfillBody } from './body';
+import { backfillBody, cleanupLegacyProfileBodies } from './body';
 import { resolveDataDir } from './paths';
 
 export type Db = DatabaseSync;
@@ -134,7 +134,9 @@ export function openDb(file?: string): Db {
   db.exec('PRAGMA foreign_keys = ON');
   if (path !== IN_MEMORY) db.exec('PRAGMA journal_mode = WAL');
   migrate(db);
-  // One-time: carry an existing shopper's body over from the active profile.
+  // One-time: carry an existing shopper's body over from the active profile,
+  // then drop the now-defunct body keys the profiles used to store.
   backfillBody(db);
+  cleanupLegacyProfileBodies(db);
   return db;
 }

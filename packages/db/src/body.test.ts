@@ -1,7 +1,7 @@
 import { EMPTY_BODY } from '@stilindex/core';
 import { expect, it } from 'vitest';
 import { openDb } from './connection';
-import { backfillBody, getBody, saveBody } from './body';
+import { backfillBody, cleanupLegacyProfileBodies, getBody, saveBody } from './body';
 
 it('returns an empty body on a fresh database', () => {
   const db = openDb(':memory:');
@@ -53,4 +53,31 @@ it('leaves the body empty when the active profile carries nothing worth keeping'
   backfillBody(db);
 
   expect(getBody(db)).toEqual(EMPTY_BODY);
+});
+
+const bodyKeysOf = (db: ReturnType<typeof openDb>, id: string): string[] => {
+  const row = db.prepare('SELECT data FROM profiles WHERE id = ?').get(id) as { data: string };
+  return Object.keys(JSON.parse(row.data)).filter((k) => ['age', 'heightCm', 'weightKg', 'proportions'].includes(k));
+};
+
+it('strips legacy body keys from stored profiles, keeping the rest intact', () => {
+  const db = openDb(':memory:');
+  const legacy = { id: 'p1', name: 'Old', department: 'men', age: 45, heightCm: 187, weightKg: 100, proportions: 'broad', trouserCuts: ['straight'], topFits: [], styleTags: [], palette: [], exclusions: [], budgetMinSEK: 0, budgetMaxSEK: 1000 };
+  db.prepare('INSERT INTO profiles (id, is_active, data) VALUES (?, 1, ?)').run('p1', JSON.stringify(legacy));
+
+  cleanupLegacyProfileBodies(db);
+
+  expect(bodyKeysOf(db, 'p1')).toEqual([]);
+  const stored = JSON.parse((db.prepare('SELECT data FROM profiles WHERE id = ?').get('p1') as { data: string }).data);
+  expect(stored).toMatchObject({ name: 'Old', department: 'men', trouserCuts: ['straight'], budgetMaxSEK: 1000 });
+});
+
+it('is a no-op on profiles that already have no body keys', () => {
+  const db = openDb(':memory:');
+  const clean = { id: 'p1', name: 'New', department: 'men', trouserCuts: [], topFits: [], styleTags: [], palette: [], exclusions: [], budgetMinSEK: 0, budgetMaxSEK: 1000 };
+  db.prepare('INSERT INTO profiles (id, is_active, data) VALUES (?, 1, ?)').run('p1', JSON.stringify(clean));
+
+  cleanupLegacyProfileBodies(db);
+
+  expect(JSON.parse((db.prepare('SELECT data FROM profiles WHERE id = ?').get('p1') as { data: string }).data)).toEqual(clean);
 });
