@@ -32,23 +32,9 @@ describe('validateProfile', () => {
     if (!result.ok) expect(result.errors.name).toBeDefined();
   });
 
-  it('treats empty optional measurements as not given, and checks their range when given', () => {
-    expect(validateProfile({ ...values, age: '', heightCm: '', weightKg: '' })).toMatchObject({
-      ok: true,
-      data: { age: null, heightCm: null, weightKg: null },
-    });
-    expect(validateProfile({ ...values, age: '34', heightCm: '182', weightKg: '78' })).toMatchObject({
-      ok: true,
-      data: { age: 34, heightCm: 182, weightKg: 78 },
-    });
-    const young = validateProfile({ ...values, age: '7' });
-    expect(young.ok).toBe(false);
-    if (!young.ok) expect(young.errors.age).toBeDefined();
-  });
-
   it('reports every field at fault at once', () => {
-    const result = validateProfile({ ...values, name: '', budgetMaxSEK: 'x', age: '500' });
+    const result = validateProfile({ ...values, name: '', budgetMaxSEK: 'x' });
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(['age', 'budgetMaxSEK', 'name']);
+    if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(['budgetMaxSEK', 'name']);
   });
 });

@@ -19,10 +19,7 @@ describe('quizAnswersToProfileInput', () => {
     expect(StyleProfileInputSchema.safeParse(profile).success).toBe(true);
     expect(profile.department).toBe('men');
     expect(profile.palette).toEqual(['black']);
-    expect(profile.proportions).toBe('');
-    expect(profile.age).toBeNull();
-    expect(profile.heightCm).toBeNull();
-    expect(profile.weightKg).toBeNull();
+    expect('age' in profile).toBe(false);
   });
 
   it('tolerates empty selections', () => {

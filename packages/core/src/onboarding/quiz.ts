@@ -36,10 +36,6 @@ export function quizAnswersToProfileInput(answers: QuizAnswers): StyleProfileInp
   return {
     name,
     department: answers.department,
-    age: null,
-    heightCm: null,
-    weightKg: null,
-    proportions: '',
     trouserCuts: answers.trouserCuts,
     topFits: answers.topFits,
     styleTags: answers.styleTags,

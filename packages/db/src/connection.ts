@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { backfillBody } from './body';
 import { resolveDataDir } from './paths';
 
 export type Db = DatabaseSync;
@@ -70,6 +71,14 @@ const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL
   );
   `,
+  `
+  -- The shopper's own body (age, height, weight, proportions): one row, shared
+  -- by every style profile. The same body whatever the style.
+  CREATE TABLE body_profile (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    data TEXT NOT NULL
+  );
+  `,
 ];
 
 /**
@@ -125,5 +134,7 @@ export function openDb(file?: string): Db {
   db.exec('PRAGMA foreign_keys = ON');
   if (path !== IN_MEMORY) db.exec('PRAGMA journal_mode = WAL');
   migrate(db);
+  // One-time: carry an existing shopper's body over from the active profile.
+  backfillBody(db);
   return db;
 }
