@@ -4,10 +4,6 @@ import { StyleProfileInputSchema, type StyleProfileInput } from '@stilindex/core
 export interface ProfileFormValues {
   name: string;
   department: string;
-  age: string;
-  heightCm: string;
-  weightKg: string;
-  proportions: string;
   trouserCuts: string[];
   topFits: string[];
   styleTags: string[];
@@ -29,10 +25,6 @@ const LIST_MESSAGE = 'Up to 30 entries of at most 40 characters each.';
 const MESSAGES: Record<ProfileField, string> = {
   name: 'Give the profile a name of up to 60 characters.',
   department: 'Choose a department.',
-  age: 'Enter an age between 13 and 120, or leave it empty.',
-  heightCm: 'Enter a height between 100 and 250 cm, or leave it empty.',
-  weightKg: 'Enter a weight between 30 and 300 kg, or leave it empty.',
-  proportions: 'Keep this under 500 characters.',
   trouserCuts: LIST_MESSAGE,
   topFits: LIST_MESSAGE,
   styleTags: LIST_MESSAGE,
@@ -45,22 +37,18 @@ const MESSAGES: Record<ProfileField, string> = {
 const BUDGET_ORDER_MESSAGE = 'Minimum cannot be higher than maximum.';
 
 /** Reads a whole number typed by a person, allowing a thousands gap. NaN when it is anything else. */
-function wholeNumber(text: string): number {
+export function wholeNumber(text: string): number {
   const compact = text.replace(/\s/g, '');
   return /^\d+$/.test(compact) ? Number(compact) : Number.NaN;
 }
 
-const optionalNumber = (text: string): number | null => (text.trim() === '' ? null : wholeNumber(text));
+/** The same, but an empty string means "not given" rather than NaN. */
+export const optionalNumber = (text: string): number | null => (text.trim() === '' ? null : wholeNumber(text));
 
 export function profileToValues(profile: StyleProfileInput): ProfileFormValues {
-  const text = (value: number | null): string => (value === null ? '' : String(value));
   return {
     name: profile.name,
     department: profile.department,
-    age: text(profile.age),
-    heightCm: text(profile.heightCm),
-    weightKg: text(profile.weightKg),
-    proportions: profile.proportions,
     trouserCuts: profile.trouserCuts,
     topFits: profile.topFits,
     styleTags: profile.styleTags,
@@ -78,9 +66,6 @@ export function profileToValues(profile: StyleProfileInput): ProfileFormValues {
 export function validateProfile(values: ProfileFormValues): ProfileValidation {
   const parsed = StyleProfileInputSchema.safeParse({
     ...values,
-    age: optionalNumber(values.age),
-    heightCm: optionalNumber(values.heightCm),
-    weightKg: optionalNumber(values.weightKg),
     budgetMinSEK: wholeNumber(values.budgetMinSEK),
     budgetMaxSEK: wholeNumber(values.budgetMaxSEK),
   });
