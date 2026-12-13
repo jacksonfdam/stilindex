@@ -5,6 +5,7 @@
 #   PORT=3100 ./run.sh           use another port
 #   STILINDEX_SKIP_BROWSER=1     do not download Chrome for agent-browser
 #   STILINDEX_LOCAL_TRYON=1      install local try-on without asking (0: never)
+#   STILINDEX_ANALYSIS_MODEL=…   Ollama vision model for the photo report (default: gemma4:12b)
 #
 # Written for Bash 3.2 (the version macOS ships), so it avoids newer features.
 set -euo pipefail
@@ -64,6 +65,10 @@ case "$DATA_DIR" in
   *) DATA_DIR="${PWD}/${DATA_DIR}" ;;
 esac
 export STILINDEX_DATA_DIR="$DATA_DIR"
+
+# The onboarding photo report reads a local Ollama vision model. Default to the
+# recommended one; set STILINDEX_ANALYSIS_MODEL before ./run.sh to use another.
+export STILINDEX_ANALYSIS_MODEL="${STILINDEX_ANALYSIS_MODEL:-gemma4:12b}"
 
 warn() {
   printf '%s\n' "$*" >&2
@@ -195,7 +200,7 @@ pnpm --filter @stilindex/worker backends || true
 # The onboarding photo report is optional: it needs a local Ollama vision model.
 # Missing it just keeps the text style quiz, so this is a note, never an error.
 if ! curl -fsS "http://127.0.0.1:11434/api/tags" >/dev/null 2>&1; then
-  echo "Note: onboarding's photo style report needs Ollama with a vision model (recommended: 'ollama pull gemma4:12b', then set STILINDEX_ANALYSIS_MODEL=gemma4:12b). Without it, onboarding uses the text quiz. See docs/configuration.md."
+  echo "Note: onboarding's photo style report needs Ollama running with the ${STILINDEX_ANALYSIS_MODEL} vision model ('ollama pull ${STILINDEX_ANALYSIS_MODEL}'). Without it, onboarding uses the text quiz. See docs/configuration.md."
 fi
 
 trap on_signal INT TERM

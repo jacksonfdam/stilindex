@@ -42,3 +42,19 @@ export function backfillBody(db: Db): void {
   if (!parsed.success || isEmpty(parsed.data)) return;
   saveBody(db, parsed.data);
 }
+
+/**
+ * One-time cleanup: drop the body keys that profiles stored before the body was
+ * split out. The JSON is rewritten only for rows that still carry one, so a
+ * second run touches nothing. Run after {@link backfillBody} so the measurements
+ * are captured before they are removed.
+ */
+export function cleanupLegacyProfileBodies(db: Db): void {
+  db.prepare(
+    `UPDATE profiles
+     SET data = json_remove(data, '$.age', '$.heightCm', '$.weightKg', '$.proportions')
+     WHERE EXISTS (
+       SELECT 1 FROM json_each(profiles.data) WHERE key IN ('age', 'heightCm', 'weightKg', 'proportions')
+     )`,
+  ).run();
+}
