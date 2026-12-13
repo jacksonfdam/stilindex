@@ -50,10 +50,6 @@ export function deriveOccasionProfiles(
   return OCCASIONS.map((occasion) => ({
     name: occasion.label,
     department: opts.department,
-    age: null,
-    heightCm: null,
-    weightKg: null,
-    proportions: '',
     trouserCuts: fits,
     topFits: fits,
     styleTags: canonical(occasion.styleLean, STYLE_VOCAB),

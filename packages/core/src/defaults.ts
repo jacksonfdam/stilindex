@@ -10,10 +10,6 @@ export const OPTIONAL_SLOTS: readonly Category[] = ['outerwear', 'accessory'];
 export const DEFAULT_PROFILE: StyleProfileInput = {
   name: 'Dark streetwear',
   department: 'men',
-  age: null,
-  heightCm: null,
-  weightKg: null,
-  proportions: '',
   trouserCuts: ['wide-leg', 'baggy', 'loose'],
   topFits: ['oversized', 'boxy'],
   styleTags: ['rock', 'punk', 'post-punk', 'dark streetwear', 'techwear', 'minimalist rave', 'anime-inspired'],
@@ -22,8 +18,6 @@ export const DEFAULT_PROFILE: StyleProfileInput = {
   budgetMinSEK: 2000,
   budgetMaxSEK: 4500,
 };
-
-const emptyBody = { age: null, heightCm: null, weightKg: null, proportions: '' } as const;
 
 /**
  * A library of ready-made profiles for men and women. The first entry is
@@ -35,7 +29,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Scandi minimalist',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['straight', 'tapered', 'relaxed'],
     topFits: ['regular', 'relaxed'],
     styleTags: ['minimalist', 'scandinavian', 'clean lines', 'understated', 'quiet luxury'],
@@ -47,7 +40,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Smart casual office',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['straight', 'slim', 'tapered'],
     topFits: ['regular', 'tailored'],
     styleTags: ['smart casual', 'business casual', 'preppy', 'refined'],
@@ -59,7 +51,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Techwear utilitarian',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['cargo', 'tapered', 'cropped'],
     topFits: ['boxy', 'oversized'],
     styleTags: ['techwear', 'utility', 'functional', 'gorpcore', 'urban'],
@@ -71,7 +62,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Classic tailoring',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['straight', 'pleated', 'tailored'],
     topFits: ['tailored', 'regular'],
     styleTags: ['classic', 'tailoring', 'italian', 'timeless', 'sartorial'],
@@ -83,7 +73,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Vintage workwear',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['straight', 'loose', 'carpenter'],
     topFits: ['boxy', 'regular'],
     styleTags: ['workwear', 'vintage', 'heritage', 'rugged', 'americana'],
@@ -95,7 +84,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Athleisure',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['jogger', 'tapered', 'relaxed'],
     topFits: ['relaxed', 'oversized'],
     styleTags: ['athleisure', 'sporty', 'casual', 'comfort', 'street'],
@@ -107,7 +95,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Gorpcore outdoors',
     department: 'men',
-    ...emptyBody,
     trouserCuts: ['cargo', 'relaxed', 'cropped'],
     topFits: ['relaxed', 'boxy'],
     styleTags: ['gorpcore', 'outdoor', 'technical', 'hiking', 'functional'],
@@ -119,7 +106,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Nordic minimalist',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['wide-leg', 'straight', 'tailored'],
     topFits: ['relaxed', 'fitted'],
     styleTags: ['minimalist', 'scandinavian', 'clean lines', 'effortless', 'quiet luxury'],
@@ -131,7 +117,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Parisian chic',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['straight', 'cigarette', 'wide-leg'],
     topFits: ['fitted', 'relaxed'],
     styleTags: ['parisian', 'french girl', 'effortless', 'classic', 'chic'],
@@ -143,7 +128,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Soft romantic',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['wide-leg', 'flowy', 'straight'],
     topFits: ['flowy', 'fitted'],
     styleTags: ['romantic', 'feminine', 'soft', 'floral', 'cottagecore'],
@@ -155,7 +139,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Business formal',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['tailored', 'straight', 'cigarette'],
     topFits: ['tailored', 'fitted'],
     styleTags: ['business', 'formal', 'power dressing', 'polished', 'corporate'],
@@ -167,7 +150,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Boho festival',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['flared', 'wide-leg', 'flowy'],
     topFits: ['flowy', 'cropped'],
     styleTags: ['boho', 'festival', 'bohemian', 'eclectic', 'free-spirited'],
@@ -179,7 +161,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Y2K revival',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['low-rise', 'baggy', 'flared'],
     topFits: ['cropped', 'fitted'],
     styleTags: ['y2k', 'retro', 'playful', '2000s', 'street'],
@@ -191,7 +172,6 @@ export const PRESET_PROFILES: StyleProfileInput[] = [
   {
     name: 'Monochrome editorial',
     department: 'women',
-    ...emptyBody,
     trouserCuts: ['wide-leg', 'tailored', 'straight'],
     topFits: ['boxy', 'fitted'],
     styleTags: ['editorial', 'monochrome', 'avant-garde', 'architectural', 'minimalist'],

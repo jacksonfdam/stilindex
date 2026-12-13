@@ -67,14 +67,28 @@ export type ProductItem = z.infer<typeof ProductItemSchema>;
 
 const budgetAmount = z.number().int().min(0).max(10_000_000);
 
-const profileFields = {
-  name: z.string().trim().min(1).max(60),
-  department: DepartmentSchema,
+/**
+ * The shopper's own measurements. One per machine, shared across every style
+ * profile — the same body whatever the style. Shown back to the user; not used
+ * for ranking.
+ */
+const bodyFields = {
   age: z.number().int().min(13).max(120).nullable(),
   heightCm: z.number().min(100).max(250).nullable(),
   weightKg: z.number().min(30).max(300).nullable(),
-  /** Free text shown back to the user; not used for ranking. */
+  /** Free text, for example "long legs, broad shoulders". */
   proportions: z.string().max(500),
+};
+
+export const BodyProfileSchema = z.object(bodyFields);
+export type BodyProfile = z.infer<typeof BodyProfileSchema>;
+
+/** The empty body a fresh install starts with, and the fallback when none is stored. */
+export const EMPTY_BODY: BodyProfile = { age: null, heightCm: null, weightKg: null, proportions: '' };
+
+const profileFields = {
+  name: z.string().trim().min(1).max(60),
+  department: DepartmentSchema,
   trouserCuts: tagList,
   topFits: tagList,
   styleTags: tagList,
