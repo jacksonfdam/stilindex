@@ -1,8 +1,9 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PRESET_PROFILES } from '@stilindex/core';
 import { makeProduct } from '@stilindex/core/testing';
-import { beat, deleteCrawled, deleteProfile, listProfiles, upsertProducts } from '@stilindex/db';
+import { beat, deleteCrawled, listProfiles, upsertProducts } from '@stilindex/db';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { getContext } from './context';
 
@@ -28,8 +29,7 @@ it('recovers an active profile if none is marked active', () => {
   const { db } = getContext();
   db.exec('UPDATE profiles SET is_active = 0');
   expect(getContext().profile.name).toBe('Dark streetwear');
-  expect(listProfiles(db)).toHaveLength(1);
-  expect(() => deleteProfile(db, getContext().profile.id)).toThrow();
+  expect(listProfiles(db)).toHaveLength(PRESET_PROFILES.length);
 });
 
 it('reuses the parsed catalog until the database changes', () => {

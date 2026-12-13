@@ -27,7 +27,7 @@ const button = 'min-h-11 rounded-md border border-input px-4 text-sm hover:bg-se
  * photo is re-encoded in the browser (stripping metadata) and sent to the
  * local server only.
  */
-export function PhotoAnalysis({ seededDefaultId }: { seededDefaultId: string }) {
+export function PhotoAnalysis({ seededDefaultId, onDone }: { seededDefaultId?: string; onDone?: () => void }) {
   const router = useRouter();
   const uid = useId();
   const [phase, setPhase] = useState<Phase>({ name: 'probing' });
@@ -104,11 +104,13 @@ export function PhotoAnalysis({ seededDefaultId }: { seededDefaultId: string }) 
       setPhase({ name: 'error', message: result.message });
       return;
     }
-    router.refresh();
+    if (onDone) onDone();
+    else router.refresh();
   }
 
   if (phase.name === 'probing') return <p className="text-sm text-muted-foreground">Looking for a local stylist…</p>;
-  if (phase.name === 'quiz') return <StyleQuiz mode="onboarding" seededDefaultId={seededDefaultId} />;
+  if (phase.name === 'quiz')
+    return <StyleQuiz mode={onDone ? 'new' : 'onboarding'} seededDefaultId={seededDefaultId} onDone={onDone} />;
 
   return (
     <div className="flex flex-col gap-5">
