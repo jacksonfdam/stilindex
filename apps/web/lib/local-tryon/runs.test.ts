@@ -185,4 +185,15 @@ describe('run manager', () => {
     manager();
     expect(readdirSync(left)).toEqual(['out.png']);
   });
+
+  it('ignores a stray file in the runs folder at start-up', () => {
+    const left = join(paths.runs, 'a1b2c3d4-0000-0000-0000-000000000000');
+    mkdirSync(left, { recursive: true });
+    writeFileSync(join(left, 'person-input'), 'photo');
+    writeFileSync(join(left, 'out.png'), 'image');
+    // macOS Finder drops a .DS_Store file beside the run folders.
+    writeFileSync(join(paths.runs, '.DS_Store'), 'junk');
+    expect(() => manager()).not.toThrow();
+    expect(readdirSync(left)).toEqual(['out.png']);
+  });
 });
