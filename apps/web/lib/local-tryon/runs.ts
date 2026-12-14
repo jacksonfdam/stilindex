@@ -82,7 +82,11 @@ export function createRunManager(deps: RunManagerDeps): RunManager {
   let current: { id: string; controller: AbortController; lastAsked: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
   if (existsSync(deps.paths.runs)) {
-    for (const name of readdirSync(deps.paths.runs)) deleteInputs(join(deps.paths.runs, name));
+    // Only run folders are ours to clean; skip stray files such as a .DS_Store
+    // that Finder drops beside them, which would make deleteInputs' scandir throw.
+    for (const entry of readdirSync(deps.paths.runs, { withFileTypes: true })) {
+      if (entry.isDirectory()) deleteInputs(join(deps.paths.runs, entry.name));
+    }
   }
 
   const runDir = (id: string) => join(deps.paths.runs, id);
